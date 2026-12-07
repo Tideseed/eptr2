@@ -3,7 +3,7 @@
 [![PyPI - Python Version](https://img.shields.io/python/required-version-toml?tomlFilePath=https%3A%2F%2Fraw.githubusercontent.com%2Ftideseed%2Feptr2%2Fmain%2Fpyproject.toml)](https://pypi.org/project/eptr2/)
 [![PyPI - License](https://img.shields.io/pypi/l/eptr2)](https://github.com/Tideseed/eptr2/blob/main/LICENSE)
 [![Documentation](https://img.shields.io/badge/docs-tideseed.github.io%2Feptr2-blue)](https://tideseed.github.io/eptr2/)
-[![AI agents](https://img.shields.io/badge/AI%20agents-MCP%20%7C%20CLI%20%7C%20Skills-8A2BE2)](https://tideseed.github.io/eptr2/ai-integration/mcp-server/)
+[![AI agents](https://img.shields.io/badge/AI%20agents-MCP%20%7C%20CLI%20%7C%20Skills-8A2BE2)](https://tideseed.github.io/eptr2/latest/ai-integration/mcp-server/)
 
 # eptr2
 
@@ -165,7 +165,7 @@ eptr = EPTR2(
 )
 ```
 
-An experimental local SQLite archive is available with `EPTR2(archive=True)` or `EPTR2_ARCHIVE=1` (off by default): settled responses are kept as you fetch them and repeated requests are answered locally. To archive a whole range, use `fill_archive` or `eptr2 archive fill mcp --start-date 2025-01-01 --end-date 2026-11-30`. See the [Local Archive](https://tideseed.github.io/eptr2/user-guide/local-archive/) guide.
+An experimental local SQLite archive is available with `EPTR2(archive=True)` or `EPTR2_ARCHIVE=1` (off by default): settled responses are kept as you fetch them and repeated requests are answered locally. To archive a whole range, use `fill_archive` or `eptr2 archive fill mcp --start-date 2025-01-01 --end-date 2026-11-30`. See the [Local Archive](https://tideseed.github.io/eptr2/latest/user-guide/local-archive/) guide.
 
 **Data leaving the Transparency Platform list on 2027-01-01.** EPDK Decisions 14968 and 14967 change the list of data EPİAŞ must publish from 2027-01-01. Per-organization trading data (`dam-clearing`, `idm-qty`, `bi-long`, `bi-short` with `org_id`), outage and maintenance notices and several others may stop being served. eptr2 warns once per affected call with `eptr2.TransparencyListWarning`; turn it off with `transparency_warnings=False` or `EPTR2_TRANSPARENCY_WARNINGS=0`. Back up what you need before then, for example with `fill_archive`.
 
@@ -219,7 +219,7 @@ Data goes to stdout (JSON or CSV), diagnostics to stderr, nonzero exit codes on 
 eptr2 call mcp --start-date 2026-07-01 --end-date 2026-07-01 --format json | jq '.[0]'
 ```
 
-📚 Details: [MCP server](https://tideseed.github.io/eptr2/ai-integration/mcp-server/) · [MCP client setup](https://tideseed.github.io/eptr2/ai-integration/mcp-clients/) · [agent skills](https://tideseed.github.io/eptr2/ai-integration/agent-skills/) · [Agent Plugin](https://tideseed.github.io/eptr2/ai-integration/agent-plugin/) · [CLI](https://tideseed.github.io/eptr2/ai-integration/cli/)
+📚 Details: [MCP server](https://tideseed.github.io/eptr2/latest/ai-integration/mcp-server/) · [MCP client setup](https://tideseed.github.io/eptr2/latest/ai-integration/mcp-clients/) · [agent skills](https://tideseed.github.io/eptr2/latest/ai-integration/agent-skills/) · [Agent Plugin](https://tideseed.github.io/eptr2/latest/ai-integration/agent-plugin/) · [CLI](https://tideseed.github.io/eptr2/latest/ai-integration/cli/)
 
 ---
 
@@ -227,13 +227,13 @@ eptr2 call mcp --start-date 2026-07-01 --end-date 2026-07-01 --format json | jq 
 
 | Topic | Documentation |
 |-------|---------------|
-| All 236 API calls, categories and parameters | [Available API Calls](https://tideseed.github.io/eptr2/user-guide/api-calls/) |
-| Typed `get_*` wrapper functions (`eptr2.calls`) | [Convenience Wrappers](https://tideseed.github.io/eptr2/user-guide/convenience-wrappers/) |
-| Aliases, bulk calls, DataFrames | [Basic Usage](https://tideseed.github.io/eptr2/user-guide/basic-usage/) · [DataFrames](https://tideseed.github.io/eptr2/user-guide/dataframes/) |
-| Composite functions | [Composite Functions](https://tideseed.github.io/eptr2/user-guide/composite-functions/) |
-| Imbalance / KÜPST cost calculations | [Utilities API](https://tideseed.github.io/eptr2/api/util/) |
-| Turkish market abbreviations (PTF, SMF, KGÜP, …) | [Abbreviations](https://tideseed.github.io/eptr2/reference/abbreviations/) |
-| Release history | [Changelog](https://tideseed.github.io/eptr2/reference/changelog/) |
+| All 236 API calls, categories and parameters | [Available API Calls](https://tideseed.github.io/eptr2/latest/user-guide/api-calls/) |
+| Typed `get_*` wrapper functions (`eptr2.calls`) | [Convenience Wrappers](https://tideseed.github.io/eptr2/latest/user-guide/convenience-wrappers/) |
+| Aliases, bulk calls, DataFrames | [Basic Usage](https://tideseed.github.io/eptr2/latest/user-guide/basic-usage/) · [DataFrames](https://tideseed.github.io/eptr2/latest/user-guide/dataframes/) |
+| Composite functions | [Composite Functions](https://tideseed.github.io/eptr2/latest/user-guide/composite-functions/) |
+| Imbalance / KÜPST cost calculations | [Utilities API](https://tideseed.github.io/eptr2/latest/api/util/) |
+| Turkish market abbreviations (PTF, SMF, KGÜP, …) | [Abbreviations](https://tideseed.github.io/eptr2/latest/reference/abbreviations/) |
+| Release history | [Changelog](https://tideseed.github.io/eptr2/latest/reference/changelog/) |
 
 ### Development versions
 
