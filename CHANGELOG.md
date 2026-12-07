@@ -3,9 +3,63 @@
 All notable changes are published via GitHub Releases.
 
 - Repository: [Tideseed/eptr2](https://github.com/Tideseed/eptr2)
-- Auto-generated: 2026-11-17 09:25 UTC
+- Auto-generated: 2026-11-28 13:04 UTC
 
 ## Releases
+
+### [v1.4.2.dev0 - Transparency List 2027 Warnings and Experimental Local Archive (pre-release)](https://github.com/Tideseed/eptr2/releases/tag/v1.4.2.dev0) - 2026-11-28 (pre-release)
+
+- Tag: `v1.4.2.dev0`
+
+Development pre-release of 1.4.2 (`pip install --pre eptr2` or `pip install eptr2==1.4.2.dev0`).
+
+
+### Added
+- Warnings for data leaving the mandatory Transparency Platform list on
+  2027-01-01. EPDK Decision 14968 (15/10/2026, RG 20/10/2026 No. 33406)
+  replaces the list of Decision 10711, and Decision 14967 moves outage and
+  maintenance notices to the Dâhilî Bilgi Platformu. `eptr.call` warns once per
+  call key and process with the new `eptr2.TransparencyListWarning` (a
+  `FutureWarning`); `describe_call`, the schema and the `get_*` wrapper
+  docstrings carry the notice. eptr2 keeps the calls while EPİAŞ serves them.
+  - Per organization (the Transparency Regulation Art. 6/4 bars publishing data
+    that identifies a participant): `dam-clearing`, `idm-qty`, `bi-long`,
+    `bi-short` with `org_id`, and `dam-clearing-org-list`. This affects
+    `get_dabi_idm_data` and `get_org_estimated_activity`.
+  - Moving to the Dâhilî Bilgi Platformu: `mms`, `international-line-events`.
+  - Not on the list: `planned-outages`, `unplanned-outages`,
+    `long-term-demand-forecast`, `monthly-index`, `consumption-breakdown`,
+    `consumer-breakdown`, `percentage-consumption-info`, `dams-daily-level`,
+    `dams-daily-volume`, `dams-level-minmax`, `dams-volume-minmax`,
+    `dams-info`.
+  - Only at a coarser level: `dams-active-fullness`, `dams-active-volume`,
+    `dams-water-energy-provision` (the list keeps Türkiye totals; these calls
+    return one row per dam); `ren-rt-gen` with `pp_id` (by source and
+    organization stays).
+- Switches for these warnings: `transparency_warnings=False` per call or per
+  client, `eptr2.set_transparency_warnings(False)` per process, or the
+  environment variable `EPTR2_TRANSPARENCY_WARNINGS=0`, which is also read from
+  the `.env` file (a variable already set in the environment wins).
+  Composites such as `get_dabi_idm_data` warn only through the calls they make
+  (only with `org_id`, once per call key).
+
+### Added (experimental)
+- Local SQLite archive, off by default. Turn it on with `archive=True` (per call or per client),
+  `eptr2.set_archive(True)` or `EPTR2_ARCHIVE=1`, which is also read from `.env`.
+  - **Settings:** `archive_path`, `archive_overwrite` and `archive_settle_days`, with matching `EPTR2_ARCHIVE_*`
+    variables.
+  - **Location:** `~/.local/share/eptr2/archive.sqlite` by default.
+  - **What is kept:** raw responses, kept as they are fetched and without expiry. Reads from the archive run
+    through the normal postprocessing and need no network or login.
+  - **Kept only:** settled, non-empty JSON responses of dated requests. Per-call settle windows are in
+    `eptr2.mapping.settle`: 2 days by default, up to the end of the month + 45 days for settlement data.
+  - **Overwrite:** replaces a row only after a successful refetch.
+  - **Helpers:** `eptr2.archive.archive_info` and `clear_archive`.
+  - **Order in `EPTR2.call`:** validation now runs before the login, so an invalid call key or parameter fails
+    without authenticating.
+
+### Dependencies
+- uv.lock: authlib 1.9.10, dnspython 2.9.2, joserfc 1.8.0 (security fixes; development lock only).
 
 ### [v1.4.1 - KÜPST per EPDK Decisions, GİP Bid/Ask Fix, New Calls and GİP Statistics](https://github.com/Tideseed/eptr2/releases/tag/v1.4.1) - 2026-11-17
 
