@@ -318,7 +318,7 @@ def test_archive_info_and_clear(monkeypatch, tmp_path):
     eptr.call("smp", start_date=OLD, end_date=OLD)
     info = archive.archive_info(path)
     assert info["rows"] == 3
-    assert info["calls"]["mcp"] == {"rows": 2, "first_end_date": "2026-01-05", "last_end_date": "2026-01-06"}
+    assert info["calls"]["mcp"] == {"rows": 2, "first_end_date": "2026-01-05", "last_end_date": "2026-01-06", "empty_checked": 0}
     assert info["calls"]["smp"]["rows"] == 1
     assert archive.clear_archive(path, call_key="smp") == 1
     assert archive.clear_archive(path) == 2

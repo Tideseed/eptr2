@@ -3,8 +3,9 @@
 Designed to be equally usable by humans and shell-driven AI agents:
 data goes to stdout only, diagnostics to stderr, nonzero exit codes on
 error. Discovery commands (list, categories, search, describe, schema,
-install-skills, mcp-config) need no credentials; only `call` talks to
-the EPIAS Transparency API.
+install-skills, mcp-config) and `archive info` / `archive clear` need no
+credentials; only `call` and `archive fill` talk to the EPIAS
+Transparency API.
 """
 
 import argparse
@@ -153,7 +154,14 @@ def _cmd_call(args) -> int:
             recycle_tgt=True,
             strict_params=not args.no_strict_params,
         )
-        result = client.call(key, **params)
+        archive_opts = {}
+        if args.archive:
+            archive_opts["archive"] = True
+            if args.archive_path:
+                archive_opts["archive_path"] = args.archive_path
+            if args.archive_overwrite:
+                archive_opts["archive_overwrite"] = True
+        result = client.call(key, **params, **archive_opts)
     except EptrValidationError as e:
         _err(str(e))
         return 2
@@ -174,6 +182,107 @@ def _cmd_call(args) -> int:
     else:
         print(text)
     return 0
+
+
+def _parse_params(items) -> Optional[dict]:
+    params = {}
+    for item in items or []:
+        if "=" not in item:
+            _err(f"Invalid --param '{item}', expected key=value.")
+            return None
+        k, v = item.split("=", 1)
+        params[k] = v
+    return params
+
+
+def _cmd_archive_info(args) -> int:
+    from eptr2.archive import archive_info
+
+    info = archive_info(args.path)
+    if args.format == "json":
+        print(json.dumps(info, indent=2, ensure_ascii=False))
+        return 0
+    print(f"Archive: {info['path']}")
+    if not info["exists"]:
+        print("  (no archive file yet)")
+        return 0
+    print(f"  Size: {info['bytes'] / 1e6:.1f} MB, {info['rows']} rows")
+    if info["calls"]:
+        print(f"  {'call key':<28} {'rows':>7} {'first end date':>15} {'last end date':>15} {'empty':>7}")
+        for key, c in info["calls"].items():
+            print(
+                f"  {key:<28} {c['rows']:>7} {c['first_end_date'] or '-':>15} "
+                f"{c['last_end_date'] or '-':>15} {c['empty_checked']:>7}"
+            )
+    return 0
+
+
+def _cmd_archive_clear(args) -> int:
+    from eptr2.archive import clear_archive
+
+    if not args.all and not args.call_key:
+        _err("Give --call-key KEY, or --all to delete every row.")
+        return 2
+    n = clear_archive(args.path, call_key=None if args.all else args.call_key)
+    _err(f"Deleted {n} row(s).")
+    print(json.dumps({"deleted": n}))
+    return 0
+
+
+def _cmd_archive_fill(args) -> int:
+    from eptr2 import EPTR2
+    from eptr2.archive import _fill_shape, fill_archive
+
+    params = _parse_params(args.param)
+    if params is None:
+        return 2
+    d = discovery.describe_call(args.key)
+    if d is None:
+        _err(f"Unknown call key '{args.key}'.")
+        return 2
+    key = d["key"]
+    try:
+        _fill_shape(key)
+    except ValueError as e:
+        _err(str(e))
+        return 2
+
+    def progress(label, outcome):
+        _err(f"{key} {label}: {outcome}")
+
+    try:
+        client = EPTR2(
+            use_dotenv=not args.no_dotenv,
+            dotenv_path=args.dotenv_path,
+            recycle_tgt=True,
+            strict_params=True,
+        )
+        summary = fill_archive(
+            key,
+            args.start_date,
+            args.end_date,
+            eptr=client,
+            by=args.by,
+            path=args.path,
+            overwrite=args.overwrite,
+            recheck_empty=args.recheck_empty,
+            pause=args.pause,
+            max_errors=args.max_errors,
+            max_requests=args.max_requests,
+            progress=progress,
+            **params,
+        )
+    except ValueError as e:
+        _err(str(e))
+        return 2
+    except Exception as e:
+        _err(f"Fill failed: {e}")
+        return 1
+
+    print(json.dumps(summary, indent=2, ensure_ascii=False))
+    if summary["stopped"]:
+        _err(f"Stopped: {summary['stopped']}")
+    return 1 if (summary["failed"] or summary["stopped"]) else 0
 
 
 def _cmd_schema(args) -> int:
@@ -362,7 +471,49 @@ def build_parser() -> argparse.ArgumentParser:
             "lost). Off by default: unrecognised parameters are an error."
         ),
     )
+    p.add_argument(
+        "--archive",
+        action="store_true",
+        help="Use the local archive (experimental): answer from it if it has the request, keep settled responses",
+    )
+    p.add_argument("--archive-path", help="Archive file (default: EPTR2_ARCHIVE_PATH or ~/.local/share/eptr2/archive.sqlite)")
+    p.add_argument("--archive-overwrite", action="store_true", help="Refetch and replace the archived response")
     p.set_defaults(func=_cmd_call)
+
+    p = sub.add_parser("archive", help="Local archive (experimental): info, clear, fill")
+    asub = p.add_subparsers(dest="archive_command")
+    p.set_defaults(func=lambda a, _p=p: (_p.print_help(), 2)[1])
+
+    a = asub.add_parser("info", help="Archive file, size and archived date ranges per call key (no credentials)")
+    a.add_argument("--path", help="Archive file (default: EPTR2_ARCHIVE_PATH or ~/.local/share/eptr2/archive.sqlite)")
+    a.add_argument("--format", choices=["table", "json"], default="table")
+    a.set_defaults(func=_cmd_archive_info)
+
+    a = asub.add_parser("clear", help="Delete archived rows of one call key, or all (no credentials)")
+    a.add_argument("--path", help="Archive file")
+    g = a.add_mutually_exclusive_group()
+    g.add_argument("--call-key", help="Delete only this call key's rows")
+    g.add_argument("--all", action="store_true", help="Delete every row")
+    a.set_defaults(func=_cmd_archive_clear)
+
+    a = asub.add_parser(
+        "fill",
+        help="Fill the archive with one call over a date range, a day or a month at a time (requires credentials)",
+    )
+    a.add_argument("key")
+    a.add_argument("--start-date", required=True, help="YYYY-MM-DD")
+    a.add_argument("--end-date", required=True, help="YYYY-MM-DD")
+    a.add_argument("-p", "--param", action="append", metavar="KEY=VALUE", help="Other call parameter, e.g. org_id=123 (repeatable)")
+    a.add_argument("--by", choices=["day", "month"], help="Request size (default: month where the call allows it)")
+    a.add_argument("--path", help="Archive file")
+    a.add_argument("--overwrite", action="store_true", help="Refetch every request and replace archived rows")
+    a.add_argument("--recheck-empty", action="store_true", help="Request again what an earlier fill found empty")
+    a.add_argument("--pause", type=float, default=0.0, help="Seconds between requests")
+    a.add_argument("--max-errors", type=int, default=3, help="Stop after this many consecutive failed requests")
+    a.add_argument("--max-requests", type=int, help="Stop after this many requests (run again to continue)")
+    a.add_argument("--no-dotenv", action="store_true", help="Do not read a .env file")
+    a.add_argument("--dotenv-path", default=".env")
+    a.set_defaults(func=_cmd_archive_fill)
 
     p = sub.add_parser("schema", help="Generate or check the machine-readable API schema")
     p.add_argument("--output", help="Write to a specific path")

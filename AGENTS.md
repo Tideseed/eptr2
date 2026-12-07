@@ -88,7 +88,16 @@ answered without network or login. Rows do not expire.
 - **What is not kept:** empty, error and non-JSON responses, and requests without dates.
 - **Keyed by the exact request:** request in a fixed rhythm (for example one day or one month at a time) to reuse it.
 - **Refreshing:** `archive_overwrite=True` refetches and replaces a row; a failed or empty refetch keeps it.
-- **Size:** a year of market-wide data is a few hundred MB at most, mostly the GİP trade log (`idm-log`).
+- **Size:** a year of market-wide data is a few hundred MB at most, mostly the GİP trade log (`idm-log`). No size limit.
+- **Filling:** `fill_archive(call_key, start_date, end_date, eptr=eptr, **params)` (or `eptr2 archive fill`) requests
+  a range a calendar month (else a day) at a time, skips what is archived and what is not settled yet, records
+  settled empty answers so later fills skip them, and can be stopped and rerun. Returns a summary per outcome.
+
+```python
+from eptr2.archive import fill_archive, archive_info
+fill_archive("idm-qty", "2025-01-01", "2026-11-30", eptr=eptr, org_id=123)
+archive_info()   # per call key: rows, first/last archived end date, empty_checked
+```
 
 Guide: `docs/user-guide/local-archive.md`.
 
@@ -109,9 +118,13 @@ eptr2 schema                        # (Re)generate the machine-readable API sche
 eptr2 install-skills                # Install bundled agent skills
 eptr2 mcp-config --client vscode    # Print MCP client config snippet
 eptr2 mcp-server                    # Run the MCP server (stdio)
+eptr2 call mcp ... --archive        # Use the local archive (experimental)
+eptr2 archive fill idm-qty --start-date 2025-01-01 --end-date 2026-11-30 -p org_id=123
+eptr2 archive info                  # Archived rows and date ranges per call key
+eptr2 archive clear --call-key KEY  # Delete rows (or --all)
 ```
 
-Discovery and MCP server startup need no credentials; authenticated data calls do.
+Discovery, `archive info` / `archive clear` and MCP server startup need no credentials; authenticated data calls and `archive fill` do.
 
 ## Agent Skills
 
@@ -291,7 +304,7 @@ eptr2 mcp-config --client cursor
 eptr2 mcp-config                          # generic mcpServers shape
 ```
 
-### Available MCP Tools (18)
+### Available MCP Tools (20)
 
 Discovery (no credentials needed):
 1. `get_available_eptr2_calls` - List all endpoints
@@ -317,6 +330,11 @@ Calculations (pure, no credentials needed):
 17. `calculate_imbalance_prices_and_costs` - Unit imbalance prices/costs per hour
     (pass `system_direction` when MCP == SMP; it cannot be inferred from equal prices)
 18. `calculate_kupst_deviation_cost` - Production plan deviation (KUPST) cost
+
+Local archive (experimental):
+19. `get_eptr2_archive_info` - Archived rows and date ranges per call key (no credentials)
+20. `fill_eptr2_archive` - Fill the archive over a date range, 50 requests per tool call (credentials required;
+    call again to continue)
 
 Plus resources `eptr2://schema` and `eptr2://help/{call_key}`.
 

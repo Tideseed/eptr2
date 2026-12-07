@@ -69,7 +69,7 @@ asyncio.run(run_mcp_server(
 
 ## Available MCP Tools
 
-The MCP server exposes 18 tools:
+The MCP server exposes 20 tools:
 
 ### Price Tools
 
@@ -123,6 +123,15 @@ The MCP server exposes 18 tools:
 |------|-------------|
 | `calculate_imbalance_prices_and_costs` | Unit imbalance prices/costs for one hour |
 | `calculate_kupst_deviation_cost` | Production plan deviation (KUPST) cost |
+
+### Local Archive Tools (experimental)
+
+| Tool | Description |
+|------|-------------|
+| `get_eptr2_archive_info` | Archived rows and date ranges per call key (no credentials) |
+| `fill_eptr2_archive` | Fill the archive over a date range, a month or day per request; 50 requests per tool call, call again to continue (credentials required) |
+
+See [Local Archive](../user-guide/local-archive.md).
 
 ### Resources and Prompts
 

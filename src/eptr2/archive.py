@@ -26,7 +26,8 @@ What is kept (see :mod:`eptr2.mapping.settle`):
 - never requests without a date parameter, nor :data:`~eptr2.mapping.settle.NEVER_ARCHIVE` calls
 
 Rows are keyed by the exact request, so the same period asked as one range and as
-single days is kept twice, and a different range is fetched. ``archive_overwrite=True``
+single days is kept twice, and a different range is fetched. :func:`fill_archive`
+fills a range a calendar month (else a day) at a time, so fills reuse each other. ``archive_overwrite=True``
 skips the lookup, fetches and replaces the row; a failed, empty or unsettled refetch
 keeps the existing row.
 """
@@ -40,7 +41,7 @@ import sqlite3
 import threading
 import zlib
 from dataclasses import dataclass
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from hashlib import sha256
 
 from eptr2.mapping.settle import _ISTANBUL
@@ -197,6 +198,12 @@ CREATE TABLE IF NOT EXISTS responses (
     eptr2_version TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS responses_call ON responses(call_key, end_date);
+CREATE TABLE IF NOT EXISTS empty_checks (
+    request_key TEXT PRIMARY KEY,
+    call_key TEXT NOT NULL,
+    end_date TEXT NOT NULL,
+    checked_at TEXT NOT NULL
+);
 """
 
 
@@ -311,6 +318,45 @@ def store(
         return False
 
 
+def mark_empty(settings: ArchiveSettings, archive_key: str, *, call_key: str, end_date: date) -> bool:
+    """Record that a settled request returned no records (used by :func:`fill_archive`).
+
+    Empty responses are not archived; the record only lets a later fill skip the request.
+    """
+    try:
+        con = _connect(settings.path, create=True)
+        if con is None:
+            return False
+        try:
+            with con:
+                con.execute(
+                    "INSERT OR REPLACE INTO empty_checks VALUES (?, ?, ?, ?)",
+                    (archive_key, call_key, end_date.isoformat(), datetime.now(timezone.utc).isoformat()),
+                )
+        finally:
+            con.close()
+        return True
+    except (sqlite3.Error, OSError) as e:
+        logger.warning("eptr2 archive could not record an empty response (%s).", e)
+        return False
+
+
+def checked_empty(settings: ArchiveSettings, archive_key: str) -> bool:
+    """True if :func:`fill_archive` already found this settled request empty."""
+    try:
+        con = _connect(settings.path, create=False)
+        if con is None:
+            return False
+        try:
+            row = con.execute("SELECT 1 FROM empty_checks WHERE request_key = ?", (archive_key,)).fetchone()
+        finally:
+            con.close()
+        return row is not None
+    except (sqlite3.Error, OSError) as e:
+        logger.warning("eptr2 archive lookup failed (%s).", e)
+        return False
+
+
 def fetched_day_istanbul(fetched_at: datetime) -> date:
     return fetched_at.astimezone(_ISTANBUL).date()
 
@@ -327,17 +373,28 @@ def archive_info(path: str | None = None) -> dict:
         rows = con.execute(
             "SELECT call_key, COUNT(*), MIN(end_date), MAX(end_date) FROM responses GROUP BY call_key"
         ).fetchall()
+        try:
+            empties = dict(con.execute("SELECT call_key, COUNT(*) FROM empty_checks GROUP BY call_key").fetchall())
+        except sqlite3.Error:
+            empties = {}
     except sqlite3.Error:
-        rows = []
+        rows, empties = [], {}
     finally:
         con.close()
-    out["calls"] = {k: {"rows": n, "first_end_date": lo, "last_end_date": hi} for k, n, lo, hi in rows}
-    out["rows"] = sum(v["rows"] for v in out["calls"].values())
+    calls = {k: {"rows": n, "first_end_date": lo, "last_end_date": hi, "empty_checked": 0} for k, n, lo, hi in rows}
+    for k, n in empties.items():
+        calls.setdefault(k, {"rows": 0, "first_end_date": None, "last_end_date": None, "empty_checked": 0})
+        calls[k]["empty_checked"] = n
+    out["calls"] = dict(sorted(calls.items()))
+    out["rows"] = sum(v["rows"] for v in calls.values())
     return out
 
 
 def clear_archive(path: str | None = None, call_key: str | None = None) -> int:
-    """Delete all rows (or one call key's rows) from an archive file; returns the count."""
+    """Delete all rows (or one call key's rows) from an archive file; returns the count.
+
+    The records of requests found empty by :func:`fill_archive` are deleted with them.
+    """
     path = os.path.abspath(os.path.expanduser(path)) if path else resolve_path()
     if not os.path.exists(path):
         return 0
@@ -348,7 +405,15 @@ def clear_archive(path: str | None = None, call_key: str | None = None) -> int:
                 cur = con.execute("DELETE FROM responses")
             else:
                 cur = con.execute("DELETE FROM responses WHERE call_key = ?", (call_key,))
-        return cur.rowcount
+            n = cur.rowcount
+            try:
+                if call_key is None:
+                    con.execute("DELETE FROM empty_checks")
+                else:
+                    con.execute("DELETE FROM empty_checks WHERE call_key = ?", (call_key,))
+            except sqlite3.OperationalError:
+                pass  ## archive written before empty_checks existed
+        return n
     finally:
         con.close()
 
@@ -357,3 +422,283 @@ def resolve_path() -> str:
     """The archive path from the process setting, the environment or the default."""
     path = _process.get("archive_path") or os.environ.get(ENV_PATH) or default_archive_path()
     return os.path.abspath(os.path.expanduser(str(path)))
+
+
+## ---------------------------------------------------------------------------
+## Backfill
+## ---------------------------------------------------------------------------
+
+## Calls known to reject a month in one request (fill them a day at a time)
+DAY_ONLY_CALLS = frozenset({"idm-log"})
+
+## How each date-parameter shape is chunked: (parameters, allowed chunk sizes)
+_SHAPES = {
+    ("end_date", "start_date"): ("range", ("day", "month")),
+    ("version_end_date", "version_start_date"): ("version_range", ("day", "month")),
+    ("start_date",): ("start", ("day", "month")),
+    ("date",): ("date", ("day",)),
+    ("se_date",): ("se_date", ("day",)),
+    ("period",): ("period", ("month",)),
+    ("period_end_date", "period_start_date"): ("period_range", ("month",)),
+}
+_DATE_PARAM_NAMES = {
+    "start_date",
+    "end_date",
+    "date",
+    "date_time",
+    "se_date",
+    "period",
+    "period_start_date",
+    "period_end_date",
+    "version_start_date",
+    "version_end_date",
+    "delivery_period",
+}
+
+
+def _fill_shape(call_key: str):
+    """(shape, allowed chunk sizes) of a call key, or raise ValueError if it cannot be filled."""
+    from eptr2.mapping import get_required_parameters
+    from eptr2.mapping.settle import NEVER_ARCHIVE
+
+    if call_key in NEVER_ARCHIVE:
+        raise ValueError(f"'{call_key}' is never archived.")
+    dates = tuple(sorted(p for p in get_required_parameters(call_key) if p in _DATE_PARAM_NAMES))
+    if dates not in _SHAPES:
+        if not dates:
+            raise ValueError(f"'{call_key}' has no date parameter, so it is not archived.")
+        raise ValueError(f"'{call_key}' (date parameters {list(dates)}) cannot be filled by date.")
+    return _SHAPES[dates]
+
+
+def _chunk_params(shape: str, first: date, last: date) -> dict:
+    iso_first, iso_last = first.isoformat(), last.isoformat()
+    if shape == "range":
+        return {"start_date": iso_first, "end_date": iso_last}
+    if shape == "version_range":
+        return {"version_start_date": iso_first, "version_end_date": iso_last}
+    if shape == "start":
+        return {"start_date": iso_first}
+    if shape == "date":
+        return {"date": iso_first}
+    if shape == "se_date":
+        return {"se_date": iso_first}
+    if shape == "period":
+        return {"period": iso_first}
+    if shape == "period_range":
+        return {"period_start_date": iso_first, "period_end_date": iso_first}
+    raise ValueError(shape)
+
+
+def _months(start: date, end: date):
+    """(month start, month end) of every calendar month overlapping [start, end]."""
+    from eptr2.mapping.settle import _month_end
+
+    m = start.replace(day=1)
+    while m <= end:
+        yield m, _month_end(m)
+        m = _month_end(m) + timedelta(days=1)
+
+
+def _days(start: date, end: date):
+    d = start
+    while d <= end:
+        yield d, d
+        d += timedelta(days=1)
+
+
+def fill_archive(
+    call_key: str,
+    start_date,
+    end_date,
+    *,
+    eptr,
+    by: str | None = None,
+    path: str | None = None,
+    overwrite: bool = False,
+    recheck_empty: bool = False,
+    pause: float = 0.0,
+    max_errors: int = 3,
+    max_requests: int | None = None,
+    progress=None,
+    **params,
+) -> dict:
+    """Fill the local archive with one call over a date range (experimental).
+
+    Requests are made a calendar day or a calendar month at a time, so repeated runs
+    (and other ranges) make the same requests and reuse what is archived. A run can be
+    stopped and started again: archived requests are skipped without network or login.
+
+    - ``by``: ``"month"`` (default where the call allows it) or ``"day"``. A month that
+      is only partly in the range, or not settled yet, is requested day by day. Calls
+      with a single date (``date``, ``se_date``) go by day, monthly calls (``period``)
+      by month. If EPİAŞ rejects a month (HTTP 400), the rest of the run goes by day.
+    - Requests inside the call's settle window are skipped (``not_settled``), not fetched.
+    - Settled requests that return no records are not archived, but are recorded so a
+      later fill skips them; ``recheck_empty=True`` requests them again.
+    - ``overwrite=True`` refetches every request and replaces archived rows.
+    - ``params``: other call parameters, e.g. ``org_id=...``.
+    - The run stops after ``max_errors`` consecutive failed requests, after
+      ``max_requests`` requests (if given; run it again to continue) or on Ctrl-C.
+      Either way the summary is returned (``stopped`` says why).
+
+    ``eptr`` is an :class:`eptr2.EPTR2` client; the archive is used whatever its own
+    settings, at ``path`` (default: the resolved archive path).
+
+    Returns a summary: counts per outcome (``archived``, ``stored``, ``empty``,
+    ``not_settled``, ``failed``), the number of ``requests`` made, ``errors`` and ``stopped``.
+
+    >>> from eptr2.archive import fill_archive
+    >>> fill_archive("idm-qty", "2025-01-01", "2026-11-30", eptr=eptr, org_id=123)  # doctest: +SKIP
+    """
+    import time
+
+    from eptr2.mapping.path import alias_to_path
+    from eptr2.mapping.settle import SETTLE_RULES, _to_date, today_istanbul
+
+    key = alias_to_path(alias=call_key, custom_aliases=getattr(eptr, "__dict__", {}).get("custom_aliases") or {})
+    shape, sizes = _fill_shape(key)
+    first, last = _to_date(start_date), _to_date(end_date)
+    if first is None or last is None:
+        raise ValueError("start_date and end_date must be dates (YYYY-MM-DD).")
+    if first > last:
+        raise ValueError("start_date is after end_date.")
+    if by is None:
+        by = "day" if (key in DAY_ONLY_CALLS or "month" not in sizes) else "month"
+    if by not in ("day", "month"):
+        raise ValueError("by must be 'day' or 'month'.")
+    if by not in sizes:
+        raise ValueError(f"'{key}' can only be filled by {sizes[0]}.")
+    clash = sorted(set(params) & (_DATE_PARAM_NAMES | set(OPTION_NAMES) | {"postprocess", "get_raw_response"}))
+    if clash:
+        raise ValueError(f"fill_archive sets {clash} itself.")
+
+    path = os.path.abspath(os.path.expanduser(path)) if path else resolve_path()
+    options = {
+        "archive": True,
+        "archive_path": path,
+        "archive_overwrite": bool(overwrite),
+        "archive_settle_days": None,
+        "postprocess": False,
+    }
+    month_rule = SETTLE_RULES.get(key, ("days", 0))[0] == "month"
+    today = today_istanbul()
+
+    summary = {
+        "call_key": key,
+        "path": path,
+        "start_date": first.isoformat(),
+        "end_date": last.isoformat(),
+        "params": dict(params),
+        "archived": 0,
+        "stored": 0,
+        "empty": 0,
+        "not_settled": 0,
+        "failed": 0,
+        "requests": 0,
+        "errors": [],
+        "stopped": None,
+    }
+    state = {"by": by, "consecutive_errors": 0}
+
+    def report(label, outcome):
+        summary[outcome] += 1
+        if progress is not None:
+            progress(label, outcome)
+
+    def chunks():
+        if state["by"] == "day":
+            yield from _days(first, last)
+            return
+        for m_first, m_last in _months(first, last):
+            whole = m_first >= first and m_last <= last
+            if shape in ("period", "period_range"):
+                yield m_first, m_last
+            elif whole:
+                yield m_first, m_last
+            else:
+                yield from _days(max(first, m_first), min(last, m_last))
+
+    def one(c_first, c_last, allow_split=True):
+        """Process one chunk; returns False to stop the run."""
+        call_params = _chunk_params(shape, c_first, c_last)
+        label = c_first.isoformat() if c_first == c_last else f"{c_first.isoformat()}..{c_last.isoformat()}"
+        ctx = eptr.call(key, **params, **call_params, **options, _archive_probe=True)
+        if ctx is None:
+            raise ValueError(f"'{key}' with {call_params} is not archived.")
+        if today < ctx["settled"]:
+            ## A month not settled yet: its settled days can be filled one by one
+            if c_first != c_last and allow_split and not month_rule and "day" in sizes:
+                for d_first, d_last in _days(c_first, c_last):
+                    if not one(d_first, d_last, allow_split=False):
+                        return False
+                return True
+            report(label, "not_settled")
+            return True
+        if ctx["hit"] is not None:
+            report(label, "archived")
+            return True
+        if not overwrite and not recheck_empty and checked_empty(ctx["settings"], ctx["archive_key"]):
+            report(label, "empty")
+            return True
+
+        if max_requests is not None and summary["requests"] >= max_requests:
+            summary["stopped"] = f"request limit ({max_requests}) reached; run again to continue"
+            return False
+        if pause and summary["requests"]:
+            time.sleep(pause)
+        summary["requests"] += 1
+        try:
+            res = eptr.call(key, **params, **call_params, **options)
+        except KeyboardInterrupt:
+            raise
+        except Exception as e:  ## noqa: BLE001 - reported in the summary
+            msg = str(e)
+            if "status code: 400" in msg and c_first != c_last and "day" in sizes and allow_split:
+                logger.warning("%s: EPİAŞ rejected %s as one request; filling by day.", key, label)
+                state["by"] = "day"
+                for d_first, d_last in _days(c_first, c_last):
+                    if not one(d_first, d_last, allow_split=False):
+                        return False
+                return True
+            summary["errors"].append(f"{label}: {msg.splitlines()[0][:300]}")
+            report(label, "failed")
+            state["consecutive_errors"] += 1
+            if state["consecutive_errors"] >= max_errors:
+                summary["stopped"] = f"{max_errors} consecutive failed requests"
+                return False
+            return True
+
+        state["consecutive_errors"] = 0
+        n = None
+        if isinstance(res, dict):
+            for name in ("items", "installedCapacities"):
+                if isinstance(res.get(name), list):
+                    n = len(res[name])
+                    break
+        if n is None:
+            summary["errors"].append(f"{label}: response without an items list; not archived")
+            report(label, "failed")
+            state["consecutive_errors"] += 1
+            if state["consecutive_errors"] >= max_errors:
+                summary["stopped"] = f"{max_errors} consecutive failed requests"
+                return False
+        elif n == 0:
+            mark_empty(ctx["settings"], ctx["archive_key"], call_key=key, end_date=ctx["end_date"])
+            report(label, "empty")
+        else:
+            report(label, "stored")
+        return True
+
+    try:
+        for c_first, c_last in chunks():
+            if state["by"] == "day" and c_first != c_last:
+                ## switched to days after a rejected month
+                ok = all(one(d, d, allow_split=False) for d, _ in _days(c_first, c_last))
+            else:
+                ok = one(c_first, c_last)
+            if not ok:
+                break
+    except KeyboardInterrupt:
+        summary["stopped"] = "interrupted"
+    return summary

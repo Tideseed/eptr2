@@ -68,7 +68,7 @@ The full table is `eptr2.mapping.settle.SETTLE_RULES`.
 
 - **Requests that reach into the window:** not stored at all, including the settled part of a long range.
 - **A month parameter (`period`):** counts as the end of its month.
-- **`cache_settle_days`:** given on a call, it replaces the call's rule; `0` keeps anything already published. Given on the client, the process or the environment, it replaces only the general 2-day default.
+- **`archive_settle_days`:** given on a call, it replaces the call's rule; `0` keeps anything already published. Given on the client, the process or the environment, it replaces only the general 2-day default.
 - **A row stored under a shorter window:** not served to a caller whose window it was fetched inside.
 
 Also not kept:
@@ -90,6 +90,36 @@ archive_info()                    # path, size, rows; per call key: rows and fir
 clear_archive(call_key="uevm")    # delete one call key's rows; clear_archive() deletes all
 ```
 
+## Filling the archive
+
+`fill_archive` requests one call over a date range, a calendar day or a calendar month at a time, so the archive builds up in a fixed rhythm that later runs (and ordinary calls of the same days or months) reuse. It uses the archive whatever the client's own settings are.
+
+```python
+from eptr2 import EPTR2
+from eptr2.archive import fill_archive
+
+eptr = EPTR2(use_dotenv=True, recycle_tgt=True)
+summary = fill_archive("idm-qty", "2025-01-01", "2026-11-30", eptr=eptr, org_id=123)
+# {'archived': 0, 'stored': 23, 'empty': 0, 'not_settled': 0, 'failed': 0, 'requests': 23, 'stopped': None, ...}
+```
+
+The same from the command line (progress on stderr, the summary as JSON on stdout):
+
+```bash
+eptr2 archive fill idm-qty --start-date 2025-01-01 --end-date 2026-11-30 -p org_id=123
+eptr2 archive info
+```
+
+- **Request size:** by month where the call allows it (`by="month"`), else by day; `by="day"` forces days. A month only partly inside the range, or not settled yet, goes day by day. Calls with a single date (`rt-gen-bulk`, `dpp-bulk`, `bpm-orders`) go by day; monthly calls (`period`) by month. `idm-log` goes by day (EPİAŞ rejects a month), and if EPİAŞ rejects a month of another call (HTTP 400), the rest of the run goes by day.
+- **Resuming:** run it again. Archived requests are skipped without network; a run stops after 3 consecutive failed requests (`max_errors`), after `max_requests` requests if given, or on Ctrl-C, and returns its summary either way.
+- **Settle windows:** requests inside the call's window are counted as `not_settled` and not fetched. Run the fill again later to add them.
+- **Empty answers:** a settled request with no records (an organization without trades that month) is not archived, but recorded so a later fill skips it; `recheck_empty=True` (`--recheck-empty`) asks again. `archive_info` counts them as `empty_checked`.
+- **Refreshing:** `overwrite=True` (`--overwrite`) refetches every request. `EPTR2_ARCHIVE_OVERWRITE` does not apply to a fill.
+- **Not fillable:** calls without a date parameter, `supply-demand` (`date_time`), the natural gas VGP period calls and `NEVER_ARCHIVE` calls; these raise `ValueError` before any request.
+- **Many organizations:** loop over the organization ids, for example from `dam-clearing-org-list`. Each organization is its own request, so a full history of every organization is many requests: use `pause` and `max_requests` to spread it out.
+
+`eptr2 archive clear --call-key KEY` (or `--all`) deletes rows. The MCP server has `get_eptr2_archive_info` and `fill_eptr2_archive` (50 requests per tool call by default; call again to continue).
+
 ## Size
 
 Responses are kept compressed. As a guide, measured on October 2026:
@@ -108,7 +138,7 @@ There is no size limit: the archive only adds the convenience of keeping what yo
 - **Rows are keyed by the exact request:** the call key, the method, the URL (production or test platform, query parameters) and the request body.
   - The same period asked as one month and as single days is kept twice.
   - A range that was never asked as such is fetched, even if its days are archived.
-  - For a reusable archive, request in a fixed rhythm, for example one day or one month at a time.
+  - For a reusable archive, request in a fixed rhythm, for example one day or one month at a time; `fill_archive` does this.
 - **Usernames and tickets** are not kept.
 - **Sharing the file:** several processes can share it (WAL mode, 30 s busy timeout). An archive file that cannot be read or written is logged and skipped; the call still goes to the network.
 - **Credentials:** `EPTR2()` still needs credentials and logs in when it is created unless a recycled ticket is valid. Only reads from the archive are free of the network.

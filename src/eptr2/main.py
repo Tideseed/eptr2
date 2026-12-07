@@ -529,6 +529,10 @@ class EPTR2:
 
         ## Experimental local archive: look up before any network or login
         archive_ctx = self._archive_context(key, call_method, call_path, call_body, params_pre, kwargs)
+        if kwargs.get("_archive_probe"):
+            ## Used by eptr2.archive.fill_archive: the request's archive context
+            ## (key, settle date, archived row), without fetching or logging in
+            return archive_ctx
         if archive_ctx is not None and archive_ctx["hit"] is not None:
             return self._finish_response(
                 json.loads(archive_ctx["hit"].decode("utf-8")), key, kwargs
@@ -782,6 +786,7 @@ RESERVED_CALL_OPTIONS = frozenset(
         "archive_path",
         "archive_overwrite",
         "archive_settle_days",
+        "_archive_probe",
     }
 )
 

@@ -245,6 +245,60 @@ if MCP_AVAILABLE:
 
     @mcp.tool()
     @_validated
+    def get_eptr2_archive_info(path: Optional[str] = None) -> str:
+        """Experimental local archive of EPİAŞ responses: file, size and, per call key,
+        rows and the first/last archived end date (plus requests found empty by a fill).
+        Default file: EPTR2_ARCHIVE_PATH or ~/.local/share/eptr2/archive.sqlite.
+        Requires no credentials."""
+        from eptr2.archive import archive_info
+
+        return json.dumps(archive_info(path), indent=2, ensure_ascii=False)
+
+    @mcp.tool()
+    @_validated
+    def fill_eptr2_archive(
+        call_key: str,
+        start_date: str,
+        end_date: str,
+        params: Optional[dict] = None,
+        by: Optional[str] = None,
+        max_requests: int = 50,
+    ) -> str:
+        """Fill the experimental local archive with one call over a date range, a
+        calendar day or month per request (by: 'day' or 'month'; default month where
+        the call allows it). Archived requests are skipped without network, requests
+        inside the call's settle window are not fetched, and settled empty requests
+        are recorded so later fills skip them. Stops after max_requests requests:
+        call again with the same arguments to continue. params holds other call
+        parameters, e.g. {"org_id": 123}. Returns a summary with counts per outcome
+        (archived, stored, empty, not_settled, failed). Requires credentials."""
+        from eptr2.agentic.discovery import describe_call
+        from eptr2.archive import _fill_shape, fill_archive
+
+        ## Reject what cannot be filled before creating a (credentialed) client
+        d = describe_call(call_key)
+        if d is None:
+            return json.dumps({"error": f"Unknown call key '{call_key}'. Use search_eptr2_calls to find keys."})
+        try:
+            _fill_shape(d["key"])
+        except ValueError as e:
+            return json.dumps({"error": str(e)})
+        try:
+            summary = fill_archive(
+                call_key,
+                start_date,
+                end_date,
+                eptr=_get_eptr_client(),
+                by=by,
+                max_requests=max_requests,
+                **(params or {}),
+            )
+        except ValueError as e:
+            return json.dumps({"error": str(e)})
+        return json.dumps(summary, indent=2, ensure_ascii=False)
+
+    @mcp.tool()
+    @_validated
     def search_eptr2_calls(query: str, category: Optional[str] = None) -> str:
         """Search API call keys by keyword (matches key, title and description in
         English and Turkish). Optionally filter by category (e.g. GÖP, GİP, DGP).

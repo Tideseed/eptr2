@@ -45,8 +45,21 @@ All notable changes to eptr2 are documented here.
     `eptr2.mapping.settle`: 2 days by default, up to the end of the month + 45 days for settlement data.
   - **Overwrite:** replaces a row only after a successful refetch.
   - **Helpers:** `eptr2.archive.archive_info` and `clear_archive`.
+  - **Filling:** `eptr2.archive.fill_archive(call_key, start_date, end_date, eptr=..., **params)` requests a range a
+    calendar month (else a day) at a time, so runs and ordinary calls reuse the same rows. It skips archived
+    requests without network and requests inside the settle window without fetching, records settled empty
+    answers so later fills skip them (`recheck_empty=True` asks again), switches to days if EPİAŞ rejects a month,
+    stops after `max_errors` consecutive failures, `max_requests` requests or Ctrl-C, and returns a summary.
+  - **CLI:** `eptr2 archive fill | info | clear` (`info` and `clear` need no credentials) and `eptr2 call ... --archive
+    [--archive-path PATH] [--archive-overwrite]`.
+  - **MCP:** `get_eptr2_archive_info` (no credentials) and `fill_eptr2_archive` (50 requests per tool call; call again
+    to continue). The server now has 20 tools.
   - **Order in `EPTR2.call`:** validation now runs before the login, so an invalid call key or parameter fails
     without authenticating.
+
+### Development
+- `uv.lock`: authlib 1.9.10, dnspython 2.9.2, joserfc 1.8.0 (security advisories; the development lock only,
+  installed packages are unaffected).
 
 ## Version 1.4.1 (2026-11-17)
 

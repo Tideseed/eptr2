@@ -271,7 +271,7 @@ def test_server_surface_counts():
     import asyncio
 
     tools = asyncio.run(mcp_server.mcp.list_tools())
-    assert len(tools) == 18
+    assert len(tools) == 20
 
     resources = asyncio.run(mcp_server.mcp.list_resources())
     templates = asyncio.run(mcp_server.mcp.list_resource_templates())

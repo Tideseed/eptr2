@@ -186,11 +186,12 @@ eptr2-mcp-server
 
 ### Available Tools (via MCP)
 
-18 tools: 6 price/consumption/generation calls, 3 discovery tools
+20 tools: 6 price/consumption/generation calls, 3 discovery tools
 (`get_available_eptr2_calls`, `describe_eptr2_call`, `search_eptr2_calls`),
-the generic `call_eptr2_api`, 5 composite/market tools, and 2 pure cost
+the generic `call_eptr2_api`, 5 composite/market tools, 2 pure cost
 calculators (`calculate_imbalance_prices_and_costs`,
-`calculate_kupst_deviation_cost`). See [AGENTS.md](AGENTS.md) for the full
+`calculate_kupst_deviation_cost`) and 2 local archive tools
+(`get_eptr2_archive_info`, `fill_eptr2_archive`). See [AGENTS.md](AGENTS.md) for the full
 list, plus the `eptr2://schema` and `eptr2://help/{call_key}` resources.
 
 Print a client config with:

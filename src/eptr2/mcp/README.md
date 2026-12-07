@@ -134,7 +134,7 @@ eptr2 mcp-config --client claude-desktop   # or: vscode, claude-code, cursor, ge
 
 ## Available Tools
 
-The MCP server exposes 18 tools:
+The MCP server exposes 20 tools:
 
 ### 1. get_market_clearing_price
 Get day-ahead market clearing prices (MCP/PTF).
@@ -268,6 +268,21 @@ Pure calculation of the KUPST production-plan deviation cost for one hour. No cr
 - `mcp_price`, `smp_price` (required): Prices in TL/MWh
 - `source` (optional): Energy source for tolerance (default 'other')
 - `tolerance` (optional): Explicit tolerance as decimal (e.g. 0.15)
+
+### 19. get_eptr2_archive_info
+Experimental local archive: file, size and, per call key, rows, first/last archived end date and requests found empty by a fill. No credentials needed.
+
+**Parameters:**
+- `path` (optional): Archive file (default: `EPTR2_ARCHIVE_PATH` or `~/.local/share/eptr2/archive.sqlite`)
+
+### 20. fill_eptr2_archive
+Fill the experimental local archive with one call over a date range, a calendar month (else a day) per request. Archived requests are skipped without network; requests inside the call's settle window are not fetched. Stops after `max_requests`: call again with the same arguments to continue.
+
+**Parameters:**
+- `call_key`, `start_date`, `end_date` (required)
+- `params` (optional): Other call parameters, e.g. `{"org_id": 123}`
+- `by` (optional): `"day"` or `"month"`
+- `max_requests` (optional): Default 50
 
 ### Resources
 

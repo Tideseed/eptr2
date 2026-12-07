@@ -177,7 +177,7 @@ An experimental local SQLite archive is available with `EPTR2(archive=True)` or 
 
 ### 1. Chat assistants — connect the MCP server
 
-Gives any [Model Context Protocol](https://modelcontextprotocol.io) client (VS Code agent mode, Claude Desktop/Code, Cursor, …) **18 tools**: prices, consumption, generation, market operations, credential-free discovery, and pure imbalance/KÜPST calculators.
+Gives any [Model Context Protocol](https://modelcontextprotocol.io) client (VS Code agent mode, Claude Desktop/Code, Cursor, …) **20 tools**: prices, consumption, generation, market operations, credential-free discovery, pure imbalance/KÜPST calculators, and the experimental local archive.
 
 ```bash
 pip install "eptr2[allextras]"
