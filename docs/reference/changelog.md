@@ -52,7 +52,7 @@ All notable changes to eptr2 are documented here.
     stops after `max_errors` consecutive failures, `max_requests` requests or Ctrl-C, and returns a summary.
   - **CLI:** `eptr2 archive fill | info | clear` (`info` and `clear` need no credentials) and `eptr2 call ... --archive
     [--archive-path PATH] [--archive-overwrite]`.
-  - **MCP:** `get_eptr2_archive_info` (no credentials) and `fill_eptr2_archive` (50 requests per tool call; call again
+  - **MCP:** `get_eptr2_archive_info` (no credentials) and `fill_eptr2_archive` (20 requests per tool call; call again
     to continue). The server now has 20 tools.
   - **Order in `EPTR2.call`:** validation now runs before the login, so an invalid call key or parameter fails
     without authenticating.

@@ -110,7 +110,7 @@ eptr2 archive fill idm-qty --start-date 2025-01-01 --end-date 2026-11-30 -p org_
 eptr2 archive info
 ```
 
-- **Request size:** by month where the call allows it (`by="month"`), else by day; `by="day"` forces days. A month only partly inside the range, or not settled yet, goes day by day. Calls with a single date (`rt-gen-bulk`, `dpp-bulk`, `bpm-orders`) go by day; monthly calls (`period`) by month. `idm-log` goes by day (EPİAŞ rejects a month), and if EPİAŞ rejects a month of another call (HTTP 400), the rest of the run goes by day.
+- **Request size:** by month where the call allows it (`by="month"`), else by day; `by="day"` forces days. A month only partly inside the range, or not settled yet, goes day by day. Calls with a single date (`rt-gen-bulk`, `dpp-bulk`, `bpm-orders`, `interim-mcp`) go by day; monthly calls (`period`) and the monthly lists taking a start date (`uevcb-list-bulk` and alike) by month. `idm-log` goes by day (EPİAŞ rejects a month), and if EPİAŞ rejects a month of another call (HTTP 400), the rest of the run goes by day.
 - **Resuming:** run it again. Archived requests are skipped without network; a run stops after 3 consecutive failed requests (`max_errors`), after `max_requests` requests if given, or on Ctrl-C, and returns its summary either way.
 - **Settle windows:** requests inside the call's window are counted as `not_settled` and not fetched. Run the fill again later to add them.
 - **Empty answers:** a settled request with no records (an organization without trades that month) is not archived, but recorded so a later fill skips it; `recheck_empty=True` (`--recheck-empty`) asks again. `archive_info` counts them as `empty_checked`.
@@ -118,7 +118,7 @@ eptr2 archive info
 - **Not fillable:** calls without a date parameter, `supply-demand` (`date_time`), the natural gas VGP period calls and `NEVER_ARCHIVE` calls; these raise `ValueError` before any request.
 - **Many organizations:** loop over the organization ids, for example from `dam-clearing-org-list`. Each organization is its own request, so a full history of every organization is many requests: use `pause` and `max_requests` to spread it out.
 
-`eptr2 archive clear --call-key KEY` (or `--all`) deletes rows. The MCP server has `get_eptr2_archive_info` and `fill_eptr2_archive` (50 requests per tool call by default; call again to continue).
+`eptr2 archive clear --call-key KEY` (or `--all`) deletes rows. The MCP server has `get_eptr2_archive_info` and `fill_eptr2_archive` (20 requests per tool call by default; call again to continue).
 
 ## Size
 
@@ -139,6 +139,7 @@ There is no size limit: the archive only adds the convenience of keeping what yo
   - The same period asked as one month and as single days is kept twice.
   - A range that was never asked as such is fetched, even if its days are archived.
   - For a reusable archive, request in a fixed rhythm, for example one day or one month at a time; `fill_archive` does this.
+- **Numbers given as text** (`org_id="123"`, as from the command line) share a row with the same number (`org_id=123`).
 - **Usernames and tickets** are not kept.
 - **Sharing the file:** several processes can share it (WAL mode, 30 s busy timeout). An archive file that cannot be read or written is logged and skipped; the call still goes to the network.
 - **Credentials:** `EPTR2()` still needs credentials and logs in when it is created unless a recycled ticket is valid. Only reads from the archive are free of the network.

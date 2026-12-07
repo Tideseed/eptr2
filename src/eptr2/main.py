@@ -592,7 +592,7 @@ class EPTR2:
             return None
         try:
             body_json = json.dumps(
-                call_body,
+                _archive.canonical_body(call_body),
                 sort_keys=True,
                 separators=(",", ":"),
                 ensure_ascii=False,

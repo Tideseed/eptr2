@@ -157,6 +157,23 @@ def resolve_archive_settings(call: dict | None = None, client: dict | None = Non
     )
 
 
+def canonical_body(value):
+    """The request body as the archive key sees it: whole-number strings as numbers.
+
+    ``org_id=123`` and ``org_id="123"`` (from the command line) send the same request,
+    so they share one archived row.
+    """
+    if isinstance(value, dict):
+        return {k: canonical_body(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [canonical_body(v) for v in value]
+    if isinstance(value, str):
+        text = value.strip()
+        if text.lstrip("-").isdigit() and text.lstrip("-")[:1] != "0" or text == "0":
+            return int(text)
+    return value
+
+
 def request_key(call_key: str, method: str, url: str, body_json: str) -> str:
     """Archive key of a request: a hash of the call key, method, URL and canonical body."""
     raw = json.dumps([call_key, method, url, body_json], separators=(",", ":"), ensure_ascii=False)
@@ -341,17 +358,22 @@ def mark_empty(settings: ArchiveSettings, archive_key: str, *, call_key: str, en
         return False
 
 
-def checked_empty(settings: ArchiveSettings, archive_key: str) -> bool:
-    """True if :func:`fill_archive` already found this settled request empty."""
+def checked_empty(settings: ArchiveSettings, archive_key: str, settled: date | None = None) -> bool:
+    """True if :func:`fill_archive` already found this request empty once it was settled.
+
+    A record made before ``settled`` (under a shorter settle window) does not count.
+    """
     try:
         con = _connect(settings.path, create=False)
         if con is None:
             return False
         try:
-            row = con.execute("SELECT 1 FROM empty_checks WHERE request_key = ?", (archive_key,)).fetchone()
+            row = con.execute("SELECT checked_at FROM empty_checks WHERE request_key = ?", (archive_key,)).fetchone()
         finally:
             con.close()
-        return row is not None
+        if row is None:
+            return False
+        return settled is None or fetched_day_istanbul(datetime.fromisoformat(row[0])) >= settled
     except (sqlite3.Error, OSError) as e:
         logger.warning("eptr2 archive lookup failed (%s).", e)
         return False
@@ -459,8 +481,11 @@ _DATE_PARAM_NAMES = {
 def _fill_shape(call_key: str):
     """(shape, allowed chunk sizes) of a call key, or raise ValueError if it cannot be filled."""
     from eptr2.mapping import get_required_parameters
-    from eptr2.mapping.settle import NEVER_ARCHIVE
+    from eptr2.mapping.path import get_path_map
+    from eptr2.mapping.settle import NEVER_ARCHIVE, SETTLE_RULES
 
+    if call_key not in get_path_map(just_call_keys=True):
+        raise ValueError(f"Unknown call key '{call_key}'.")
     if call_key in NEVER_ARCHIVE:
         raise ValueError(f"'{call_key}' is never archived.")
     dates = tuple(sorted(p for p in get_required_parameters(call_key) if p in _DATE_PARAM_NAMES))
@@ -468,7 +493,12 @@ def _fill_shape(call_key: str):
         if not dates:
             raise ValueError(f"'{call_key}' has no date parameter, so it is not archived.")
         raise ValueError(f"'{call_key}' (date parameters {list(dates)}) cannot be filled by date.")
-    return _SHAPES[dates]
+    shape, sizes = _SHAPES[dates]
+    if shape == "start":
+        ## One start date answers for one day (interim-mcp), or for its month in the
+        ## monthly lists (month settle rule)
+        sizes = ("month",) if SETTLE_RULES.get(call_key, ("days", 0))[0] == "month" else ("day",)
+    return shape, sizes
 
 
 def _chunk_params(shape: str, first: date, last: date) -> dict:
@@ -612,7 +642,8 @@ def fill_archive(
             return
         for m_first, m_last in _months(first, last):
             whole = m_first >= first and m_last <= last
-            if shape in ("period", "period_range"):
+            if "day" not in sizes:
+                ## monthly calls: a month touched by the range is requested whole
                 yield m_first, m_last
             elif whole:
                 yield m_first, m_last
@@ -638,7 +669,7 @@ def fill_archive(
         if ctx["hit"] is not None:
             report(label, "archived")
             return True
-        if not overwrite and not recheck_empty and checked_empty(ctx["settings"], ctx["archive_key"]):
+        if not overwrite and not recheck_empty and checked_empty(ctx["settings"], ctx["archive_key"], ctx["settled"]):
             report(label, "empty")
             return True
 

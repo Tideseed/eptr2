@@ -282,7 +282,7 @@ Fill the experimental local archive with one call over a date range, a calendar 
 - `call_key`, `start_date`, `end_date` (required)
 - `params` (optional): Other call parameters, e.g. `{"org_id": 123}`
 - `by` (optional): `"day"` or `"month"`
-- `max_requests` (optional): Default 50
+- `max_requests` (optional): Default 20
 
 ### Resources
 

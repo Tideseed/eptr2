@@ -262,13 +262,13 @@ if MCP_AVAILABLE:
         end_date: str,
         params: Optional[dict] = None,
         by: Optional[str] = None,
-        max_requests: int = 50,
+        max_requests: int = 20,
     ) -> str:
         """Fill the experimental local archive with one call over a date range, a
         calendar day or month per request (by: 'day' or 'month'; default month where
         the call allows it). Archived requests are skipped without network, requests
         inside the call's settle window are not fetched, and settled empty requests
-        are recorded so later fills skip them. Stops after max_requests requests:
+        are recorded so later fills skip them. Stops after max_requests requests (default 20):
         call again with the same arguments to continue. params holds other call
         parameters, e.g. {"org_id": 123}. Returns a summary with counts per outcome
         (archived, stored, empty, not_settled, failed). Requires credentials."""

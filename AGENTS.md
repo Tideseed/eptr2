@@ -333,7 +333,7 @@ Calculations (pure, no credentials needed):
 
 Local archive (experimental):
 19. `get_eptr2_archive_info` - Archived rows and date ranges per call key (no credentials)
-20. `fill_eptr2_archive` - Fill the archive over a date range, 50 requests per tool call (credentials required;
+20. `fill_eptr2_archive` - Fill the archive over a date range, 20 requests per tool call (credentials required;
     call again to continue)
 
 Plus resources `eptr2://schema` and `eptr2://help/{call_key}`.

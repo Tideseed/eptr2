@@ -351,3 +351,49 @@ def test_mcp_archive_info_needs_no_credentials(monkeypatch, tmp_path):
     assert "no date parameter" in out["error"]
     out = json.loads(server.fill_eptr2_archive("nope-key", "2026-01-01", "2026-01-02"))
     assert "Unknown call key" in out["error"]
+
+
+def test_numbers_as_text_share_a_row(monkeypatch, tmp_path):
+    t = Transport()
+    eptr, path = _setup(monkeypatch, tmp_path, t)
+    fill_archive("dam-clearing", "2026-01-01", "2026-01-31", eptr=eptr, path=path, org_id="123")
+    eptr.call("dam-clearing", start_date="2026-01-01", end_date="2026-01-31", org_id=123, archive=True, archive_path=path)
+    assert t.n == 1
+    assert archive.canonical_body({"a": "123", "b": ["7", "x"], "c": "0123", "d": "0", "e": True}) == {
+        "a": 123, "b": [7, "x"], "c": "0123", "d": 0, "e": True
+    }
+
+
+def test_start_date_calls_go_by_day_unless_monthly_lists(monkeypatch, tmp_path):
+    t = Transport()
+    eptr, path = _setup(monkeypatch, tmp_path, t)
+    s = fill_archive("interim-mcp", "2026-01-01", "2026-01-03", eptr=eptr, path=path)
+    assert s["stored"] == 3
+    with pytest.raises(ValueError, match="only be filled by day"):
+        fill_archive("interim-mcp", "2026-01-01", "2026-01-03", eptr=eptr, path=path, by="month")
+    n = t.n
+    s = fill_archive("uevcb-list-bulk", "2026-01-10", "2026-02-20", eptr=eptr, path=path, org_ids=[1])
+    assert (s["stored"], t.n - n) == (2, 2)
+    assert [b.get("startDate", "")[:10] for b in t.bodies[n:]] == ["2026-01-01", "2026-02-01"]
+
+
+def test_empty_record_made_inside_a_window_does_not_count(monkeypatch, tmp_path):
+    t = Transport(items=[])
+    eptr, path = _setup(monkeypatch, tmp_path, t)
+    monkeypatch.setattr(archive, "fetched_day_istanbul", lambda dt: TODAY)  ## records are made "today"
+    ## A fill on 2026-12-07 with a 0-day default records 2026-12-06 as empty
+    archive.set_archive(settle_days=0)
+    s = fill_archive("smp", "2026-12-06", "2026-12-06", eptr=eptr, path=path)
+    assert s["empty"] == 1
+    archive.set_archive(settle_days=None)
+    ## Under the default 2-day window that record was made too early: on 2026-12-09
+    ## the day is requested again
+    monkeypatch.setattr(settle, "today_istanbul", lambda: date(2026, 12, 9))
+    s = fill_archive("smp", "2026-12-06", "2026-12-06", eptr=eptr, path=path)
+    assert (s["requests"], t.n) == (1, 2)
+
+
+def test_unknown_key(monkeypatch, tmp_path):
+    eptr, path = _setup(monkeypatch, tmp_path, Transport())
+    with pytest.raises(ValueError, match="Unknown call key 'nope'"):
+        fill_archive("nope", "2026-01-01", "2026-01-02", eptr=eptr, path=path)
