@@ -165,7 +165,9 @@ eptr = EPTR2(
 )
 ```
 
-An experimental local SQLite archive is available with `EPTR2(archive=True)` or `EPTR2_ARCHIVE=1` (off by default): settled responses are kept as you fetch them and repeated requests are answered locally; see the [Local Archive](https://tideseed.github.io/eptr2/user-guide/local-archive/) guide.
+An experimental local SQLite archive is available with `EPTR2(archive=True)` or `EPTR2_ARCHIVE=1` (off by default): settled responses are kept as you fetch them and repeated requests are answered locally. To archive a whole range, use `fill_archive` or `eptr2 archive fill mcp --start-date 2025-01-01 --end-date 2026-11-30`. See the [Local Archive](https://tideseed.github.io/eptr2/user-guide/local-archive/) guide.
+
+**Data leaving the Transparency Platform list on 2027-01-01.** EPDK Decisions 14968 and 14967 change the list of data EPİAŞ must publish from 2027-01-01. Per-organization trading data (`dam-clearing`, `idm-qty`, `bi-long`, `bi-short` with `org_id`), outage and maintenance notices and several others may stop being served. eptr2 warns once per affected call with `eptr2.TransparencyListWarning`; turn it off with `transparency_warnings=False` or `EPTR2_TRANSPARENCY_WARNINGS=0`. Back up what you need before then, for example with `fill_archive`.
 
 `strict_params` matters more than it looks: an unknown parameter is dropped from the request, so a misspelled filter (`ppID` instead of `pp_id`) silently turns a filtered query into an unfiltered one. By default eptr2 warns and names the correct parameter; `strict_params=True` makes it an error.
 
@@ -343,12 +345,23 @@ calculate_unit_price_and_costs_by_contract(
 
 `eptr2`, herhangi bir yapay zeka sağlayıcısına bağlı olmayan araçlar sunar:
 
-- **MCP sunucusu** — VS Code, Claude, Cursor gibi istemcilere 18 araç kazandırır. Yapılandırma çıktısı için: `eptr2 mcp-config --client vscode`
+- **MCP sunucusu** — VS Code, Claude, Cursor gibi istemcilere 20 araç kazandırır. Yapılandırma çıktısı için: `eptr2 mcp-config --client vscode`
 - **Ajan becerileri (skills)** — fiyat analizi, tüketim, üretim, dengesizlik maliyetleri, piyasa işlemleri ve API keşfi için 7 hazır beceri: `eptr2 install-skills`
 - **[AGENTS.md](AGENTS.md)** — kod yazan ajanlar için başvuru rehberi
 - **Makine tarafından okunabilir şema** — 236 servisin tamamı parametreleriyle: `eptr2 schema --stdout`
 
 Böylece bir yapay zeka asistanına doğrudan "geçen ayın PTF ortalamasını hesapla" ya da "rüzgar santralim için dengesizlik maliyetini çıkar" diyebilir, ajanın sizin için doğru çağrıları yazmasını sağlayabilirsiniz.
+
+### 2027 Şeffaflık listesi ve yerel arşiv
+
+EPDK'nın 14968 ve 14967 sayılı kararlarıyla EPİAŞ'ın Şeffaflık Platformu'nda yayımlaması gereken veri listesi 1 Ocak 2027'de değişiyor. Organizasyon bazlı GÖP, İA ve GİP verileri (`org_id` ile `dam-clearing`, `idm-qty`, `bi-long`, `bi-short`), arıza ve bakım bildirimleri ve bazı başka veriler yayımlanmayabilir. eptr2 etkilenen çağrılarda bir kez `eptr2.TransparencyListWarning` uyarısı verir; `transparency_warnings=False` ya da `EPTR2_TRANSPARENCY_WARNINGS=0` ile kapatılabilir.
+
+İhtiyacınız olan verileri bu tarihten önce yedekleyin. Deneysel yerel arşiv (varsayılan olarak kapalı) çekilen ve kesinleşmiş yanıtları bir SQLite dosyasında saklar; bir tarih aralığını aylık ya da günlük isteklerle doldurmak için:
+
+```bash
+eptr2 archive fill idm-qty --start-date 2025-01-01 --end-date 2026-11-30 -p org_id=123
+eptr2 archive info
+```
 
 ### Dokümantasyon
 
