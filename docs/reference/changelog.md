@@ -2,7 +2,7 @@
 
 All notable changes to eptr2 are documented here.
 
-## Version 1.4.2 (unreleased)
+## Version 1.4.2 (2026-12-07)
 
 ### Added
 - Warnings for data leaving the mandatory Transparency Platform list on
