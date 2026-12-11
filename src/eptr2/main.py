@@ -25,7 +25,7 @@ from eptr2.mapping import (
 )
 from warnings import warn
 from eptr2.processing.preprocess import preprocess_parameter, process_special_calls
-from eptr2.mapping.request import body_extras, param_label
+from eptr2.mapping.request import API, body_extras, param_label
 from datetime import datetime, timedelta
 import shlex
 from urllib.parse import quote
@@ -132,9 +132,7 @@ class EPTR2:
             )
 
         if not custom_root_phrase:
-            root_phrase_test = "-prp" if self.is_test else ""
-            root_phrase_default = f"https://seffaflik{root_phrase_test}.epias.com.tr"
-            self.root_phrase = root_phrase_default
+            self.root_phrase = API["test_base_url" if self.is_test else "base_url"]
 
     ## Ref: https://stackoverflow.com/a/62303969/3608936
     def __getattr__(self, __name: str) -> Any:
@@ -222,8 +220,7 @@ class EPTR2:
         if self.username is None or self.password is None:
             raise Exception("Username and password must be provided for tgt renewal.")
 
-        test_suffix = "-prp" if self.is_test else ""
-        login_url = f"""https://giris{test_suffix}.epias.com.tr/cas/v1/tickets"""
+        login_url = API["auth"]["test_url" if self.is_test else "url"]
 
         body_str = f"username={quote(self.username)}&password={quote(self.password)}"
 
@@ -235,8 +232,8 @@ class EPTR2:
             method="POST",
             url=login_url,
             headers={
-                "Content-Type": "application/x-www-form-urlencoded",
-                "Accept": "text/plain",
+                "Content-Type": API["auth"]["content_type"],
+                "Accept": API["auth"]["accept"],
             },
             body=body_str,
             **apply_default_timeout(
@@ -804,9 +801,7 @@ def transparency_call(
     ### query_parameters: dict
     ### just_call_phrase: bool
 
-    root_phrase_test = "-prp" if is_test else ""
-    root_phrase_default = f"https://seffaflik{root_phrase_test}.epias.com.tr"
-    root_phrase = kwargs.get("root_phrase", root_phrase_default)
+    root_phrase = kwargs.get("root_phrase", API["test_base_url" if is_test else "base_url"])
 
     call_phrase = build_call_url(call_path, root_phrase, kwargs.get("query_parameters"))
 
@@ -820,7 +815,7 @@ def transparency_call(
 
     http = urllib3.PoolManager(cert_reqs="CERT_REQUIRED" if ssl_verify else "CERT_NONE")
 
-    header_d = {"Content-Type": "application/json"}
+    header_d = {"Content-Type": API["request"]["headers"]["Content-Type"]}
     if tgt is not None:
         header_d["TGT"] = tgt
 

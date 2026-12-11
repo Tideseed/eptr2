@@ -139,3 +139,43 @@ def test_enums_are_enforced():
         preprocess_parameter("point_type", None)
     with pytest.raises(Exception, match="cannot be longer than 1000"):
         preprocess_parameter("org_ids", list(range(1001)))
+
+
+def test_urls_and_headers_match_the_library(schema):
+    from eptr2.main import build_call_url
+    from eptr2.mapping.path import get_total_path
+
+    api = schema["api"]
+    for key, ep in schema["endpoints"].items():
+        url = api["url"].format(base_url=api["base_url"], call_path=ep["call_path"])
+        assert url == build_call_url(get_total_path(key), api["base_url"]), key
+    assert api["auth"]["url"] == "https://giris.epias.com.tr/cas/v1/tickets"
+    assert api["auth"]["test_url"] == "https://giris-prp.epias.com.tr/cas/v1/tickets"
+    assert api["request"]["headers"]["Content-Type"] == "application/json"
+    assert set(api["parameter_types"]) == {"date", "datetime", "integer", "string", "boolean", "array"}
+
+
+def test_library_sends_the_schema_urls_and_headers(monkeypatch):
+    """transparency_call and the login read eptr2.mapping.request.API."""
+    seen = {}
+
+    class Http:
+        def __init__(self, *a, **k):
+            pass
+
+        def request(self, method, url, body=None, headers=None, **kw):
+            seen.setdefault("calls", []).append((method, url, headers))
+            return SimpleNamespace(status=200, data=b"TGT-1" if "cas" in url else b'{"items": [1]}')
+
+    monkeypatch.setattr(main.urllib3, "PoolManager", Http)
+    main.transparency_call(call_path="electricity-service/v1/markets/dam/data/mcp", call_method="POST", call_body={}, tgt="T")
+    method, url, headers = seen["calls"][-1]
+    assert url == "https://seffaflik.epias.com.tr/electricity-service/v1/markets/dam/data/mcp"
+    assert headers == {"Content-Type": "application/json", "TGT": "T"}
+
+    eptr = EPTR2.__new__(EPTR2)
+    eptr.__dict__.update(username="u", password="p", is_test=True, ssl_verify=True, recycle_tgt=False)
+    eptr.get_tgt()
+    method, url, headers = seen["calls"][-1]
+    assert (method, url) == ("POST", "https://giris-prp.epias.com.tr/cas/v1/tickets")
+    assert headers == {"Content-Type": "application/x-www-form-urlencoded", "Accept": "text/plain"}

@@ -15,8 +15,10 @@ All notable changes to eptr2 are documented here.
 ### Changed
 - Requests are built from the new `eptr2.mapping.request` metadata (field names, defaults, allowed values, the `uevm`
   spelling, the `bpm-orders-w-avg` paging, the natural gas VGP transaction period), the same data the schema exports.
-  Every call sends the same body as before; an invalid value names the allowed ones (`price_type must be one of MCP,
+  Every call sends the same body as before, except that the `region_id` default is sent as the number `1` instead of
+  `"1"` (EPİAŞ treats them alike). An invalid value now names the allowed ones (`price_type must be one of MCP,
   SMP.`).
+- Base URLs, the login URL and the request headers also come from that metadata (`eptr2.mapping.request.API`).
 
 ## Version 1.4.2 (2026-12-07)
 

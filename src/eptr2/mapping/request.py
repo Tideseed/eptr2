@@ -32,17 +32,28 @@ API = {
         "form_fields": {"username": "registration e-mail", "password": "password"},
         "success_status": [200, 201],
         "response": "the ticket granting ticket (TGT) as plain text",
-        "lifetime_hours": 2,
-        "note": "eptr2 renews the TGT after 90 minutes and can keep it in a file between runs (recycle_tgt).",
+        "note": (
+            "eptr2 logs in again 1 h 45 min after a login, or after 90 minutes without a call, "
+            "and can keep the TGT in a file between runs (recycle_tgt)"
+        ),
     },
     "request": {
         "headers": {"Content-Type": "application/json", "TGT": "<ticket granting ticket>"},
         "post_body": "a JSON object: each parameter under its EPİAŞ field name (`label`), plus the call's fixed parameters and body extras",
-        "get_body": "none: GET calls take no parameters",
+        "get_body": "GET calls take no parameters; no body is needed (eptr2 sends `{}`, which also works)",
         "omitted_optional": "an optional parameter that is not given (or None) is not sent",
-        "missing_required": "a required parameter that is not given is sent with its `default`; without a default the call is invalid",
+        "missing_required": "a required parameter that is not given is sent with its `default`; one without a default should be given (eptr2 sends null)",
+        "caller_params": "the parameters a caller gives are the call's `request.fields`; `fixed_params` are set by the client, although `required_params` lists them",
         "success_status": [200, 201],
         "response": "a JSON object; records are under `items` (a few calls use another key, e.g. `installedCapacities`)",
+    },
+    "parameter_types": {
+        "date": "a day, sent as YYYY-MM-DDT00:00:00+03:00",
+        "datetime": "sent as given, ISO 8601 with offset",
+        "integer": "a JSON number; EPİAŞ accepts the same number as a string (checked live for the id parameters)",
+        "string": "a JSON string",
+        "boolean": "a JSON boolean",
+        "array": "a JSON array of `items` (strings), at most `max_items`",
     },
 }
 
@@ -73,7 +84,7 @@ PARAM_SPECS: dict[str, dict] = {
     "uevcb_id": {"label": "uevcbId", "type": "integer"},
     "pp_id": {"label": "powerPlantId", "type": "integer"},
     "region": {"label": "region", "type": "string", "default": "TR1"},
-    "region_id": {"label": "regionId", "type": "integer", "default": "1"},
+    "region_id": {"label": "regionId", "type": "integer", "default": 1},
     "year": {"label": "year", "type": "integer"},
     "price_type": {"label": "priceType", "type": "string", "enum": ["MCP", "SMP"], "default": "SMP"},
     "order_type": {

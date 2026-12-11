@@ -11,9 +11,8 @@
         "password": "password",
         "username": "registration e-mail"
       },
-      "lifetime_hours": 2,
       "method": "POST",
-      "note": "eptr2 renews the TGT after 90 minutes and can keep it in a file between runs (recycle_tgt).",
+      "note": "eptr2 logs in again 1 h 45 min after a login, or after 90 minutes without a call, and can keep the TGT in a file between runs (recycle_tgt)",
       "response": "the ticket granting ticket (TGT) as plain text",
       "success_status": [
         200,
@@ -24,13 +23,22 @@
     },
     "base_url": "https://seffaflik.epias.com.tr",
     "date_format_sent": "YYYY-MM-DDT00:00:00+03:00",
+    "parameter_types": {
+      "array": "a JSON array of `items` (strings), at most `max_items`",
+      "boolean": "a JSON boolean",
+      "date": "a day, sent as YYYY-MM-DDT00:00:00+03:00",
+      "datetime": "sent as given, ISO 8601 with offset",
+      "integer": "a JSON number; EPİAŞ accepts the same number as a string (checked live for the id parameters)",
+      "string": "a JSON string"
+    },
     "request": {
-      "get_body": "none: GET calls take no parameters",
+      "caller_params": "the parameters a caller gives are the call's `request.fields`; `fixed_params` are set by the client, although `required_params` lists them",
+      "get_body": "GET calls take no parameters; no body is needed (eptr2 sends `{}`, which also works)",
       "headers": {
         "Content-Type": "application/json",
         "TGT": "<ticket granting ticket>"
       },
-      "missing_required": "a required parameter that is not given is sent with its `default`; without a default the call is invalid",
+      "missing_required": "a required parameter that is not given is sent with its `default`; one without a default should be given (eptr2 sends null)",
       "omitted_optional": "an optional parameter that is not given (or None) is not sent",
       "post_body": "a JSON object: each parameter under its EPİAŞ field name (`label`), plus the call's fixed parameters and body extras",
       "response": "a JSON object; records are under `items` (a few calls use another key, e.g. `installedCapacities`)",
@@ -6521,7 +6529,7 @@
       "url": "https://seffaflik.epias.com.tr/electricity/electricity-transmission/zero-balance-adjustment/monthly-zero-balance-adjustment"
     }
   },
-  "eptr2_version": "1.4.2",
+  "eptr2_version": "1.4.3.dev0",
   "parameters": {
     "basin_name": {
       "label": "basinName",
@@ -6698,7 +6706,7 @@
       "type": "string"
     },
     "region_id": {
-      "default": "1",
+      "default": 1,
       "label": "regionId",
       "type": "integer"
     },
