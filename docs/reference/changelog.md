@@ -2,6 +2,22 @@
 
 All notable changes to eptr2 are documented here.
 
+## Version 1.4.3 (unreleased)
+
+### Added
+- The machine-readable schema (format 2.1) describes how to send each request, so clients in other languages can be
+  generated from it:
+  - `api`: base URLs, the TGT login, headers, the date format sent and request conventions;
+  - `parameters`: each eptr2 parameter's EPİAŞ field name, type, default, allowed values and list limit;
+  - per endpoint, `request`: the field names in that call, parameters it always sends (`fixed_params`) and fields
+    added as they are (`body_extras`).
+
+### Changed
+- Requests are built from the new `eptr2.mapping.request` metadata (field names, defaults, allowed values, the `uevm`
+  spelling, the `bpm-orders-w-avg` paging, the natural gas VGP transaction period), the same data the schema exports.
+  Every call sends the same body as before; an invalid value names the allowed ones (`price_type must be one of MCP,
+  SMP.`).
+
 ## Version 1.4.2 (2026-12-07)
 
 ### Added

@@ -17,7 +17,6 @@ from eptr2.mapping import (
     get_total_path,
     get_call_method,
     get_required_parameters,
-    get_param_label,
     get_path_map,
     get_optional_parameters,
     alias_to_path,
@@ -26,6 +25,7 @@ from eptr2.mapping import (
 )
 from warnings import warn
 from eptr2.processing.preprocess import preprocess_parameter, process_special_calls
+from eptr2.mapping.request import body_extras, param_label
 from datetime import datetime, timedelta
 import shlex
 from urllib.parse import quote
@@ -499,7 +499,7 @@ class EPTR2:
                 cb2 = {}
                 for k, v in call_body.items():
                     ## Updated this part to handle multiple labels originating from a single label
-                    label = get_param_label(k)["label"]
+                    label = param_label(key, k)
                     value = v
                     if isinstance(label, list):
                         for l in label:  # noqa: E741
@@ -511,12 +511,8 @@ class EPTR2:
         elif len(required_body_params) > 0:
             raise Exception("Required parameters are missing in call body.")
 
-        ## If the call is uevm, change powerPlantId to powerplantId due to only non-standard naming in powerPlantId
-        if key == "uevm" and "powerPlantId" in call_body.keys():
-            call_body["powerplantId"] = call_body.pop("powerPlantId")
-
-        if key in ["bpm-orders-w-avg"]:
-            call_body["page"] = {"number": 1, "size": 24}
+        ## Fields some calls add to the body as they are (eptr2.mapping.request.BODY_EXTRAS)
+        call_body.update(body_extras(key))
 
         kwargs.setdefault(
             "connect_timeout",

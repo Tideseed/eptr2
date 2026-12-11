@@ -11,7 +11,7 @@ import json
 from pathlib import Path
 from typing import Optional
 
-SCHEMA_FORMAT_VERSION = "2.0"
+SCHEMA_FORMAT_VERSION = "2.1"
 
 # Public, non-deprecated cost utilities from eptr2.util.costs. Curated
 # explicitly so internal/deprecated helpers (temp_*, *_pre_2026, *_2026
@@ -83,6 +83,7 @@ def _endpoint_entries() -> dict:
     from eptr2.agentic.discovery import _all_call_info
     from eptr2.mapping.help import get_call_help
     from eptr2.mapping.publication import get_publication_change
+    from eptr2.mapping.request import request_spec
 
     endpoints = {}
     for key, info in _all_call_info().items():
@@ -96,6 +97,7 @@ def _endpoint_entries() -> dict:
             "call_method": h.get("call_method"),
             "required_params": h.get("required_body_params"),
             "optional_params": h.get("optional_body_params"),
+            "request": request_spec(key),
         }
         change = get_publication_change(key)
         if change is not None:
@@ -145,6 +147,7 @@ def build_schema() -> dict:
     """Build the full agent-facing schema dictionary."""
     from eptr2 import __version__
     from eptr2.mapping.path import get_alias_map
+    from eptr2.mapping.request import API, EPIAS_DATE_FORMAT, PARAM_SPECS
 
     endpoints = _endpoint_entries()
     return {
@@ -161,6 +164,8 @@ def build_schema() -> dict:
             "discovery": "eptr2 list | eptr2 search <keyword> | eptr2 describe <key>",
         },
         "date_format": "YYYY-MM-DD (ISO 8601); market timezone is Europe/Istanbul",
+        "api": {**API, "date_format_sent": EPIAS_DATE_FORMAT},
+        "parameters": {name: dict(spec) for name, spec in sorted(PARAM_SPECS.items())},
         "endpoint_count": len(endpoints),
         "endpoints": endpoints,
         "aliases": dict(sorted(get_alias_map().items())),

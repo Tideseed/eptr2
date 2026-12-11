@@ -3,6 +3,45 @@
     "ptf": "mcp",
     "smf": "smp"
   },
+  "api": {
+    "auth": {
+      "accept": "text/plain",
+      "content_type": "application/x-www-form-urlencoded",
+      "form_fields": {
+        "password": "password",
+        "username": "registration e-mail"
+      },
+      "lifetime_hours": 2,
+      "method": "POST",
+      "note": "eptr2 renews the TGT after 90 minutes and can keep it in a file between runs (recycle_tgt).",
+      "response": "the ticket granting ticket (TGT) as plain text",
+      "success_status": [
+        200,
+        201
+      ],
+      "test_url": "https://giris-prp.epias.com.tr/cas/v1/tickets",
+      "url": "https://giris.epias.com.tr/cas/v1/tickets"
+    },
+    "base_url": "https://seffaflik.epias.com.tr",
+    "date_format_sent": "YYYY-MM-DDT00:00:00+03:00",
+    "request": {
+      "get_body": "none: GET calls take no parameters",
+      "headers": {
+        "Content-Type": "application/json",
+        "TGT": "<ticket granting ticket>"
+      },
+      "missing_required": "a required parameter that is not given is sent with its `default`; without a default the call is invalid",
+      "omitted_optional": "an optional parameter that is not given (or None) is not sent",
+      "post_body": "a JSON object: each parameter under its EPİAŞ field name (`label`), plus the call's fixed parameters and body extras",
+      "response": "a JSON object; records are under `items` (a few calls use another key, e.g. `installedCapacities`)",
+      "success_status": [
+        200,
+        201
+      ]
+    },
+    "test_base_url": "https://seffaflik-prp.epias.com.tr",
+    "url": "{base_url}/{call_path}"
+  },
   "composite_functions": {
     "calculate_idm_contract_stats": {
       "module": "eptr2.composite.idm_log",
@@ -320,6 +359,12 @@
         "tr": "Katılımcıların gerçek zamanlı frekans dengeleme için ayırması gereken saatlik toplam birincil frekans kapasite hacimleridir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -339,6 +384,12 @@
         "tr": "Saatlik bazda ihale ile belirlenen PFK kapasite bedelidir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -358,6 +409,12 @@
         "tr": "Saatlik toplam belirlenen rezerv miktarlarıdır."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -377,6 +434,12 @@
         "tr": "Saatlik bazda ihale ile belirlenen SFK kapasite bedelidir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -396,6 +459,9 @@
         "tr": "Havzaların listesini döner."
       },
       "optional_params": [],
+      "request": {
+        "fields": {}
+      },
       "required_params": [],
       "title": {
         "en": "Basin List",
@@ -412,6 +478,12 @@
         "tr": "Düzenlemeye tabi tarife kapsamına göre EÜAŞ ile GTŞ’lerin arasında yapılan ikili anlaşmaların aylık toplamlarını göstermektedir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -442,6 +514,13 @@
         "when_params": [
           "org_id"
         ]
+      },
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "org_id": "organizationId",
+          "start_date": "startDate"
+        }
       },
       "required_params": [
         "start_date",
@@ -474,6 +553,13 @@
           "org_id"
         ]
       },
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "org_id": "organizationId",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -493,6 +579,12 @@
         "tr": "0, 1, 2 kodlu Alma Talimat Miktarı (YAT), sistem yönünde elektrik fazlası durumlarda sistemi dengelemek için verilen talimat miktarıdır."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -512,6 +604,11 @@
         "tr": "(Açıklama Yok)"
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "date": "date"
+        }
+      },
       "required_params": [
         "date"
       ],
@@ -530,6 +627,17 @@
         "tr": "(Açıklama Yok)"
       },
       "optional_params": [],
+      "request": {
+        "body_extras": {
+          "page": {
+            "number": 1,
+            "size": 24
+          }
+        },
+        "fields": {
+          "date": "date"
+        }
+      },
       "required_params": [
         "date"
       ],
@@ -548,6 +656,12 @@
         "tr": "0, 1, 2 kodlu Alma Talimat Miktarı (YAL), sistem yönünde elektrik açığı durumlarda sistemi dengelemek için verilen talimat miktarıdır."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -567,6 +681,13 @@
         "tr": "Kapasite ihalelerine ait talepleri ve tahsis edilen kapasiteleri gösterir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "intl_direction": "direction",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date",
@@ -587,6 +708,14 @@
         "tr": "Şehir bazında 1 kodlu Yük Alma ve Yük Atma Talimatlarının toplam mali değerine ilişkin veri seti."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "order_type": "orderType",
+          "price_type": "priceType",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date",
@@ -619,6 +748,13 @@
         "source": "EPDK Decision 14968, RG 20/10/2026 No. 33406",
         "when_params": null
       },
+      "request": {
+        "fields": {
+          "period": "period",
+          "profile_group_id": "profileGroupId",
+          "province_id": "provinceId"
+        }
+      },
       "required_params": [
         "period"
       ],
@@ -648,6 +784,13 @@
         "source": "EPDK Decision 14968, RG 20/10/2026 No. 33406",
         "when_params": null
       },
+      "request": {
+        "fields": {
+          "period": "period",
+          "profile_group_id": "profileGroupId",
+          "province_id": "provinceId"
+        }
+      },
       "required_params": [
         "period"
       ],
@@ -666,6 +809,12 @@
         "tr": "Gün Öncesi Piyasası’nda 0 TL/MWh fiyat seviyesine sunulan saatlik, blok ve esnek alış teklif miktarlarının toplamıdır."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -685,6 +834,12 @@
         "tr": "Gün Öncesi Piyasası'nda sunulan en az 3 en fazla 24 saati kapsayan ve eşleşen blok alış tekliflerinin toplam miktarıdır."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -704,6 +859,12 @@
         "tr": "Gün Öncesi Piyasası'nda sunulan en az 3 en fazla 24 saati kapsayan ve eşleşen blok satış tekliflerinin toplam miktarıdır."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -735,6 +896,13 @@
           "org_id"
         ]
       },
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "org_id": "organizationId",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -762,6 +930,11 @@
         "source": "EPDK Decision 14968, RG 20/10/2026 No. 33406; Art. 6/4 of the Transparency Regulation (RG 14/2/2026 No. 33168)",
         "when_params": null
       },
+      "request": {
+        "fields": {
+          "period": "period"
+        }
+      },
       "required_params": [
         "period"
       ],
@@ -780,6 +953,12 @@
         "tr": "Alış tekliflerinden kaynaklı fark tutarı alış yönlü blok ve esnek teklif eşleşmelerinden, satış tekliflerinden kaynaklı fark tutarı satış yönlü blok ve esnek teklif eşleşmelerinden kaynaklanmaktadır."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -799,6 +978,12 @@
         "tr": "Gün öncesi piyasasına katılan piyasa katılımcısının, belirli bir teklif zaman aralığında belirtilen teklif süresi için, lot cinsinden uzlaştırma dönemi bazlı değişebilen alış miktarlarını eşleşen ve eşleşmeyen teklif kırılımında içerir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -818,6 +1003,12 @@
         "tr": "Esnek Teklif Eşleşme Miktarları Belirli bir teklif zaman aralığı boyunca belirli bir teklif süresi için değişebilen miktarlardan ve bu miktarlar için tek fiyat bilgilerinden oluşan esnek tekliflerin alış ve satış yönlü eşleşme miktarları."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -837,6 +1028,12 @@
         "tr": "Gün öncesi piyasasına katılan piyasa katılımcısının, belirli bir teklif zaman aralığında belirtilen teklif süresi için, lot cinsinden uzlaştırma dönemi bazlı değişebilen satış miktarlarını eşleşen ve eşleşmeyen teklif kırılımında içerir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -858,6 +1055,11 @@
       "optional_params": [
         "basin_name"
       ],
+      "request": {
+        "fields": {
+          "basin_name": "basinName"
+        }
+      },
       "required_params": [],
       "title": {
         "en": "Dam List",
@@ -874,6 +1076,12 @@
         "tr": "Gün Öncesi Piyasası’nda azami uzlaştırma (veya tavan) fiyat seviyesine sunulan saatlik, blok ve esnek satış teklif miktarlarının toplamıdır."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -893,6 +1101,12 @@
         "tr": "Gün Öncesi Piyasası’nda eşleşen alış tekliflerinin saatlik toplam mali değeridir"
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -923,6 +1137,12 @@
         "source": "EPDK Decision 14968, RG 20/10/2026 No. 33406",
         "when_params": null
       },
+      "request": {
+        "fields": {
+          "basin_name": "basinName",
+          "dam_name": "damName"
+        }
+      },
       "required_params": [],
       "title": {
         "en": "Active Fullness",
@@ -949,6 +1169,12 @@
         "notice": "'dams-active-volume' is not on the Transparency Platform data list from 2027-01-01 at this level of detail (EPDK Decision 14968, RG 20/10/2026 No. 33406); EPİAŞ may stop serving it. Instead: the list keeps only the Türkiye total (row 102); this call returns one row per dam, with or without basin_name/dam_name. eptr2 keeps the call while EPİAŞ serves it.",
         "source": "EPDK Decision 14968, RG 20/10/2026 No. 33406",
         "when_params": null
+      },
+      "request": {
+        "fields": {
+          "basin_name": "basinName",
+          "dam_name": "damName"
+        }
       },
       "required_params": [],
       "title": {
@@ -977,6 +1203,12 @@
         "source": "EPDK Decision 14968, RG 20/10/2026 No. 33406",
         "when_params": null
       },
+      "request": {
+        "fields": {
+          "basin_name": "basinName",
+          "dam_name": "damName"
+        }
+      },
       "required_params": [],
       "title": {
         "en": "Daily Kot",
@@ -1003,6 +1235,12 @@
         "notice": "'dams-daily-volume' is not on the Transparency Platform data list from 2027-01-01 (EPDK Decision 14968, RG 20/10/2026 No. 33406); publishing it is no longer required and EPİAŞ may stop serving it. Instead: dam data on the list are Türkiye totals: active fullness and volume (row 102) and water energy provision (row 103). eptr2 keeps the call while EPİAŞ serves it.",
         "source": "EPDK Decision 14968, RG 20/10/2026 No. 33406",
         "when_params": null
+      },
+      "request": {
+        "fields": {
+          "basin_name": "basinName",
+          "dam_name": "damName"
+        }
       },
       "required_params": [],
       "title": {
@@ -1031,6 +1269,12 @@
         "source": "EPDK Decision 14968, RG 20/10/2026 No. 33406",
         "when_params": null
       },
+      "request": {
+        "fields": {
+          "basin_name": "basinName",
+          "dam_name": "damName"
+        }
+      },
       "required_params": [],
       "title": {
         "en": "Flow Rate and Installed Power",
@@ -1057,6 +1301,12 @@
         "notice": "'dams-level-minmax' is not on the Transparency Platform data list from 2027-01-01 (EPDK Decision 14968, RG 20/10/2026 No. 33406); publishing it is no longer required and EPİAŞ may stop serving it. Instead: dam data on the list are Türkiye totals: active fullness and volume (row 102) and water energy provision (row 103). eptr2 keeps the call while EPİAŞ serves it.",
         "source": "EPDK Decision 14968, RG 20/10/2026 No. 33406",
         "when_params": null
+      },
+      "request": {
+        "fields": {
+          "basin_name": "basinName",
+          "dam_name": "damName"
+        }
       },
       "required_params": [],
       "title": {
@@ -1085,6 +1335,12 @@
         "source": "EPDK Decision 14968, RG 20/10/2026 No. 33406",
         "when_params": null
       },
+      "request": {
+        "fields": {
+          "basin_name": "basinName",
+          "dam_name": "damName"
+        }
+      },
       "required_params": [],
       "title": {
         "en": "Volume",
@@ -1112,6 +1368,12 @@
         "source": "EPDK Decision 14968, RG 20/10/2026 No. 33406",
         "when_params": null
       },
+      "request": {
+        "fields": {
+          "basin_name": "basinName",
+          "dam_name": "damName"
+        }
+      },
       "required_params": [],
       "title": {
         "en": "Water Energy Provision",
@@ -1128,6 +1390,9 @@
         "tr": "Şeffaflık Tarih Bilgisi"
       },
       "optional_params": [],
+      "request": {
+        "fields": {}
+      },
       "required_params": [],
       "title": {
         "en": "Transparency Date Information",
@@ -1144,6 +1409,9 @@
         "tr": ""
       },
       "optional_params": [],
+      "request": {
+        "fields": {}
+      },
       "required_params": [],
       "title": {
         "en": "",
@@ -1160,6 +1428,11 @@
         "tr": ""
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "province_id": "provinceId"
+        }
+      },
       "required_params": [
         "province_id"
       ],
@@ -1178,6 +1451,13 @@
         "tr": ""
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "date": "date",
+          "region": "region",
+          "uevcb_ids": "uevcbIds"
+        }
+      },
       "required_params": [
         "date",
         "uevcb_ids",
@@ -1201,6 +1481,15 @@
         "org_id",
         "uevcb_id"
       ],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "org_id": "organizationId",
+          "region": "region",
+          "start_date": "startDate",
+          "uevcb_id": "uevcbId"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date",
@@ -1223,6 +1512,12 @@
       "optional_params": [
         "org_id"
       ],
+      "request": {
+        "fields": {
+          "org_id": "organizationId",
+          "period": "period"
+        }
+      },
       "required_params": [
         "period"
       ],
@@ -1243,6 +1538,13 @@
       "optional_params": [
         "province_id"
       ],
+      "request": {
+        "fields": {
+          "period": "period",
+          "province_id": "provinceId",
+          "uevcb_name": "uevcbName"
+        }
+      },
       "required_params": [
         "uevcb_name",
         "period"
@@ -1264,6 +1566,12 @@
       "optional_params": [
         "org_id"
       ],
+      "request": {
+        "fields": {
+          "org_id": "organizationId",
+          "period": "period"
+        }
+      },
       "required_params": [
         "period"
       ],
@@ -1282,6 +1590,12 @@
         "tr": "(Açıklama Yok)"
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -1304,6 +1618,13 @@
         "district_name",
         "province_id"
       ],
+      "request": {
+        "fields": {
+          "district_name": "districtName",
+          "period": "period",
+          "province_id": "provinceId"
+        }
+      },
       "required_params": [
         "period"
       ],
@@ -1322,6 +1643,12 @@
         "tr": "Sayaç kullanım tipi serbest tüketici olan sayaçların sayısıdır"
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -1341,6 +1668,11 @@
         "tr": "Sayaç kullanım tipi serbest tüketici olan sayaçların ilçe ve profil abone grubu bazındaki sayısıdır."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "period": "period"
+        }
+      },
       "required_params": [
         "period"
       ],
@@ -1359,6 +1691,12 @@
         "tr": "Sayaç kullanım tipi serbest tüketici olan sayaçların uzlaştırmaya esas çekiş miktarı toplamıdır."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -1378,6 +1716,12 @@
         "tr": "Tanımlı organizasyonların listesi"
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -1397,6 +1741,12 @@
         "tr": "Verilen organizasyon idye ait UEVÇBlerin listesini döner"
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "org_id": "organizationId",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "org_id",
         "start_date"
@@ -1416,6 +1766,9 @@
         "tr": "Dağıtım Şirketlerinin Alındığı Servis"
       },
       "optional_params": [],
+      "request": {
+        "fields": {}
+      },
       "required_params": [],
       "title": {
         "en": "Distribution Company Listing Service",
@@ -1432,6 +1785,14 @@
         "tr": "(Açıklama Yok)"
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "se_date": [
+            "startDate",
+            "endDate"
+          ]
+        }
+      },
       "required_params": [
         "se_date"
       ],
@@ -1450,6 +1811,12 @@
         "tr": "Gün İçi Piyasası’nda gerçekleşen anlık işlemlerin fiyat ve miktarlarıdır."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -1469,6 +1836,12 @@
         "tr": "Gün İçi Piyasası'nda kontrat türüne göre saatlik veya blok olarak gösterilen en yüksek ve en düşük alış teklif fiyatıdır."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -1488,6 +1861,12 @@
         "tr": "Gün İçi Piyasası'nda kontrat türüne göre saatlik veya blok olarak gösterilen en yüksek ve en düşük eşleşme fiyatıdır."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -1507,6 +1886,12 @@
         "tr": "Gün İçi Piyasası'nda kontrat türüne göre saatlik veya blok olarak gösterilen en yüksek ve en düşük satış teklif fiyatıdır."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -1526,6 +1911,12 @@
         "tr": "Gün İçi Piyasasında sunulan tekliflerin alış ve satış tekliflerinin toplam miktarlarıdır."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -1545,6 +1936,15 @@
         "tr": "Gün İçi Piyasasına verilerin Tekliflerin listesini gösteren veri setidir"
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "idm_contract_id": "contractId",
+          "se_date": [
+            "startDate",
+            "endDate"
+          ]
+        }
+      },
       "required_params": [
         "se_date",
         "idm_contract_id"
@@ -1576,6 +1976,13 @@
           "org_id"
         ]
       },
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "org_id": "organizationId",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -1595,6 +2002,12 @@
         "tr": "(Açıklama Yok)"
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -1614,6 +2027,12 @@
         "tr": "Gün İçi Piyasası’nda eşleşen alış-satış tekliflerinin saatlik toplam mali değeridir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -1633,6 +2052,12 @@
         "tr": "Dengeden Sorumlu Grup servisinde kullanılan Organizasyon Listesi"
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -1652,6 +2077,12 @@
         "tr": "Piyasa katılımcılarının Gün Öncesi Piyasasındaki Gün İçi Piyasası, Dengeleme Güç Piyasası ve ikili Anlaşma işlemleri neticesinde gerçekleşen üretim/tüketim değerlerinden ne kadar saptığını gösteren miktardır."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -1673,6 +2104,13 @@
       "optional_params": [
         "imb_org_id"
       ],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "imb_org_id": "organizationId",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -1692,6 +2130,12 @@
         "tr": "Piyasa katılımcılarının Gün Öncesi Piyasasındaki Gün İçi Piyasası, Dengeleme Güç Piyasası ve ikili Anlaşma işlemleri neticesinde gerçekleşen üretim/tüketim değerlerinden sapmaları durumunda alacaklı/borçlu olduğu tutardır."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -1711,6 +2155,11 @@
         "tr": "Kesinleşmemiş Piyasa Takas Fiyatı , Gün Öncesi Piyasası'na sunulan tekliflerin arz ve talebe göre eşleşmesiyle oluşan itiraz süreci tamamlanmamış saatlik elektrik enerjisi fiyatıdır."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date"
       ],
@@ -1729,6 +2178,9 @@
         "tr": "Kesinleşmemiş Piyasa Takas Fiyatı , Gün Öncesi Piyasası'na sunulan tekliflerin arz ve talebe göre eşleşmesiyle oluşan itiraz süreci tamamlanmamış saatlik elektrik enerjisi fiyatıdır."
       },
       "optional_params": [],
+      "request": {
+        "fields": {}
+      },
       "required_params": [],
       "title": {
         "en": "Interim Market Clearing Price (I.MCP) published status",
@@ -1753,6 +2205,12 @@
         "source": "EPDK Decision 14967, RG 20/10/2026 No. 33406",
         "when_params": null
       },
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -1772,6 +2230,9 @@
         "tr": "Kapasite Talepleri Yön Listesi"
       },
       "optional_params": [],
+      "request": {
+        "fields": {}
+      },
       "required_params": [],
       "title": {
         "en": "Capacity Requests Direction Listing",
@@ -1788,6 +2249,9 @@
         "tr": "Hat Kapasiteleri Yön Listesi"
       },
       "optional_params": [],
+      "request": {
+        "fields": {}
+      },
       "required_params": [],
       "title": {
         "en": "Interconnection Line Capacities Direction Listing",
@@ -1804,6 +2268,12 @@
         "tr": "Uzlaştırma dönemi bazında iletim sistemi veriş ve çekiş miktarları arasındaki farkın veriş miktarına oranlanmasıyla hesaplanan iletim sistemi kayıp katsayısına ilişkin veri seti."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -1826,6 +2296,15 @@
         "org_id",
         "uevcb_id"
       ],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "org_id": "organizationId",
+          "region": "region",
+          "start_date": "startDate",
+          "uevcb_id": "uevcbId"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date",
@@ -1849,6 +2328,15 @@
         "org_id",
         "uevcb_id"
       ],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "org_id": "organizationId",
+          "region": "region",
+          "start_date": "startDate",
+          "uevcb_id": "uevcbId"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date",
@@ -1872,6 +2360,15 @@
         "org_id",
         "uevcb_id"
       ],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "org_id": "organizationId",
+          "region": "region",
+          "start_date": "startDate",
+          "uevcb_id": "uevcbId"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date",
@@ -1892,6 +2389,12 @@
         "tr": "Enerji İşleri Genel Müdürlüğü tarafından ön kabulü tamamlanmış ve devreye alınmış elektrik üretim tesislerinin aylık listesidir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -1911,6 +2414,13 @@
         "tr": "Enterkonneksiyonlara ait hat toplam kapasite ve Kullanıma açık kapasite değerleri gösterilmektedir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "intl_direction": "direction",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date",
@@ -1931,6 +2441,12 @@
         "tr": "Bir sonraki gün için yapılan saatlik talep miktarıdır."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -1960,6 +2476,11 @@
         "source": "EPDK Decision 14968, RG 20/10/2026 No. 33406",
         "when_params": null
       },
+      "request": {
+        "fields": {
+          "dist_org_id": "distrubutionOrganization"
+        }
+      },
       "required_params": [],
       "title": {
         "en": "Demand Forecast",
@@ -1976,6 +2497,9 @@
         "tr": "Ana Tarife gruplarını dönen servis"
       },
       "optional_params": [],
+      "request": {
+        "fields": {}
+      },
       "required_params": [],
       "title": {
         "en": "Main Tariff Group",
@@ -1994,6 +2518,11 @@
       "optional_params": [
         "org_id"
       ],
+      "request": {
+        "fields": {
+          "org_id": "organizationId"
+        }
+      },
       "required_params": [],
       "title": {
         "en": "Market Participants",
@@ -2010,6 +2539,9 @@
         "tr": "Piyasa Katılımcıları’nın organizasyon listesi."
       },
       "optional_params": [],
+      "request": {
+        "fields": {}
+      },
       "required_params": [],
       "title": {
         "en": "Market Participants Organization List",
@@ -2026,6 +2558,12 @@
         "tr": "Piyasa Takas Fiyatı, Gün Öncesi Piyasası'na sunulan tekliflerin arz ve talebe göre eşleşmesiyle oluşan saatlik elektrik enerjisi fiyatıdır."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -2045,6 +2583,12 @@
         "tr": "(Açıklama Yok)"
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -2064,6 +2608,9 @@
         "tr": ""
       },
       "optional_params": [],
+      "request": {
+        "fields": {}
+      },
       "required_params": [],
       "title": {
         "en": "",
@@ -2080,6 +2627,9 @@
         "tr": "İçerisinde bulunulan dönemden bir sonraki dönem için açıklanan sayaç adedi verisidir; aylık seri tek seferde döner."
       },
       "optional_params": [],
+      "request": {
+        "fields": {}
+      },
       "required_params": [],
       "title": {
         "en": "Meter Count",
@@ -2096,6 +2646,11 @@
         "tr": "Çarpan Değeri - Dağıtım Firmaları Listeleme Servisi"
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "period": "period"
+        }
+      },
       "required_params": [
         "period"
       ],
@@ -2114,6 +2669,9 @@
         "tr": "Çarpan Değeri - Sayaç Okuma Tipi Listeleme Servisi"
       },
       "optional_params": [],
+      "request": {
+        "fields": {}
+      },
       "required_params": [],
       "title": {
         "en": "Multiple Factor - Meter Reading Type Listing Service",
@@ -2130,6 +2688,12 @@
         "tr": "Profil Abone Grubu Listeleme Servisi,distributionId alanı verilirse verilen dönemdeki ilgili dağıtım firma/organizasyon id bilgisine göre ilgili dönemdeki geçerli abone grupları,boş gönderilirse tüm abone grupları listelenmektedir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "distribution_id": "distributionId",
+          "period": "period"
+        }
+      },
       "required_params": [
         "period",
         "distribution_id"
@@ -2162,6 +2726,17 @@
         "source": "EPDK Decision 14967, RG 20/10/2026 No. 33406",
         "when_params": null
       },
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "message_type_id": "mesajTipId",
+          "org_id": "organizationId",
+          "pp_id": "powerPlantId",
+          "region_id": "regionId",
+          "start_date": "startDate",
+          "uevcb_id": "uevcbId"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date",
@@ -2182,6 +2757,9 @@
         "tr": "Piyasa Mesaj Sistemi Mesaj Tipi Listesi"
       },
       "optional_params": [],
+      "request": {
+        "fields": {}
+      },
       "required_params": [],
       "title": {
         "en": "Market Message System Message Type List",
@@ -2200,6 +2778,12 @@
       "optional_params": [
         "org_id"
       ],
+      "request": {
+        "fields": {
+          "org_id": "organizationId",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date"
       ],
@@ -2218,6 +2802,9 @@
         "tr": "Piyasa Mesaj Sistemi Bölge Listeleme Servisi"
       },
       "optional_params": [],
+      "request": {
+        "fields": {}
+      },
       "required_params": [],
       "title": {
         "en": "Market Message System Region List",
@@ -2234,6 +2821,12 @@
         "tr": "PMS UEVÇB'ye Göre Santral Listeleme."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "pp_id": "powerPlantId",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "pp_id"
@@ -2261,6 +2854,13 @@
         "source": "EPDK Decision 14968, RG 20/10/2026 No. 33406",
         "when_params": null
       },
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate",
+          "tariff_group_id": "groupId"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date",
@@ -2281,6 +2881,14 @@
         "tr": "Uzlaştırma dönemi bazında ölçüm yapılamayan sayaçlar için uygulanan profilleme işleminde kullanılan değerlere ilişkin veri seti."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "distribution_id": "distributionId",
+          "mr_type": "meterReadingType",
+          "period": "period",
+          "subscriber_pg": "subscriberProfileGroup"
+        }
+      },
       "required_params": [
         "period",
         "mr_type",
@@ -2302,6 +2910,12 @@
         "tr": "Bir dağıtım şirketinin tüm profil grupları ve sayaç okuma tipleri için saatlik çarpan değerleridir; dönem ile başlayan en fazla üç ayı (yayımlanan kadarını) kapsar. Dağıtım şirketi kimlikleri mf-distribution çağrısından alınır. Yanıt büyüktür (yaklaşık 45.000 satır); varsayılan okuma süresi yetmezse request_kwargs={\"timeout\": 300} verin."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "distribution_id": "distributionId",
+          "period": "period"
+        }
+      },
       "required_params": [
         "period",
         "distribution_id"
@@ -2321,6 +2935,12 @@
         "tr": "Şebekede oluşan dengesizliği gidermeyi amaçlayan işlemler için piyasa katılımcılarına yapılan bildirimleri ifade eder."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -2340,6 +2960,12 @@
         "tr": "İlgili gaz gününde İletim Şirketince gerçekleştirilen İlave Dengeleme Alış veya Satış işlemlerinin Ağırlıklı Ortalama Fiyatını gösterir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -2359,6 +2985,11 @@
         "tr": "İletim Şirketi alacak veya borcunun düşülmesinden sonra EPİAŞ'ta kalan ve mevzuata uygun şekilde Katılımcılara Dağıtılacak Tutarı gösterir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "period": "period"
+        }
+      },
       "required_params": [
         "period"
       ],
@@ -2377,6 +3008,12 @@
         "tr": "Şebekede oluşan dengesizliği gidermeyi amaçlayan 2 Kodlu İlave Dengeleyici İşlemlerini ifade eder."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -2396,6 +3033,12 @@
         "tr": "Şebekede oluşan dengesizliği gidermeyi amaçlayan 4 Kodlu İlave Dengeleyici İşlemlerini ifade eder."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -2415,6 +3058,12 @@
         "tr": "Spot Doğal Gaz Piyasasında günlük kontratlardaki gün öncesi ve gün içi eşleşmelerin Toplam Miktarını gösterir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -2434,6 +3083,12 @@
         "tr": "Spot Doğal Gaz Piyasasında günlük kontratlardaki eşleşmelerin Toplam Tutarını gösterir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -2453,6 +3108,12 @@
         "tr": "Spot Doğal Gaz Piyasasında gün öncesi ve gün içi eşleşmelerinin Ağırlıklı Ortalama Fiyatını gösterir"
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -2472,6 +3133,12 @@
         "tr": "Geçmiş dönem faturalarında yapılan geriye dönük düzeltmeler ile yeni faturada oluşan Toplam Alacak veya Borç Tutarını gösterir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -2491,6 +3158,12 @@
         "tr": "Şebekede oluşan dengesizliği gidermeyi amaçlayan 1 Kodlu İlave Dengeleyici İşlemlerini ifade eder."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -2510,6 +3183,12 @@
         "tr": "Spot Doğal Gaz Piyasasında günlük kontratlardaki gün öncesi ve gün içi eşleşmelerin Toplam Miktarını gösterir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -2529,6 +3208,12 @@
         "tr": "Spot Doğal Gaz Piyasasında günlük kontratlardaki gün öncesi ve gün içi eşleşmelerin Toplam Tutarını gösterir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -2548,6 +3233,11 @@
         "tr": "Taşıtanların Alış veya Satış ağırlıklı işlemleri sonucu şebekede oluşan dengesizlik için ödemekle yükümlü oldukları Tutarı gösterir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "period": "period"
+        }
+      },
       "required_params": [
         "period"
       ],
@@ -2566,6 +3256,12 @@
         "tr": "Önceki gaz gününe kıyasla, Şebeke Stok Gazı Miktarında oluşan artış veya azalışı gösterir. Büyükse (+) , küçükse (-) işaretlenir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -2585,6 +3281,9 @@
         "tr": "Son uzlaştırma tarihini verir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {}
+      },
       "required_params": [],
       "title": {
         "en": "SGP Last Reconciliation Date Service",
@@ -2601,6 +3300,12 @@
         "tr": "Spot Doğal Gaz Piyasasında günlük ve haftalık kontratlardaki eşleşmelerin Toplam Miktarını gösterir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -2620,6 +3325,12 @@
         "tr": "Şebekede oluşan dengesizliği gidermeyi amaçlayan 3 Kodlu İlave Dengeleyici İşlemlerini ifade eder."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -2639,6 +3350,9 @@
         "tr": "Katılımcı Listesi Servisi"
       },
       "optional_params": [],
+      "request": {
+        "fields": {}
+      },
       "required_params": [],
       "title": {
         "en": "Natural Gas Market Participant List",
@@ -2657,6 +3371,11 @@
       "optional_params": [
         "org_id"
       ],
+      "request": {
+        "fields": {
+          "org_id": "organizationId"
+        }
+      },
       "required_params": [],
       "title": {
         "en": "Natural Gas Market Participants",
@@ -2673,6 +3392,12 @@
         "tr": "Taşıtanların Alış veya Satış yoluyla, fiziki şebeke noktalarından sisteme eklediği veya çıkardığı Doğal Gaz Miktarını gösterir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -2692,6 +3417,11 @@
         "tr": "Taşıtanların Alış veya Satış ağırlıklı işlemleri sonucu şebekede oluşan Doğal Gaz Fazlalığı veya Eksikliği Miktarını gösterir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "period": "period"
+        }
+      },
       "required_params": [
         "period"
       ],
@@ -2710,6 +3440,12 @@
         "tr": "Spot Doğal Gaz Piyasasında ilgili ticaret aralığında gerçekleşen eşleşmelerin Ağırlıklı Ortalama Fiyatını gösterir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -2729,6 +3465,12 @@
         "tr": "İletim Şirketince ilgili gün için hedeflenen Şebeke Stok Gazı Miktarı değerine kıyasla, gerçekleşen değeri gösterir. Büyükse (+) , küçükse (-) değerlenir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -2748,6 +3490,12 @@
         "tr": "Spot Doğal Gaz Piyasasında günlük ve haftalık kontratlardaki eşleşmelerin Toplam Tutarını gösterir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -2769,6 +3517,13 @@
       "optional_params": [
         "point_id"
       ],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "point_id": "pointId",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -2790,6 +3545,13 @@
       "optional_params": [
         "point_id"
       ],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "point_id": "pointId",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -2809,6 +3571,12 @@
         "tr": "Fiziki Nokta bazlı İkili anlaşma miktar bildirimini ifade eder."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -2828,6 +3596,13 @@
         "tr": "Kapasite noktalarını listeleyen servis."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "point_type": "pointType",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date",
@@ -2850,6 +3625,13 @@
       "optional_params": [
         "storage_facility_id"
       ],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate",
+          "storage_facility_id": "storageFacilityId"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -2869,6 +3651,12 @@
         "tr": "İkili anlaşma miktar bildirimini ifade eder"
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -2888,6 +3676,12 @@
         "tr": "Gün Sonu (UDN)"
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -2907,6 +3701,12 @@
         "tr": "Fiziki Nokta bazlı giriş miktar bildirimini ifade eder."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -2926,6 +3726,12 @@
         "tr": "Fiziki Nokta bazlı çıkış miktar bildirimini ifade eder."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -2947,6 +3753,13 @@
       "optional_params": [
         "point_id"
       ],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "point_id": "pointId",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -2968,6 +3781,13 @@
       "optional_params": [
         "point_id"
       ],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "point_id": "pointId",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -2989,6 +3809,13 @@
       "optional_params": [
         "point_id"
       ],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "point_id": "pointId",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -3010,6 +3837,13 @@
       "optional_params": [
         "point_id"
       ],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "point_id": "pointId",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -3029,6 +3863,12 @@
         "tr": "İletim Şebekesinde sıkışmış durumdaki günlük doğal gaz miktarını gösterir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -3048,6 +3888,9 @@
         "tr": "Depolama Tesisi Listeleme Servisi"
       },
       "optional_params": [],
+      "request": {
+        "fields": {}
+      },
       "required_params": [],
       "title": {
         "en": "Storage Facility Service",
@@ -3064,6 +3907,12 @@
         "tr": "Spot kontratların Eşleşme Zamanlarını gösterir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -3088,6 +3937,15 @@
         "delivery_period",
         "delivery_year"
       ],
+      "request": {
+        "fields": {
+          "delivery_period": "deliveryPeriod",
+          "delivery_year": "deliveryYear",
+          "end_date": "endDate",
+          "is_txn_period": "isTransactionPeriod",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "is_txn_period"
       ],
@@ -3106,6 +3964,18 @@
         "tr": "Vadeli kontratların Eşleşme Fiyatı İstatistiklerini gösterir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "delivery_period": "deliveryPeriod",
+          "delivery_year": "deliveryYear"
+        },
+        "fixed_params": {
+          "is_txn_period": {
+            "field": "isTransactionPeriod",
+            "value": false
+          }
+        }
+      },
       "required_params": [
         "is_txn_period",
         "delivery_period",
@@ -3126,6 +3996,18 @@
         "tr": "Vadeli kontratların Eşleşme Fiyatı İstatistiklerini gösterir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        },
+        "fixed_params": {
+          "is_txn_period": {
+            "field": "isTransactionPeriod",
+            "value": true
+          }
+        }
+      },
       "required_params": [
         "is_txn_period",
         "start_date",
@@ -3146,6 +4028,9 @@
         "tr": "Teslimat dönemi bilgilerini gösterir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {}
+      },
       "required_params": [],
       "title": {
         "en": "VGP Delivery Period",
@@ -3162,6 +4047,9 @@
         "tr": "Teslimat yılı bilgilerini gösterir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {}
+      },
       "required_params": [],
       "title": {
         "en": "VGP Delivery Year",
@@ -3183,6 +4071,15 @@
         "delivery_period",
         "delivery_year"
       ],
+      "request": {
+        "fields": {
+          "delivery_period": "deliveryPeriod",
+          "delivery_year": "deliveryYear",
+          "end_date": "endDate",
+          "is_txn_period": "isTransactionPeriod",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "is_txn_period"
       ],
@@ -3201,6 +4098,18 @@
         "tr": "Vadeli Doğal Gaz Piyasasında (VGP) gün öncesi ve gün içi eşleşmelerinin Ağırlıklı Ortalama Fiyatını gösterir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "delivery_period": "deliveryPeriod",
+          "delivery_year": "deliveryYear"
+        },
+        "fixed_params": {
+          "is_txn_period": {
+            "field": "isTransactionPeriod",
+            "value": false
+          }
+        }
+      },
       "required_params": [
         "is_txn_period",
         "delivery_period",
@@ -3221,6 +4130,18 @@
         "tr": "Vadeli Doğal Gaz Piyasasında (VGP) gün öncesi ve gün içi eşleşmelerinin Ağırlıklı Ortalama Fiyatını gösterir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        },
+        "fixed_params": {
+          "is_txn_period": {
+            "field": "isTransactionPeriod",
+            "value": true
+          }
+        }
+      },
       "required_params": [
         "is_txn_period",
         "start_date",
@@ -3246,6 +4167,15 @@
         "delivery_period",
         "delivery_year"
       ],
+      "request": {
+        "fields": {
+          "delivery_period": "deliveryPeriod",
+          "delivery_year": "deliveryYear",
+          "end_date": "endDate",
+          "is_txn_period": "isTransactionPeriod",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "is_txn_period"
       ],
@@ -3264,6 +4194,18 @@
         "tr": "Vadeli kontratların Teklif ve/veya Eşleşmelerinin Ağırlıklı Ortalama Fiyatlarını gösterir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "delivery_period": "deliveryPeriod",
+          "delivery_year": "deliveryYear"
+        },
+        "fixed_params": {
+          "is_txn_period": {
+            "field": "isTransactionPeriod",
+            "value": false
+          }
+        }
+      },
       "required_params": [
         "is_txn_period",
         "delivery_period",
@@ -3284,6 +4226,18 @@
         "tr": "Vadeli kontratların Teklif ve/veya Eşleşmelerinin Ağırlıklı Ortalama Fiyatlarını gösterir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        },
+        "fixed_params": {
+          "is_txn_period": {
+            "field": "isTransactionPeriod",
+            "value": true
+          }
+        }
+      },
       "required_params": [
         "is_txn_period",
         "start_date",
@@ -3309,6 +4263,15 @@
         "delivery_period",
         "delivery_year"
       ],
+      "request": {
+        "fields": {
+          "delivery_period": "deliveryPeriod",
+          "delivery_year": "deliveryYear",
+          "end_date": "endDate",
+          "is_txn_period": "isTransactionPeriod",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "is_txn_period"
       ],
@@ -3327,6 +4290,18 @@
         "tr": ""
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "delivery_period": "deliveryPeriod",
+          "delivery_year": "deliveryYear"
+        },
+        "fixed_params": {
+          "is_txn_period": {
+            "field": "isTransactionPeriod",
+            "value": false
+          }
+        }
+      },
       "required_params": [
         "is_txn_period",
         "delivery_period",
@@ -3347,6 +4322,18 @@
         "tr": ""
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        },
+        "fixed_params": {
+          "is_txn_period": {
+            "field": "isTransactionPeriod",
+            "value": true
+          }
+        }
+      },
       "required_params": [
         "is_txn_period",
         "start_date",
@@ -3367,6 +4354,9 @@
         "tr": "Vadeli kontratların Teklif Fiyatı İstatistiklerini gösterir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {}
+      },
       "required_params": [],
       "title": {
         "en": "GFM Order Prices",
@@ -3383,6 +4373,11 @@
         "tr": "Vadeli kontratların Eşleşme Zamanlarını gösterir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "is_txn_period": "isTransactionPeriod"
+        }
+      },
       "required_params": [
         "is_txn_period"
       ],
@@ -3401,6 +4396,18 @@
         "tr": ""
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "delivery_period": "deliveryPeriod",
+          "delivery_year": "deliveryYear"
+        },
+        "fixed_params": {
+          "is_txn_period": {
+            "field": "isTransactionPeriod",
+            "value": false
+          }
+        }
+      },
       "required_params": [
         "is_txn_period",
         "delivery_period",
@@ -3421,6 +4428,18 @@
         "tr": ""
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        },
+        "fixed_params": {
+          "is_txn_period": {
+            "field": "isTransactionPeriod",
+            "value": true
+          }
+        }
+      },
       "required_params": [
         "is_txn_period",
         "start_date",
@@ -3441,6 +4460,11 @@
         "tr": "Vadeli kontratların Eşleşme Tutarını gösterir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "is_txn_period": "isTransactionPeriod"
+        }
+      },
       "required_params": [
         "is_txn_period"
       ],
@@ -3459,6 +4483,18 @@
         "tr": ""
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "delivery_period": "deliveryPeriod",
+          "delivery_year": "deliveryYear"
+        },
+        "fixed_params": {
+          "is_txn_period": {
+            "field": "isTransactionPeriod",
+            "value": false
+          }
+        }
+      },
       "required_params": [
         "is_txn_period",
         "delivery_period",
@@ -3479,6 +4515,18 @@
         "tr": ""
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        },
+        "fixed_params": {
+          "is_txn_period": {
+            "field": "isTransactionPeriod",
+            "value": true
+          }
+        }
+      },
       "required_params": [
         "is_txn_period",
         "start_date",
@@ -3499,6 +4547,12 @@
         "tr": "Taşıtanların Alış veya Satış yoluyla, sanal şebeke noktalarından (UDN) sisteme eklediği veya çıkardığı Doğal Gaz Miktarını gösterir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -3518,6 +4572,12 @@
         "tr": "Spot Doğal Gaz Piyasasında haftalık kontratlardaki eşleşmelerin Toplam Miktarını gösterir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -3537,6 +4597,12 @@
         "tr": "Spot Doğal Gaz Piyasasında haftalık kontratlardaki eşleşmelerin Toplam Tutarını gösterir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -3556,6 +4622,12 @@
         "tr": "Spot Doğal Gaz Piyasasında haftalık kontratlardaki eşleşmelerin Ağırlıklı Ortalama Fiyatını gösterir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -3575,6 +4647,12 @@
         "tr": "Nomine Kapasite değerleri ithalat (satış miktarları) ve ihracat(alış miktarı) için yapılan ikili anlaşmaları göstermektedir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -3594,6 +4672,11 @@
         "tr": ""
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "menu_id": "menuId"
+        }
+      },
       "required_params": [
         "menu_id"
       ],
@@ -3612,6 +4695,11 @@
         "tr": "Şeffaflık Platformu'nda verilen menü öğesine (menuId) ait sayfanın en son güncellenme tarihini döndürür; örneğin Piyasa Takas Fiyatı (PTF) sayfası için menuId 102. Menü kimlikleri 'menu' çağrısından alınır."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "menu_id": "menuId"
+        }
+      },
       "required_params": [
         "menu_id"
       ],
@@ -3630,6 +4718,11 @@
         "tr": "Kamu ve Özel Sektör piyasa katılımcılarının Üretim, Tedarik, Dağıtım, OSB Üretim, İletim ve Görevli Tedaril lisansları türlerine göre toplam sayılarını gösterir. Görevli tedarik şirketleri tüketici grupları için K1 (21), K2 (21) ve K3 (21) olacak şekilde kategorize edilmiştir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date"
       ],
@@ -3658,6 +4751,12 @@
         "source": "EPDK Decision 14968, RG 20/10/2026 No. 33406",
         "when_params": null
       },
+      "request": {
+        "fields": {
+          "period": "period",
+          "province_id": "provinceId"
+        }
+      },
       "required_params": [
         "period",
         "province_id"
@@ -3677,6 +4776,12 @@
         "tr": "Gün öncesi piyasasında saatlik olarak fiyat kırılımı oluşturulmadan sunulan alış tekliflerinin toplamıdır."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -3696,6 +4801,12 @@
         "tr": "Gün öncesi piyasasında saatlik olarak fiyat kırılımı oluşturulmadan sunulan satış tekliflerinin toplamıdır"
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -3726,6 +4837,13 @@
         "source": "EPDK Decision 14968, RG 20/10/2026 No. 33406",
         "when_params": null
       },
+      "request": {
+        "fields": {
+          "dist_company_id": "distributionCompanyId",
+          "period": "period",
+          "province_id": "provinceId"
+        }
+      },
       "required_params": [
         "period"
       ],
@@ -3744,6 +4862,9 @@
         "tr": "Santral Listeleme"
       },
       "optional_params": [],
+      "request": {
+        "fields": {}
+      },
       "required_params": [],
       "title": {
         "en": "Powerplant listing",
@@ -3760,6 +4881,12 @@
         "tr": "Santral Listeleme (Tarih Aralığı ile)"
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -3779,6 +4906,9 @@
         "tr": ""
       },
       "optional_params": [],
+      "request": {
+        "fields": {}
+      },
       "required_params": [],
       "title": {
         "en": "",
@@ -3795,6 +4925,9 @@
         "tr": ""
       },
       "optional_params": [],
+      "request": {
+        "fields": {}
+      },
       "required_params": [],
       "title": {
         "en": "",
@@ -3811,6 +4944,9 @@
         "tr": "GDDK Dağıtım Liste Servisi"
       },
       "optional_params": [],
+      "request": {
+        "fields": {}
+      },
       "required_params": [],
       "title": {
         "en": "Retroactive Adjustment Distribution List",
@@ -3831,6 +4967,16 @@
         "version_start_date",
         "version_end_date"
       ],
+      "request": {
+        "fields": {
+          "mr_org_id": "meterReadOrgId",
+          "period_end_date": "periodEndDate",
+          "period_start_date": "periodStartDate",
+          "subscriber_pg": "subscriberProfileGroup",
+          "version_end_date": "versionEndDate",
+          "version_start_date": "versionStartDate"
+        }
+      },
       "required_params": [
         "mr_org_id",
         "period_start_date",
@@ -3855,6 +5001,16 @@
         "period_start_date",
         "period_end_date"
       ],
+      "request": {
+        "fields": {
+          "mr_org_id": "meterReadOrgId",
+          "period_end_date": "periodEndDate",
+          "period_start_date": "periodStartDate",
+          "subscriber_pg": "subscriberProfileGroup",
+          "version_end_date": "versionEndDate",
+          "version_start_date": "versionStartDate"
+        }
+      },
       "required_params": [
         "mr_org_id",
         "version_start_date",
@@ -3877,6 +5033,14 @@
       "optional_params": [
         "ra_spg_name"
       ],
+      "request": {
+        "fields": {
+          "distribution_id": "distributionId",
+          "end_date": "endDate",
+          "ra_spg_name": "subscriberProfileGroupName",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "distribution_id",
         "start_date",
@@ -3897,6 +5061,9 @@
         "tr": "Sayaç Okuyan Kurum Liste Servisi"
       },
       "optional_params": [],
+      "request": {
+        "fields": {}
+      },
       "required_params": [],
       "title": {
         "en": "Meter Reading Organizations List",
@@ -3913,6 +5080,9 @@
         "tr": "GDDK Profil Abone Grubu Liste Servisi"
       },
       "optional_params": [],
+      "request": {
+        "fields": {}
+      },
       "required_params": [],
       "title": {
         "en": "GDDK Volume Customer Profile Group List",
@@ -3929,6 +5099,12 @@
         "tr": "Geçmiş 12 ay içindeki ilgili ayın tüketiminin eksik ya da fazla faturalandırılması nedeniyle faturaya yansıtılan kalem 'Geçmişe Dönük Düzeltme Kalemi' olarak adlandırılır. Bu veri GDDK ile ilişkilendirilen finansal tutarı ifade eder."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -3948,6 +5124,9 @@
         "tr": "GDDK Hacim Profil Abone Grubu Liste Servisi"
       },
       "optional_params": [],
+      "request": {
+        "fields": {}
+      },
       "required_params": [],
       "title": {
         "en": "GDDK Volume Customer Profile Group List",
@@ -3964,6 +5143,9 @@
         "tr": "Bölge listesi"
       },
       "optional_params": [],
+      "request": {
+        "fields": {}
+      },
       "required_params": [],
       "title": {
         "en": "Region Listing",
@@ -3980,6 +5162,11 @@
         "tr": "YEKDEM kapsamındaki üretim tesislerinin kurulu güç miktarıdır. Lisanslı kurulu güç bilgileri EPİAŞ’a kayıtlı santraller olup, lisanssız kurulu güç bilgisi dağıtım şirketlerinden temin edilmektedir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "period": "period"
+        }
+      },
       "required_params": [
         "period"
       ],
@@ -3998,6 +5185,11 @@
         "tr": "YEKDEM kapsamındaki üretim tesislerinin kurulu güç miktarıdır (YEKDEM son tarih ve öncesi veriler). Lisanslı kurulu güç bilgileri EPİAŞ’a kayıtlı santraller olup, lisanssız kurulu güç bilgisi dağıtım şirketlerinden temin edilmektedir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "period": "period"
+        }
+      },
       "required_params": [
         "period"
       ],
@@ -4016,6 +5208,12 @@
         "tr": "YEKDEM gelirine ilişkin veri setidir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -4035,6 +5233,12 @@
         "tr": "İlgili fatura dönemi için YEKDEM kapsamındaki lisanssız üretim santrallerine sahip katılımcılara ödenecek YEK bedelini (TL) ifade etmektedir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -4054,6 +5258,11 @@
         "tr": "İlgili yıl içerisinde Yenilenebilir Enerji Destekleme Mekanizmasına dahil olan lisanslı üretim santraline sahip tüzel kişilerin listesidir. 2020 yılından itibaren “Önceki Yıl gerçekleştirilen Üretim (MWh)” yayınlanmamaktadır."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "year": "year"
+        }
+      },
       "required_params": [
         "year"
       ],
@@ -4072,6 +5281,9 @@
         "tr": "YEKDEM Katılımcı Listesi için seçilebilecek yıllar."
       },
       "optional_params": [],
+      "request": {
+        "fields": {}
+      },
       "required_params": [],
       "title": {
         "en": "YEKDEM Participant List Years",
@@ -4088,6 +5300,11 @@
         "tr": "YEKDEM Santral Listesi"
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "period": "period"
+        }
+      },
       "required_params": [
         "period"
       ],
@@ -4118,6 +5335,13 @@
           "pp_id"
         ]
       },
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "pp_id": "powerPlantId",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -4137,6 +5361,12 @@
         "tr": "İlgili fatura dönemi için YEKDEM kapsamındaki hem lisanslı hem de lisanssız üretim santraline sahip katılımcılara ödenecek toplam YEK bedelini (TL) ifade eder."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -4156,6 +5386,12 @@
         "tr": "YEKDEM kapsamındaki lisanslı santrallerin kaynak bazında saatlik olarak uzlaştırmaya esas veriş değerlerine ilişkin veri seti."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -4175,6 +5411,12 @@
         "tr": "İlgili fatura dönemi için YEKDEM kapsamındaki lisanssız üretim santrallerine sahip katılımcılara ödenecek YEK bedelini (TL) ifade etmektedir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -4194,6 +5436,12 @@
         "tr": "YEKDEM kapsamındaki lisanssız santrallerin kaynak bazında saatlik olarak uzlaştırmaya esas lisanssız veriş değerleridir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -4213,6 +5461,12 @@
         "tr": "Tedarik edilen birim enerji miktarı başına, hesaplanan YEKDEM maliyetidir. YEKDEM birim maliyeti ilgili aylar için versiyonlu olarak yayımlanmaktadır. Bir fatura döneminde, YEKDEM gelirinin YEK toplam bedelinden fazla olması durumunda, Yenilenebilir Enerji Kaynaklarının Belgelendirilmesi ve Desteklenmesine İlişkin Yönetmenliğin 13üncü maddesinin dördüncü fıkrası uyarınca hesaplama yapılmaktadır."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -4232,6 +5486,12 @@
         "tr": "Anlık olarak gerçekleşen tüketim değerinin saatlik bazda gösterildiği veridir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -4253,6 +5513,13 @@
       "optional_params": [
         "pp_id"
       ],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "pp_id": "powerPlantId",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -4272,6 +5539,12 @@
         "tr": ""
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "date": "date",
+          "pp_ids": "powerPlantIds"
+        }
+      },
       "required_params": [
         "date",
         "pp_ids"
@@ -4291,6 +5564,12 @@
         "tr": "Sistem Marjinal Fiyatı, Dengeleme Güç Piyasasında net talimat hacmine karşılık gelen teklifin fiyatıdır."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -4310,6 +5589,12 @@
         "tr": "Sistemde elektrik fazlası veya elektrik açığı olduğunu gösterir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -4329,6 +5614,11 @@
         "tr": "Serbest tüketici hakkını kullananların, bir uzlaştırma dönemi içinde saatlik olarak sistemden aldığı enerji miktarlarının toplam değerine ilişkin veri seti"
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "period": "period"
+        }
+      },
       "required_params": [
         "period"
       ],
@@ -4347,6 +5637,12 @@
         "tr": "Uzlaştırmaya esas çekiş birimlerinin, tedarik yükümlülüğü kapsamında sistemden aldığı enerji miktarlarının toplam değerine ilişkin veri seti"
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -4366,6 +5662,11 @@
         "tr": "Her bir fiyat kırılımındaki saatlik teklif miktarına, kabul edilen blok ve esnek teklif miktarlarının ilave edilmesiyle oluşturulmuş teklif setlerinin gösterilmesidir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "date_time": "date"
+        }
+      },
       "required_params": [
         "date_time"
       ],
@@ -4384,6 +5685,12 @@
         "tr": "Transfer yönü kapsamında ay öncesi Net Transfer Kapasitesi, Kullanıma Açık Kapasite ve Tahsis Edilmiş Kapasite değerlerinin yıl öncesi tahminlerine ilişkin veri seti."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -4403,6 +5710,12 @@
         "tr": "Transfer yönü kapsamında yıl öncesi Net Transfer Kapasitesi, Kullanıma Açık Kapasite ve Tahsis Edilmiş Kapasite değerlerinin yıl öncesi tahminlerine ilişkin veri seti."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -4422,6 +5735,12 @@
         "tr": "Uzlaştırmaya esas çekiş birimlerinin, bir uzlaştırma dönemi içinde saatlik olarak sistemden aldığı enerji miktarlarının toplam değerine ilişkin veri seti"
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -4441,6 +5760,12 @@
         "tr": ""
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "org_ids": "organizationIds",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "org_ids"
@@ -4462,6 +5787,13 @@
       "optional_params": [
         "pp_id"
       ],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "pp_id": "powerplantId",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -4481,6 +5813,9 @@
         "tr": "Uzlaştırma Esas Veriş Miktarı (UEVM) Santral Listesi"
       },
       "optional_params": [],
+      "request": {
+        "fields": {}
+      },
       "required_params": [],
       "title": {
         "en": "Injection Quantity Powerplant Listing",
@@ -4508,6 +5843,13 @@
         "source": "EPDK Decision 14968, RG 20/10/2026 No. 33406",
         "when_params": null
       },
+      "request": {
+        "fields": {
+          "dist_company_id": "distributionCompanyId",
+          "period": "period",
+          "province_id": "provinceId"
+        }
+      },
       "required_params": [
         "period"
       ],
@@ -4530,6 +5872,15 @@
         "year",
         "delivery_period"
       ],
+      "request": {
+        "fields": {
+          "delivery_period": "deliveryPeriod",
+          "end_date": "endDate",
+          "load_type": "loadType",
+          "start_date": "startDate",
+          "year": "year"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -4549,6 +5900,12 @@
         "tr": "VEP sayfaları için Teslimat Dönemi Listesi verir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -4568,6 +5925,12 @@
         "tr": "VEP sayfaları için Teslimat Yılı Listesi verir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -4591,6 +5954,15 @@
         "year",
         "delivery_period"
       ],
+      "request": {
+        "fields": {
+          "delivery_period": "deliveryPeriod",
+          "end_date": "endDate",
+          "load_type": "loadType",
+          "start_date": "startDate",
+          "year": "year"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -4610,6 +5982,12 @@
         "tr": "VEP GGF sayfaları için Teslimat Dönemi Listesi verir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -4629,6 +6007,12 @@
         "tr": "VEP sayfaları için Yük Tipi listesini verir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -4652,6 +6036,15 @@
         "year",
         "delivery_period"
       ],
+      "request": {
+        "fields": {
+          "delivery_period": "deliveryPeriod",
+          "end_date": "endDate",
+          "load_type": "loadType",
+          "start_date": "startDate",
+          "year": "year"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -4675,6 +6068,15 @@
         "year",
         "delivery_period"
       ],
+      "request": {
+        "fields": {
+          "delivery_period": "deliveryPeriod",
+          "end_date": "endDate",
+          "load_type": "loadType",
+          "start_date": "startDate",
+          "year": "year"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -4694,6 +6096,9 @@
         "tr": "VEP'teki her bir kontrata ait en iyi alış ve satış tekliflerine sait fiyat bilgisi, son eşleşme fiyatı ve bir önceki eşleşmeye göre değişimi."
       },
       "optional_params": [],
+      "request": {
+        "fields": {}
+      },
       "required_params": [],
       "title": {
         "en": "PFM Order Prices",
@@ -4714,6 +6119,15 @@
         "year",
         "delivery_period"
       ],
+      "request": {
+        "fields": {
+          "delivery_period": "deliveryPeriod",
+          "end_date": "endDate",
+          "load_type": "loadType",
+          "start_date": "startDate",
+          "year": "year"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -4737,6 +6151,15 @@
         "year",
         "delivery_period"
       ],
+      "request": {
+        "fields": {
+          "delivery_period": "deliveryPeriod",
+          "end_date": "endDate",
+          "load_type": "loadType",
+          "start_date": "startDate",
+          "year": "year"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -4756,6 +6179,12 @@
         "tr": "VEP İşlem Akışı Teslimat Dönemi Listesi."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -4775,6 +6204,12 @@
         "tr": "Gün İçi Piyasası'ndaki her bir kontrata ilişkin işlemlerin saatlik bazda hacimsel ağırlıklı ortalama fiyatıdır."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -4794,6 +6229,12 @@
         "tr": "Türkiye geneli izlenebilen RES’lerin toplam güç üretimi ve tahiminidir.Veriler rüzgar gücü izleme ve tahmin merkezinden temin edilmektedir. Veriler 10 dk arayla güncellenmektedir. Q5, Q25,Q75,Q95 tahmin aralıklarını ifade etmektedir. Band tahmin aralıkları minimum ve maksimum risk senaryolarına göre oluşturulmuştur."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -4813,6 +6254,12 @@
         "tr": "Seçilen tarihte hesaplar arası transfer edilen YEK-G Belgelerinin sayısı kaynak ve adet bazlı gösterilir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -4832,6 +6279,12 @@
         "tr": "Seçilen tarihte üretim tarihinden itibaren 12 ay geçmesine rağmen itfa edilmemiş olması sebebiyle İlga edilen YEK-G Belgelerinin sayısını kaynak ve adet bazlı gösterir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -4851,6 +6304,12 @@
         "tr": "Seçilen tarihte kaynak bazında kullanıcı hesaplarına ihraç edilen toplam YEK-G Belgesi sayısını gösterir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -4870,6 +6329,12 @@
         "tr": "Seçilen Tarihte YEK-G Belgelerinin kaynak bazında minimum ve maksimum eşleşme fiyatlarını gösterir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -4889,6 +6354,12 @@
         "tr": "Seçilen tarihte YEK-G Belgelerinin kaynak bazında gerçekleşen son eşleşme miktarı ve işlem miktarlarını gösterir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -4908,6 +6379,12 @@
         "tr": "Kaynak bazlı açılan her bir kontrata ilişkin verilmiş olan alış ve satış teklif miktarlarını göstermektedir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -4927,6 +6404,12 @@
         "tr": "Seçilen tarihte YEK-G Belgesinin ifşa amacıyla kullanılmak üzere itfa edilme sayısını göstermektedir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -4946,6 +6429,12 @@
         "tr": "Her bir kaynakta açılan kontratlara verilmiş olan tekliflerin eşleşmesi ile oluşan işlem hacminin gösterilmesi"
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -4965,6 +6454,12 @@
         "tr": "Seçilen Tarihte Organize YEK-G Piyasasında belirli bir enerji kaynağına ilişkin YEK-G Belgelesinin eşleştiği fiyatlara göre Ağırlıklı Ortalama Fiyat olarak gösterir."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -4984,6 +6479,12 @@
         "tr": "Seçilen tarihte ihraç ve transfer süresinde oluşabilecek hatalar sebebiyle iptal edilen YEK-G Belgelerinin sayısını kaynak ve adet bazlı gösterir. İkili Anlaşma Piyasası’nda veriler takip eden iş günü 15:00’dan sonra, Organize Piyasa’da ise sean sonrası sürecinden sonra yayımlanır."
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -5003,6 +6504,12 @@
         "tr": "Sıfır bakiye düzeltme tutarı ve bileşenlerine ait aylık tutarlara ilişkin veri seti"
       },
       "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
       "required_params": [
         "start_date",
         "end_date"
@@ -5015,7 +6522,238 @@
     }
   },
   "eptr2_version": "1.4.2",
-  "schema_format_version": "2.0",
+  "parameters": {
+    "basin_name": {
+      "label": "basinName",
+      "type": "string"
+    },
+    "dam_name": {
+      "label": "damName",
+      "type": "string"
+    },
+    "date": {
+      "label": "date",
+      "type": "date"
+    },
+    "date_time": {
+      "label": "date",
+      "note": "sent as given, e.g. 2024-07-29T13:00:00+03:00",
+      "type": "datetime"
+    },
+    "delivery_period": {
+      "label": "deliveryPeriod",
+      "type": "string"
+    },
+    "delivery_year": {
+      "label": "deliveryYear",
+      "type": "integer"
+    },
+    "dist_company_id": {
+      "label": "distributionCompanyId",
+      "type": "integer"
+    },
+    "dist_org_id": {
+      "label": "distrubutionOrganization",
+      "type": "integer"
+    },
+    "distribution_id": {
+      "label": "distributionId",
+      "type": "integer"
+    },
+    "district_name": {
+      "label": "districtName",
+      "type": "string"
+    },
+    "end_date": {
+      "label": "endDate",
+      "type": "date"
+    },
+    "idm_contract_id": {
+      "label": "contractId",
+      "type": "integer"
+    },
+    "imb_org_id": {
+      "label": "organizationId",
+      "type": "integer"
+    },
+    "intl_direction": {
+      "enum": [
+        "TRGR",
+        "GRTR",
+        "TRBG",
+        "BGTR"
+      ],
+      "label": "direction",
+      "type": "string"
+    },
+    "is_txn_period": {
+      "label": "isTransactionPeriod",
+      "type": "boolean"
+    },
+    "load_type": {
+      "default": "Baz",
+      "enum": [
+        "Baz",
+        "Puant",
+        "Puant Dışı"
+      ],
+      "label": "loadType",
+      "type": "string"
+    },
+    "menu_id": {
+      "label": "menuId",
+      "type": "integer"
+    },
+    "message_type_id": {
+      "label": "mesajTipId",
+      "type": "integer"
+    },
+    "mr_org_id": {
+      "label": "meterReadOrgId",
+      "type": "integer"
+    },
+    "mr_type": {
+      "label": "meterReadingType",
+      "type": "string"
+    },
+    "order_type": {
+      "default": "BOTH_REGULATIONS",
+      "enum": [
+        "UP_REGULATION",
+        "DOWN_REGULATION",
+        "BOTH_REGULATIONS"
+      ],
+      "label": "orderType",
+      "type": "string"
+    },
+    "org_id": {
+      "label": "organizationId",
+      "type": "integer"
+    },
+    "org_ids": {
+      "items": "string",
+      "label": "organizationIds",
+      "max_items": 1000,
+      "type": "array"
+    },
+    "period": {
+      "label": "period",
+      "note": "the first day of the month",
+      "type": "date"
+    },
+    "period_end_date": {
+      "label": "periodEndDate",
+      "type": "date"
+    },
+    "period_start_date": {
+      "label": "periodStartDate",
+      "type": "date"
+    },
+    "point_id": {
+      "label": "pointId",
+      "type": "integer"
+    },
+    "point_type": {
+      "enum": [
+        "INPUT",
+        "OUTPUT"
+      ],
+      "label": "pointType",
+      "type": "string"
+    },
+    "pp_id": {
+      "label": "powerPlantId",
+      "type": "integer"
+    },
+    "pp_ids": {
+      "items": "string",
+      "label": "powerPlantIds",
+      "max_items": 1000,
+      "type": "array"
+    },
+    "price_type": {
+      "default": "SMP",
+      "enum": [
+        "MCP",
+        "SMP"
+      ],
+      "label": "priceType",
+      "type": "string"
+    },
+    "profile_group_id": {
+      "label": "profileGroupId",
+      "type": "integer"
+    },
+    "province_id": {
+      "label": "provinceId",
+      "type": "integer"
+    },
+    "ra_spg_name": {
+      "label": "subscriberProfileGroupName",
+      "type": "string"
+    },
+    "region": {
+      "default": "TR1",
+      "label": "region",
+      "type": "string"
+    },
+    "region_id": {
+      "default": "1",
+      "label": "regionId",
+      "type": "integer"
+    },
+    "se_date": {
+      "label": [
+        "startDate",
+        "endDate"
+      ],
+      "note": "one day, sent as both startDate and endDate",
+      "type": "date"
+    },
+    "start_date": {
+      "label": "startDate",
+      "type": "date"
+    },
+    "storage_facility_id": {
+      "label": "storageFacilityId",
+      "type": "integer"
+    },
+    "subscriber_pg": {
+      "label": "subscriberProfileGroup",
+      "type": "string"
+    },
+    "tariff_group_id": {
+      "label": "groupId",
+      "type": "integer"
+    },
+    "uevcb_id": {
+      "label": "uevcbId",
+      "type": "integer"
+    },
+    "uevcb_ids": {
+      "items": "string",
+      "label": "uevcbIds",
+      "max_items": 1000,
+      "type": "array"
+    },
+    "uevcb_name": {
+      "label": "uevcbName",
+      "type": "string"
+    },
+    "version_end_date": {
+      "label": "versionEndDate",
+      "type": "date"
+    },
+    "version_start_date": {
+      "label": "versionStartDate",
+      "type": "date"
+    },
+    "year": {
+      "label": "year",
+      "type": "integer"
+    }
+  },
+  "schema_format_version": "2.1",
   "usage": {
     "cli": "eptr2 call <key> --start-date ... --end-date ...",
     "discovery": "eptr2 list | eptr2 search <keyword> | eptr2 describe <key>",

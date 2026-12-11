@@ -53,6 +53,14 @@ eptr2 schema --check                # verify the committed schema is fresh (CI-f
 
 The schema covers all endpoints with parameters, plus composite functions and cost utilities. See [AGENTS.md](https://github.com/Tideseed/eptr2/blob/main/AGENTS.md) for how agents can use it.
 
+From format 2.1 (eptr2 1.4.3) it also describes how to send each request, so a client in another language can be generated from it without reading eptr2's Python code:
+
+- `api`: base URLs, login (the TGT ticket from `/cas/v1/tickets`), headers, the date format sent (`YYYY-MM-DDT00:00:00+03:00`) and request conventions;
+- `parameters`: every eptr2 parameter name with its EPİAŞ field name (`label`), `type` (`date`, `datetime`, `integer`, `string`, `boolean`, `array`), and `default`, `enum` or `max_items` where it has them;
+- per endpoint, `request`: the field name of each parameter in that call (`uevm` spells `powerplantId`), `fixed_params` the call always sends, and `body_extras` added to the body as they are.
+
+eptr2 builds its own requests from the same metadata (`eptr2.mapping.request`), and a test checks every call's body against the schema.
+
 ## Agent Skills
 
 ```bash

@@ -1,66 +1,9 @@
 def get_param_label(key):
-    d = {
-        "start_date": {
-            "label": "startDate",
-        },
-        "end_date": {
-            "label": "endDate",
-        },
-        "date_time": {"label": "date"},
-        "date": {"label": "date"},
-        "period": {"label": "period"},
-        "org_id": {"label": "organizationId"},
-        "uevcb_id": {"label": "uevcbId"},
-        "imb_org_id": {"label": "organizationId"},
-        "region": {"label": "region"},
-        "region_id": {"label": "regionId"},
-        "pp_id": {"label": "powerPlantId"},
-        # "pp_id2": {
-        #     "label": "powerplantId"
-        # },  ## Because all the other calls use powerPlantId and uevm uses powerplantId (lowercase p)
-        # UPDATE: Fixed somewhere else
-        "year": {"label": "year"},
-        "price_type": {"label": "priceType"},
-        "order_type": {"label": "orderType"},
-        "message_type_id": {"label": "mesajTipId"},
-        "intl_direction": {"label": "direction"},
-        "province_id": {"label": "provinceId"},
-        "uevcb_name": {"label": "uevcbName"},
-        "basin_name": {"label": "basinName"},
-        "dam_name": {"label": "damName"},
-        "idm_contract_id": {"label": "contractId"},
-        "se_date": {"label": ["startDate", "endDate"]},  ## Start-end date
-        "dist_org_id": {
-            "label": "distrubutionOrganization"
-        },  ## TYPO is intentional (same as api)
-        "profile_group_id": {"label": "profileGroupId"},
-        "distribution_id": {"label": "distributionId"},
-        "spg_name": {"label": "subscriberProfileGroupName"},
-        "mr_org_id": {"label": "meterReadOrgId"},
-        "period_start_date": {"label": "periodStartDate"},
-        "period_end_date": {"label": "periodEndDate"},
-        "version_start_date": {"label": "versionStartDate"},
-        "version_end_date": {"label": "versionEndDate"},
-        "is_txn_period": {"label": "isTransactionPeriod"},
-        "delivery_year": {"label": "deliveryYear"},
-        "delivery_period": {"label": "deliveryPeriod"},
-        "point_type": {"label": "pointType"},
-        "storage_facility_id": {"label": "storageFacilityId"},
-        "point_id": {"label": "pointId"},
-        "menu_id": {"label": "menuId"},
-        "load_type": {"label": "loadType"},
-        "tariff_group_id": {"label": "groupId"},
-        "mr_type": {"label": "meterReadingType"},
-        "subscriber_pg": {"label": "subscriberProfileGroup"},
-        "dist_company_id": {"label": "distributionCompanyId"},
-        "district_name": {"label": "districtName"},
-        "pg_name": {"label": "profileGroupName"},
-        "ra_spg_name": {"label": "subscriberProfileGroupName"},
-        "uevcb_ids": {"label": "uevcbIds"},
-        "pp_ids": {"label": "powerPlantIds"},
-        "org_ids": {"label": "organizationIds"},
-    }
-    return d.get(key, key)
+    """``{"label": <EPİAŞ field name(s)>}`` of an eptr2 parameter (see :mod:`eptr2.mapping.request`)."""
+    from eptr2.mapping.request import PARAM_SPECS
+
+    spec = PARAM_SPECS.get(key)
+    return {"label": spec["label"]} if spec else key
 
 
 def get_required_parameters(key, return_mapping=False, mapping_only_keys=False):

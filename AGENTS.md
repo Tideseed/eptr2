@@ -161,6 +161,11 @@ eptr2 install-plugin --dest ~/.your-agent/plugins/eptr2
 
 `eptr2_api_schema.json` (repo root; also shipped in the package under `eptr2/assets/`) describes all 236 endpoints — categories, bilingual titles/descriptions, HTTP method, path, required and optional parameters — plus composite functions and cost utilities. It is generated from the library's own metadata with `eptr2 schema`, and checked for freshness against the code in tests.
 
+From format 2.1 the schema also says how to send each request, for clients in other languages: `api` (base URLs, TGT
+login, headers, date format sent), `parameters` (EPİAŞ field name, type, default, enum per eptr2 parameter) and, per
+endpoint, `request` (field names in that call, `fixed_params`, `body_extras`). eptr2 builds its requests from the same
+data (`eptr2.mapping.request`); a test checks every call's body against it.
+
 ```python
 from eptr2.agentic import build_schema, list_calls, search_calls, describe_call
 ```
