@@ -156,6 +156,7 @@ nav:
     - Composite Functions: user-guide/composite-functions.md
     - Working with DataFrames: user-guide/dataframes.md
     - Local Archive (experimental): user-guide/local-archive.md
+    - Dâhilî Bilgi Platformu (epdbp, experimental): user-guide/dbp.md
   - AI Integration:
     - MCP Server: ai-integration/mcp-server.md
     - MCP Client Setup: ai-integration/mcp-clients.md

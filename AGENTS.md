@@ -101,6 +101,32 @@ archive_info()   # per call key: rows, first/last archived end date, empty_check
 
 Guide: `docs/user-guide/local-archive.md`.
 
+## Dâhilî Bilgi Platformu: epdbp (experimental)
+
+Outage, maintenance and other inside-information notices move to EPİAŞ's Dâhilî Bilgi Platformu (DBP) on
+2027-01-01. The `epdbp` package ships with eptr2 (same install and version) and reads them with the same
+credentials. It is a separate client, not `eptr.call` keys.
+
+```python
+from epdbp import EPDBP
+dbp = EPDBP(is_test=True)   # DBP test environment until 2027-01-01
+dbp.messages("2026-12-01", "2026-12-31", event_types=[1], unavailability_types=[2])
+dbp.latest_messages()       # market_type=1 electricity
+dbp.org_list(); dbp.event_types()
+```
+
+- **Test environment only until 2027-01-01:** the DBP test service rejects a production ticket, and EPİAŞ's test
+  environment may need its own account. The production host is unconfirmed (`root_phrase` overrides it); a
+  production client that cannot reach it raises `ConnectionError`. `is_test` applies to the epdbp client only.
+- **`messages`** returns notices whose period overlaps `start_date`..`end_date` (the whole last day), all pages
+  joined. Filters: `org_ids` (Transparency organization ids), `event_status` (1 active, 2 completed, 3 cancelled),
+  `event_types` (see `event_types()`), `unavailability_types` (1 planned, 2 unplanned), `fuel_types`.
+- Lookup fields become a value and an `...Id` column. Read service only: publishing notices (EKYS users) is not
+  part of epdbp. Python only: no CLI or MCP surface.
+- Schema for other languages: `epdbp/assets/epdbp_api_schema.json` (`python -m epdbp.schema`).
+
+Guide: `docs/user-guide/dbp.md`.
+
 ## Command-Line Interface
 
 The `eptr2` CLI is designed for shell-driven agents: data goes to stdout, diagnostics to stderr, nonzero exit codes on error.

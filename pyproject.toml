@@ -63,10 +63,10 @@ build-backend = "hatchling.build"
 ignore = ["E741"]
 
 [tool.hatch.build]
-include = ["src/eptr2/**", "README.md", "LICENSE", "pyproject.toml"]
+include = ["src/eptr2/**", "src/epdbp/**", "README.md", "LICENSE", "pyproject.toml"]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/eptr2"]
+packages = ["src/eptr2", "src/epdbp"]
 
 [dependency-groups]
 docs = [

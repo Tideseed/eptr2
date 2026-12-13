@@ -11,6 +11,14 @@ All notable changes to eptr2 are documented here.
   - `parameters`: each eptr2 parameter's EPİAŞ field name, type, default, allowed values and list limit;
   - per endpoint, `request`: the field names in that call, parameters it always sends (`fixed_params`) and fields
     added as they are (`body_extras`).
+- `epdbp` (experimental), a second package in the eptr2 distribution for EPİAŞ's Dâhilî Bilgi Platformu, where
+  outage and other inside-information notices move on 2027-01-01. `EPDBP(is_test=True)` logs in with the
+  Transparency Platform credentials (through eptr2's login) and reads `messages` (notices whose period overlaps the
+  date range, all pages joined; filters `org_ids`, `event_status`, `event_types`, `unavailability_types`,
+  `fuel_types`), `latest_messages`, `org_list` and `event_types`. Checked on EPİAŞ's test environment only; the
+  production service opens on 2027-01-01 at an unconfirmed address (`root_phrase` sets it). Its own schema:
+  `epdbp/assets/epdbp_api_schema.json`. The 2027 notices of `mms` and `international-line-events` point to it.
+  Guide: `docs/user-guide/dbp.md`.
 
 ### Changed
 - Requests are built from the new `eptr2.mapping.request` metadata (field names, defaults, allowed values, the `uevm`
@@ -19,6 +27,8 @@ All notable changes to eptr2 are documented here.
   `"1"` (EPİAŞ treats them alike). An invalid value now names the allowed ones (`price_type must be one of MCP,
   SMP.`).
 - Base URLs, the login URL and the request headers also come from that metadata (`eptr2.mapping.request.API`).
+- A response with HTTP 200 and an HTML page (e.g. a firewall block page) raises a clear error instead of a JSON
+  decoding error.
 
 ## Version 1.4.2 (2026-12-07)
 

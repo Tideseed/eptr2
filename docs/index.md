@@ -18,6 +18,7 @@
 - ♻️ **TGT Recycling** - Automatic ticket management for efficient API calls
 - 📈 **Composite Functions** - Pre-built functions for common data analysis tasks
 - 🗄️ **Local Archive (experimental)** - Keep settled responses in a local SQLite file and fill it over a date range ([guide](user-guide/local-archive.md))
+- 📢 **Dâhilî Bilgi Platformu (experimental)** - Outage and inside-information notices with the bundled `epdbp` package; test environment until 2027-01-01 ([guide](user-guide/dbp.md))
 - ⚠️ **2027 Transparency List** - Warnings for data that may stop being served from 2027-01-01 (EPDK Decisions 14968/14967)
 
 ## Quick Example

@@ -207,6 +207,15 @@ class EPTR2:
             return None
         return cached
 
+    def note_request(self):
+        """Ticket bookkeeping after a request: renew after 90 idle minutes, keep the cache current."""
+        self.tgt_exp_0 = min(
+            self.tgt_exp,
+            datetime.now().timestamp() + 60 * 90,
+        )
+        if self.recycle_tgt:
+            self.export_tgt_info()
+
     def check_renew_tgt(self, **kwargs):
         force_renew_tgt = kwargs.get("force_renew_tgt", False)
         if (
@@ -545,14 +554,7 @@ class EPTR2:
             **kwargs,
         )
 
-        ## Set soft timeout for tgt renewal
-        self.tgt_exp_0 = min(
-            self.tgt_exp,
-            datetime.now().timestamp() + 60 * 90,
-        )
-
-        if self.recycle_tgt:
-            self.export_tgt_info()
+        self.note_request()
 
         if kwargs.get("get_raw_response", self.get_raw_response):
             return res
@@ -765,6 +767,7 @@ RESERVED_CALL_OPTIONS = frozenset(
         "retry_on_exceptions",
         "retry_on_status",
         "root_phrase",
+        "bare_get",
         "secure",
         "just_call_phrase",
         "skip_tgt_update",
@@ -811,11 +814,15 @@ def transparency_call(
     if call_body is not None and call_body != {} and call_method == "GET":
         raise Exception("GET method does not allow body parameters.")
 
+    ## bare_get: send a GET without a body or Content-Type (the Dâhilî Bilgi Platformu's
+    ## firewall answers a GET with Content-Type application/json with an HTML page)
+    bare_get = bool(kwargs.pop("bare_get", False)) and call_method == "GET"
+
     ssl_verify = kwargs.pop("ssl_verify", True)
 
     http = urllib3.PoolManager(cert_reqs="CERT_REQUIRED" if ssl_verify else "CERT_NONE")
 
-    header_d = {"Content-Type": API["request"]["headers"]["Content-Type"]}
+    header_d = {} if bare_get else {"Content-Type": API["request"]["headers"]["Content-Type"]}
     if tgt is not None:
         header_d["TGT"] = tgt
 
@@ -853,7 +860,7 @@ def transparency_call(
             res = http.request(
                 method=call_method,
                 url=full_url,
-                body=json.dumps(call_body, default=_json_default),
+                body=None if bare_get else json.dumps(call_body, default=_json_default),
                 headers=header_d,
                 **request_kwargs,
             )
@@ -865,6 +872,12 @@ def transparency_call(
             continue
 
         if res.status in [200, 201]:
+            content_type = (res.headers or {}).get("Content-Type", "") if hasattr(res, "headers") else ""
+            if isinstance(content_type, str) and content_type.startswith("text/html"):
+                raise Exception(
+                    f"EPİAŞ returned an HTML page instead of JSON (HTTP {res.status}) for {full_url}; "
+                    "the request may have been blocked by EPİAŞ's firewall."
+                )
             return res
 
         if res.status not in retry_on_status or attempt >= retry_attempts:

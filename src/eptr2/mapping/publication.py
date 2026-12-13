@@ -71,13 +71,15 @@ PUBLICATION_CHANGES: dict[str, dict] = {
         "kind": "dbp",
         "when_params": None,
         "alternative": "outage and maintenance notices move to the Dâhilî Bilgi Platformu "
-        "(14967 rows 1-3: 30 MW per facility, 50 MW per portfolio, within 1 hour)",
+        "(14967 rows 1-3: 30 MW per facility, 50 MW per portfolio, within 1 hour); "
+        "read them with epdbp (experimental): EPDBP().messages(...)",
     },
     "international-line-events": {
         "kind": "dbp",
         "when_params": None,
         "alternative": "transmission and interconnection outage notices move to the "
-        "Dâhilî Bilgi Platformu (14967 row 4)",
+        "Dâhilî Bilgi Platformu (14967 row 4); read them with epdbp (experimental): "
+        "EPDBP().messages(..., event_types=[2])",
     },
     "planned-outages": {
         "kind": "not_listed",
