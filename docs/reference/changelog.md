@@ -13,7 +13,8 @@ All notable changes to eptr2 are documented here.
     added as they are (`body_extras`).
 - `epdbp` (experimental), a second package in the eptr2 distribution for EPİAŞ's Dâhilî Bilgi Platformu, where
   outage and other inside-information notices move on 2027-01-01. `EPDBP(is_test=True)` logs in with the
-  Transparency Platform credentials (through eptr2's login) and reads `messages` (notices whose period overlaps the
+  Transparency Platform credentials (through eptr2's login; the test ticket is cached in `.epdbp-test-tgt`, apart
+  from `.eptr2-tgt`) and reads `messages` (notices whose period overlaps the
   date range, all pages joined; filters `org_ids`, `event_status`, `event_types`, `unavailability_types`,
   `fuel_types`), `latest_messages`, `org_list` and `event_types`. Checked on EPİAŞ's test environment only; the
   production service opens on 2027-01-01 at an unconfirmed address (`root_phrase` sets it). Its own schema:

@@ -117,7 +117,8 @@ dbp.org_list(); dbp.event_types()
 
 - **Test environment only until 2027-01-01:** the DBP test service rejects a production ticket, and EPİAŞ's test
   environment may need its own account. The production host is unconfirmed (`root_phrase` overrides it); a
-  production client that cannot reach it raises `ConnectionError`. `is_test` applies to the epdbp client only.
+  production client that cannot reach it raises `ConnectionError`. `is_test` applies to the epdbp client only; its ticket is cached in `.epdbp-test-tgt`, apart
+  from eptr2's `.eptr2-tgt`.
 - **`messages`** returns notices whose period overlaps `start_date`..`end_date` (the whole last day), all pages
   joined. Filters: `org_ids` (Transparency organization ids), `event_status` (1 active, 2 completed, 3 cancelled),
   `event_types` (see `event_types()`), `unavailability_types` (1 planned, 2 unplanned), `fuel_types`.

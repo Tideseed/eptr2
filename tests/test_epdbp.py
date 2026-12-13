@@ -183,3 +183,15 @@ def test_schema_is_current_and_describes_the_requests():
     assert ep["end_of_day"] == ["end_date"] and ep["paging"]["max_size"] == 100
     assert ep["records"] == ["body", "content", "items"]
     assert schema["api"]["get_headers"] == {"TGT": "<ticket granting ticket>"}
+
+
+def test_test_client_keeps_its_own_ticket_file(tmp_path):
+    from epdbp.client import TEST_TGT_FILE, auth_class
+    from eptr2 import EPTR2
+
+    assert auth_class(False) is EPTR2
+    test_auth = auth_class(True).__new__(auth_class(True))
+    prod_auth = EPTR2.__new__(EPTR2)
+    test_auth.tgt_dir_path = prod_auth.tgt_dir_path = str(tmp_path)
+    assert test_auth.tgt_file_path() == str(tmp_path / TEST_TGT_FILE)
+    assert prod_auth.tgt_file_path() == str(tmp_path / ".eptr2-tgt")

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 from datetime import datetime
 
 import urllib3
@@ -12,6 +13,24 @@ from epdbp import postprocess
 from epdbp.spec import API, CALLS, PARAMS, dig
 
 logger = logging.getLogger(__name__)
+
+## The test login gives a different ticket than production, so the test client keeps
+## its own cache file instead of overwriting eptr2's .eptr2-tgt (until go-live).
+TEST_TGT_FILE = ".epdbp-test-tgt"
+
+
+def auth_class(is_test: bool):
+    """eptr2's client, with the ticket cached in TEST_TGT_FILE for the test environment."""
+    from eptr2 import EPTR2
+
+    if not is_test:
+        return EPTR2
+
+    class EPDBPTestAuth(EPTR2):
+        def tgt_file_path(self) -> str:
+            return os.path.join(self.tgt_dir_path, TEST_TGT_FILE)
+
+    return EPDBPTestAuth
 
 
 def format_param(name: str, value, end_of_day: bool = False):
@@ -84,8 +103,6 @@ class EPDBP:
         ssl_verify: bool = True,
         **eptr2_kwargs,
     ) -> None:
-        from eptr2 import EPTR2
-
         self.is_test = is_test
         self.root_phrase = root_phrase or API["test_base_url" if is_test else "base_url"]
         self.postprocess = postprocess
@@ -95,7 +112,7 @@ class EPDBP:
         self.retry_attempts = retry_attempts
         self.ssl_verify = ssl_verify
         ## eptr2's client does the login and keeps the ticket (and its cache) up to date
-        self.auth = EPTR2(
+        self.auth = auth_class(is_test)(
             username=username,
             password=password,
             use_dotenv=use_dotenv,
