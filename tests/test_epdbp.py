@@ -247,3 +247,15 @@ def test_messages_timeline_false(http):
     http.total = 3
     df = _client().messages("2026-12-01", "2026-12-31", timeline=False)
     assert len(df) == 3 and (df["periodCount"] == 1).all()
+
+
+def test_alias_package_has_no_code_and_requires_eptr2():
+    import tomllib
+    from pathlib import Path
+
+    alias = tomllib.loads((Path(__file__).parents[1] / "packaging" / "epdbp" / "pyproject.toml").read_text())
+    version = alias["project"]["version"]
+    assert alias["project"]["name"] == "epdbp"
+    assert alias["tool"]["hatch"]["build"]["targets"]["wheel"]["bypass-selection"] is True  ## no epdbp module here
+    assert alias["project"]["dependencies"] == [f"eptr2>={version}"]
+    assert alias["project"]["optional-dependencies"]["dataframe"] == [f"eptr2[dataframe]>={version}"]

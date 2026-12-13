@@ -1,0 +1,33 @@
+## Install name for epdbp. The epdbp code ships inside eptr2; this distribution has no code of its own
+## and only requires eptr2, so `pip install epdbp` installs eptr2 and `import epdbp` works.
+## Keep `version` and the eptr2 requirement on the eptr2 release that this alias follows (see README).
+
+[project]
+name = "epdbp"
+version = "1.4.3"
+description = "EPİAŞ Dâhilî Bilgi Platformu (DBP) client; installs eptr2, which ships the epdbp package"
+authors = [{ name = "Tideseed", email = "info@tideseed.com" }]
+license = { text = "Apache License 2.0" }
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["eptr2>=1.4.3"]
+
+[project.optional-dependencies]
+dataframe = ["eptr2[dataframe]>=1.4.3"]
+
+[project.urls]
+Homepage = "https://github.com/Tideseed/eptr2"
+Documentation = "https://tideseed.github.io/eptr2/latest/user-guide/dbp/"
+Repository = "https://github.com/Tideseed/eptr2.git"
+Issues = "https://github.com/Tideseed/eptr2/issues"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+## No modules: the epdbp package comes from eptr2. Shipping one here would overwrite eptr2's copy.
+bypass-selection = true
+
+[tool.hatch.build.targets.sdist]
+include = ["pyproject.toml", "README.md"]
