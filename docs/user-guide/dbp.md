@@ -33,6 +33,7 @@ outages = dbp.messages(
     unavailability_types=[2],    # unplanned
     event_status=1,              # active
 )
+by_notice = dbp.messages("2026-12-01", "2026-12-31", timeline=False)  # one row per notice
 latest = dbp.latest_messages()   # market_type=1 electricity (2 natural gas, 3 environmental)
 orgs = dbp.org_list()
 types = dbp.event_types()
@@ -52,9 +53,16 @@ types = dbp.event_types()
 - **Date range:** a notice is returned when its period (`startTime` to `endTime`) overlaps the range. epdbp
   sends `end_date` as the end of that day (`23:59:59`), so the last day is included.
 - **Pages:** the DBP returns at most 100 notices per page. `messages` requests every page and returns one table.
-- **Table:** lookup fields such as `eventStatus` or `typeOfEvent` become two columns, the value (`ACTIVE`) and
-  the id (`eventStatusId`). `uevcbList` and `messageTimelineDtoList` stay as lists in their cells. Without
-  pandas the result is a list of rows.
+- **Table:** every cell holds a plain value (no lists or dicts). Lookup fields such as `eventStatus` or
+  `typeOfEvent` become two columns, the value (`ACTIVE`) and the id (`eventStatusId`). The affected units
+  (`uevcbList`) become `uevcbId`, `uevcbName` and `uevcbEic`, joined with ", " when a notice names several.
+  Without pandas the result is a list of rows.
+- **Timeline (capacities):** the DBP keeps a notice's capacities per period in its timeline; the notice's own
+  `availableCapacity` and `unavailableCapacity` are empty. With `timeline=True` (the default) `messages` and
+  `latest_messages` return one row per notice and period, with `periodStart`, `periodEnd`,
+  `availableCapacity` and `unavailableCapacity` (MW) of that period, so a notice with two periods gives two
+  rows with the same `messageId`. `timeline=False` returns one row per notice with `periodCount`; its period
+  columns are filled only when the notice has exactly one period.
 - **Other results:** `postprocess=False` returns the JSON response (a paged call's pages joined into the first
   one); `get_raw_response=True` returns the HTTP response (a list of them for `messages`).
 - **Parameters** are checked before the request: an unknown parameter or a value outside the allowed ones
@@ -78,7 +86,8 @@ types = dbp.event_types()
 
 `epdbp/assets/epdbp_api_schema.json` (in the installed package; `python -m epdbp.schema` regenerates it)
 describes the hosts, the login, the headers, every parameter and, per call, its path, method, field names,
-where its records are (`records`), `paging` and `end_of_day`. One rule is easy to miss: send a DBP GET
+where its records are (`records`), `paging`, `end_of_day` and, for notices, the `timeline` field that holds
+the capacities per period. One rule is easy to miss: send a DBP GET
 **without** a body or `Content-Type`; EPİAŞ's firewall answers one with `Content-Type: application/json` with
 an HTML page (HTTP 200).
 

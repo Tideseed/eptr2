@@ -135,6 +135,11 @@ CALLS: dict[str, dict] = {
             "note": "the page field is required; request pages 1, 2, ... until `total` records",
         },
         "records": ["body", "content", "items"],
+        "timeline": {
+            "field": "messageTimelineDtoList",
+            "note": "capacities are per period in this list (availableCapacity, unavailableCapacity, startTime, "
+            "endTime); the notice's own capacity fields are empty",
+        },
         "title": {"tr": "Bildirim Listeleme", "en": "Notices"},
         "desc": {
             "tr": "Dönemi tarih aralığıyla kesişen bildirimler (arıza, bakım ve diğer dâhilî bilgiler), tüm sayfalar.",
@@ -147,6 +152,11 @@ CALLS: dict[str, dict] = {
         "required": ["market_type"],
         "optional": [],
         "records": ["body", "content"],
+        "timeline": {
+            "field": "messageTimelineDtoList",
+            "note": "capacities are per period in this list (availableCapacity, unavailableCapacity, startTime, "
+            "endTime); the notice's own capacity fields are empty",
+        },
         "title": {"tr": "Anasayfa Bildirimleri", "en": "Latest Notices"},
         "desc": {
             "tr": "DBP anasayfasındaki bildirimler, piyasa türüne göre.",

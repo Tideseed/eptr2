@@ -136,6 +136,7 @@ class EPDBP:
         event_types: list | None = None,
         unavailability_types: list | None = None,
         fuel_types: list | None = None,
+        timeline: bool = True,
         **kwargs,
     ):
         """Notices whose period overlaps start_date..end_date (the whole last day), all pages joined.
@@ -143,6 +144,10 @@ class EPDBP:
         Filters: org_ids (Transparency Platform organization ids), event_status (1 active,
         2 completed, 3 cancelled), event_types (see event_types()), unavailability_types
         (1 planned, 2 unplanned), fuel_types.
+
+        timeline=True (default) gives one row per notice period (periodStart, periodEnd,
+        availableCapacity, unavailableCapacity from messageTimelineDtoList); timeline=False
+        gives one row per notice with the list kept.
         """
         return self.call(
             "messages",
@@ -153,12 +158,16 @@ class EPDBP:
             event_types=event_types,
             unavailability_types=unavailability_types,
             fuel_types=fuel_types,
+            timeline=timeline,
             **kwargs,
         )
 
-    def latest_messages(self, market_type: int = 1, **kwargs):
-        """Notices on the DBP home page: market_type 1 electricity, 2 natural gas, 3 environmental."""
-        return self.call("latest-messages", market_type=market_type, **kwargs)
+    def latest_messages(self, market_type: int = 1, timeline: bool = True, **kwargs):
+        """Notices on the DBP home page: market_type 1 electricity, 2 natural gas, 3 environmental.
+
+        timeline as in messages().
+        """
+        return self.call("latest-messages", market_type=market_type, timeline=timeline, **kwargs)
 
     def org_list(self, **kwargs):
         """DBP organizations (id, EIC, status); the ids are the Transparency Platform's."""
@@ -170,10 +179,19 @@ class EPDBP:
 
     ## Generic call --------------------------------------------------------
 
-    def call(self, key: str, *, postprocess: bool | None = None, get_raw_response: bool = False, **params):
+    def call(
+        self,
+        key: str,
+        *,
+        postprocess: bool | None = None,
+        get_raw_response: bool = False,
+        timeline: bool = True,
+        **params,
+    ):
         """Call a DBP endpoint by key (see epdbp.spec.CALLS).
 
-        Returns a DataFrame (a list of rows without pandas); postprocess=False returns the
+        Returns a DataFrame (a list of rows without pandas); notices get one row per period
+        unless timeline=False (see messages()). postprocess=False returns the
         JSON response (a paged call's pages joined into the first one); get_raw_response=True
         returns the urllib3 response (a list of them for a paged call).
         """
@@ -191,7 +209,7 @@ class EPDBP:
         if get_raw_response:
             return responses if "paging" in call else responses[0]
         if self.postprocess if postprocess is None else postprocess:
-            return postprocess_table(data, key)
+            return postprocess_table(data, key, timeline=timeline)
         return data
 
     def url(self, key: str) -> str:
@@ -256,5 +274,5 @@ class EPDBP:
         return first if isinstance(first, dict) else {}
 
 
-def postprocess_table(data, key):
-    return postprocess.to_table(data, key)
+def postprocess_table(data, key, timeline=True):
+    return postprocess.to_table(data, key, timeline=timeline)

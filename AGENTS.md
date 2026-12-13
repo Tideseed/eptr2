@@ -122,8 +122,11 @@ dbp.org_list(); dbp.event_types()
 - **`messages`** returns notices whose period overlaps `start_date`..`end_date` (the whole last day), all pages
   joined. Filters: `org_ids` (Transparency organization ids), `event_status` (1 active, 2 completed, 3 cancelled),
   `event_types` (see `event_types()`), `unavailability_types` (1 planned, 2 unplanned), `fuel_types`.
-- Lookup fields become a value and an `...Id` column. Read service only: publishing notices (EKYS users) is not
-  part of epdbp. Python only: no CLI or MCP surface.
+- Tables are plain (no lists or dicts in cells). Lookup fields become a value and an `...Id` column; units become
+  `uevcbId`/`uevcbName`/`uevcbEic`. `timeline=True` (default) gives one row per notice period with
+  `periodStart`, `periodEnd` and that period's `availableCapacity`/`unavailableCapacity` (the notice's own are
+  empty); `timeline=False` gives one row per notice with `periodCount`.
+- Read service only: publishing notices (EKYS users) is not part of epdbp. Python only: no CLI or MCP surface.
 - Schema for other languages: `epdbp/assets/epdbp_api_schema.json` (`python -m epdbp.schema`).
 
 Guide: `docs/user-guide/dbp.md`.

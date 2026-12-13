@@ -16,7 +16,9 @@ All notable changes to eptr2 are documented here.
   Transparency Platform credentials (through eptr2's login; the test ticket is cached in `.epdbp-test-tgt`, apart
   from `.eptr2-tgt`) and reads `messages` (notices whose period overlaps the
   date range, all pages joined; filters `org_ids`, `event_status`, `event_types`, `unavailability_types`,
-  `fuel_types`), `latest_messages`, `org_list` and `event_types`. Checked on EPİAŞ's test environment only; the
+  `fuel_types`), `latest_messages`, `org_list` and `event_types` as plain tables. Capacities are per period:
+  `timeline=True` (default) gives one row per notice and period (`periodStart`, `periodEnd`,
+  `availableCapacity`, `unavailableCapacity`); `timeline=False` one row per notice with `periodCount`. Checked on EPİAŞ's test environment only; the
   production service opens on 2027-01-01 at an unconfirmed address (`root_phrase` sets it). Its own schema:
   `epdbp/assets/epdbp_api_schema.json`. The 2027 notices of `mms` and `international-line-events` point to it.
   Guide: `docs/user-guide/dbp.md`.

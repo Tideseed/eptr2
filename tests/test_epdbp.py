@@ -94,7 +94,8 @@ def test_messages_go_to_the_dbp_host_with_all_pages(http):
     assert body["endDate"] == "2026-12-31T23:59:59+03:00"  ## the whole last day
     assert body["organizationId"] == [396] and body["typeOfEvent"] == [1]
     assert df.loc[0, "eventStatus"] == "ACTIVE" and df.loc[0, "eventStatusId"] == 1
-    assert isinstance(df.loc[0, "uevcbList"], list)
+    assert df.loc[0, "uevcbId"] == 1 and df.loc[0, "uevcbName"] == "U"
+    assert df.loc[0, "unavailableCapacity"] == 1.0
 
 
 def test_raw_and_unprocessed_results_of_a_paged_call(http):
@@ -195,3 +196,54 @@ def test_test_client_keeps_its_own_ticket_file(tmp_path):
     test_auth.tgt_dir_path = prod_auth.tgt_dir_path = str(tmp_path)
     assert test_auth.tgt_file_path() == str(tmp_path / TEST_TGT_FILE)
     assert prod_auth.tgt_file_path() == str(tmp_path / ".eptr2-tgt")
+
+
+def _timeline_notice():
+    n = _notice(0)
+    n["unavailableCapacity"] = None
+    n["uevcbList"] = [{"id": 1, "name": "A", "eic": "E1", "statusId": None}, {"id": 2, "name": "B", "eic": "E2", "statusId": None}]
+    n["messageTimelineDtoList"] = [
+        {"unavailableCapacity": 10.0, "availableCapacity": 43.0, "startTime": "S1", "endTime": "E1"},
+        {"unavailableCapacity": 20.0, "availableCapacity": 33.0, "startTime": "S2", "endTime": "E2"},
+    ]
+    return {"body": {"content": [n]}}
+
+
+def test_timeline_rows_are_plain():
+    from epdbp.postprocess import rows
+
+    by_period = rows(_timeline_notice(), "latest-messages")
+    assert [(r["periodStart"], r["periodEnd"], r["unavailableCapacity"], r["availableCapacity"]) for r in by_period] == [
+        ("S1", "E1", 10.0, 43.0),
+        ("S2", "E2", 20.0, 33.0),
+    ]
+    by_notice = rows(_timeline_notice(), "latest-messages", timeline=False)
+    assert len(by_notice) == 1 and by_notice[0]["periodCount"] == 2 and by_notice[0]["unavailableCapacity"] is None
+    for r in by_period + by_notice:
+        assert r["uevcbId"] == "1, 2" and r["uevcbName"] == "A, B" and r["uevcbEic"] == "E1, E2"
+        assert "uevcbStatusId" not in r and "messageTimelineDtoList" not in r and "uevcbList" not in r
+        assert not [v for v in r.values() if isinstance(v, (list, dict))]
+
+
+def test_notice_with_one_or_no_period():
+    from epdbp.postprocess import rows
+
+    one = _timeline_notice()
+    one["body"]["content"][0]["messageTimelineDtoList"].pop()
+    (r,) = rows(one, "latest-messages", timeline=False)
+    assert (r["periodCount"], r["periodStart"], r["unavailableCapacity"]) == (1, "S1", 10.0)
+    none = _timeline_notice()
+    none["body"]["content"][0]["messageTimelineDtoList"] = []
+    none["body"]["content"][0]["uevcbList"] = []
+    (r,) = rows(none, "latest-messages")
+    assert r["periodStart"] is None and r["unavailableCapacity"] is None
+    assert "uevcbList" not in r and "uevcbId" not in r
+    none["body"]["content"][0]["uevcbList"] = None
+    (r,) = rows(none, "latest-messages")
+    assert "uevcbList" not in r
+
+
+def test_messages_timeline_false(http):
+    http.total = 3
+    df = _client().messages("2026-12-01", "2026-12-31", timeline=False)
+    assert len(df) == 3 and (df["periodCount"] == 1).all()
