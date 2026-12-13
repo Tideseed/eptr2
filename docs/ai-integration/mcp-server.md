@@ -69,7 +69,8 @@ asyncio.run(run_mcp_server(
 
 ## Available MCP Tools
 
-The MCP server exposes 20 tools:
+The MCP server exposes 20 tools. The experimental `epdbp` package (Dâhilî Bilgi Platformu notices, see the
+[guide](../user-guide/dbp.md)) has no MCP tools; use it from Python.
 
 ### Price Tools
 

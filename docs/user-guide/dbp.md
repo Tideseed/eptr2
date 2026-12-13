@@ -12,8 +12,9 @@ needs an EKYS user and is not part of epdbp.
     epdbp was checked on EPİAŞ's DBP test environment (`dahilibilgi-prp.epias.com.tr`). The production service
     opens on 2027-01-01 and its address is not confirmed yet, so until then use `EPDBP(is_test=True)`.
 
-    - Its login goes to EPİAŞ's test login service; the DBP test service does not accept a production ticket. The test ticket is cached in
-      `.epdbp-test-tgt` (next to eptr2's `.eptr2-tgt`), so the two clients do not replace each other's ticket.
+    - Its login goes to EPİAŞ's test login service; the DBP test service does not accept a production ticket.
+      The test ticket is cached in `.epdbp-test-tgt` (next to eptr2's `.eptr2-tgt`), so the two clients do
+      not replace each other's ticket.
     - EPİAŞ has a separate registration form for its test environment, so production credentials may not log
       in there (they did for the account epdbp was checked with).
     - `is_test` applies to the epdbp client only; your eptr2 client stays on production.

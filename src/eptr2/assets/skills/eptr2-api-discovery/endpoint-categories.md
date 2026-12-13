@@ -13,6 +13,7 @@ The installed catalog is the authoritative list; use `eptr2 categories` and `ept
 | Generation plans | `kgup`, `kgup-v1`, `kudup`, `dpp-bulk` |
 | Settlement generation | `uevm` |
 | Market volumes | `dam-clearing`, `idm-qty` (raw bid/ask swapped by EPİAŞ, corrected in the DataFrame from 1.4.1), `bi-long`, `bi-short` |
+| Outage and maintenance notices | `mms` (until 2027), then `epdbp`: `EPDBP().messages(...)` (experimental, separate client) |
 | Natural gas | Search `gas`; inspect the matching `ng-*` calls |
 
 ## IDs are endpoint-specific

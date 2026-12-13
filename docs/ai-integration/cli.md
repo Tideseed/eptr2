@@ -81,6 +81,9 @@ eptr2 mcp-server                    # run the MCP server (stdio)
 eptr2 mcp-config --client vscode    # print client config (also: claude-desktop, claude-code, cursor, generic)
 ```
 
+The experimental `epdbp` package (Dâhilî Bilgi Platformu notices) has no CLI commands; use it from Python
+(see the [guide](../user-guide/dbp.md)).
+
 ## Python Module Form
 
 Every command also works as a module invocation:

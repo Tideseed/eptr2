@@ -170,6 +170,7 @@ nav:
     - Composite Functions: api/composite.md
     - MCP Server: api/mcp.md
     - Utilities: api/util.md
+    - epdbp (experimental): api/epdbp.md
   - Reference:
     - Common Abbreviations: reference/abbreviations.md
     - Changelog: reference/changelog.md
