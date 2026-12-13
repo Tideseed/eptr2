@@ -8,6 +8,7 @@ name: it has no code of its own and installs eptr2.
 
 ```bash
 pip install "epdbp[dataframe]"   # same as: pip install "eptr2[dataframe]"
+pip install --pre epdbp          # while only development releases are out
 ```
 
 ```python
@@ -26,7 +27,9 @@ epdbp is experimental. It logs in with the EPİAŞ Transparency Platform credent
 This folder is not part of the eptr2 build. To publish the alias after an eptr2 release:
 
 1. Set `version` and the two `eptr2>=` requirements in `pyproject.toml` to the eptr2 release (for example
-   1.4.3). Publish the alias only for final releases: a `>=1.4.3` requirement does not match `1.4.3.devN`.
+   1.4.3). A development alias (for example 1.4.3.dev1 requiring `eptr2>=1.4.3.dev1`) installs only with
+   `pip install --pre`; a final alias requiring `>=1.4.3` does not match `1.4.3.devN`, so publish it after
+   the final eptr2 release.
 2. Build and upload from this folder with the account that owns eptr2:
 
    ```bash
