@@ -167,4 +167,6 @@ helpdocs/
 creds/
 .env
 .eptr2-tgt
+.eptr2-test-tgt
+.epdbp-tgt
 .epdbp-test-tgt
