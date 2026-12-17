@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.4.3.dev2",
+    "title": "1.4.3.dev2 (pre-release)",
+    "aliases": [
+      "dev"
+    ]
+  },
+  {
     "version": "1.4.2",
     "title": "1.4.2",
     "aliases": [
@@ -24,9 +31,7 @@
   {
     "version": "1.3.8",
     "title": "1.3.8",
-    "aliases": [
-      "dev"
-    ]
+    "aliases": []
   },
   {
     "version": "1.3.8.dev0",
