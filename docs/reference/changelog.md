@@ -18,7 +18,9 @@ All notable changes to eptr2 are documented here.
   date range, all pages joined; filters `org_ids`, `event_status`, `event_types`, `unavailability_types`,
   `fuel_types`), `latest_messages`, `org_list` and `event_types` as plain tables. Capacities are per period:
   `timeline=True` (default) gives one row per notice and period (`periodStart`, `periodEnd`,
-  `availableCapacity`, `unavailableCapacity`); `timeline=False` one row per notice with `periodCount`. Checked on EPİAŞ's test environment only; the
+  `availableCapacity`, `unavailableCapacity`); `timeline=False` one row per notice with `periodCount`. A ticket
+  the DBP refuses (HTTP 401, for example after EPİAŞ redeploys the test environment) is renewed once and the
+  request repeated. Checked on EPİAŞ's test environment only; the
   production service opens on 2027-01-01 at an unconfirmed address (`root_phrase` sets it). Its own schema:
   `epdbp/assets/epdbp_api_schema.json`. The 2027 notices of `mms` and `international-line-events` point to it.
   Guide: `docs/user-guide/dbp.md`.

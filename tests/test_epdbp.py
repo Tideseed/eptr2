@@ -259,3 +259,50 @@ def test_alias_package_has_no_code_and_requires_eptr2():
     assert alias["tool"]["hatch"]["build"]["targets"]["wheel"]["bypass-selection"] is True  ## no epdbp module here
     assert alias["project"]["dependencies"] == [f"eptr2>={version}"]
     assert alias["project"]["optional-dependencies"]["dataframe"] == [f"eptr2[dataframe]>={version}"]
+
+
+class Renewing:
+    """A stub auth that hands out a new ticket when renewal is forced."""
+
+    def __init__(self):
+        self.tgt, self.renewals = "OLD", 0
+
+    def check_renew_tgt(self, force_renew_tgt=False, **kw):
+        if force_renew_tgt:
+            self.renewals += 1
+            self.tgt = f"NEW{self.renewals}"
+
+    def note_request(self):
+        pass
+
+
+class Refusing(Http):
+    """Answers 401 to every ticket except the accepted ones."""
+
+    accepted = {"NEW1"}
+
+    def request(self, method, url, body=None, headers=None, **kw):
+        if headers.get("TGT") not in Refusing.accepted:
+            Http.calls.append({"method": method, "url": url, "body": body, "headers": headers})
+            data = {"status": "401 UNAUTHORIZED", "errors": [{"errorCode": "AUTH018"}], "body": {}}
+            return SimpleNamespace(status=401, data=json.dumps(data).encode(), headers={"Content-Type": "application/json"})
+        return super().request(method, url, body=body, headers=headers, **kw)
+
+
+def test_refused_ticket_is_renewed_once(monkeypatch):
+    Http.calls = []
+    monkeypatch.setattr(main.urllib3, "PoolManager", Refusing)
+    auth = Renewing()
+    df = _client(auth=auth).org_list()
+    assert len(df) == 1 and auth.renewals == 1
+    assert [c["headers"]["TGT"] for c in Http.calls] == ["OLD", "NEW1"]
+
+
+def test_ticket_refused_again_raises(monkeypatch):
+    Http.calls = []
+    monkeypatch.setattr(main.urllib3, "PoolManager", Refusing)
+    monkeypatch.setattr(Refusing, "accepted", set())
+    auth = Renewing()
+    with pytest.raises(Exception, match="401"):
+        _client(auth=auth).org_list()
+    assert auth.renewals == 1 and len(Http.calls) == 2  ## one renewal, no loop

@@ -18,6 +18,9 @@ logger = logging.getLogger(__name__)
 ## its own cache file instead of overwriting eptr2's .eptr2-tgt (until go-live).
 TEST_TGT_FILE = ".epdbp-test-tgt"
 
+## Start of eptr2's error message for an HTTP 401 answer
+UNAUTHORIZED = "Request failed with status code: 401"
+
 
 def auth_class(is_test: bool):
     """eptr2's client, with the ticket cached in TEST_TGT_FILE for the test environment."""
@@ -222,18 +225,16 @@ class EPDBP:
         call = CALLS[key]
         self.auth.check_renew_tgt()
         try:
-            res = transparency_call(
-                call_path=call["path"],
-                call_method=call["method"],
-                call_body=body if call["method"] == "POST" else {},
-                root_phrase=self.root_phrase.rstrip("/") + "/",
-                tgt=self.auth.tgt,
-                ssl_verify=self.ssl_verify,
-                bare_get=True,
-                connect_timeout=self.connect_timeout,
-                read_timeout=self.read_timeout,
-                retry_attempts=self.retry_attempts,
-            )
+            try:
+                res = self._send(transparency_call, call, body)
+            except Exception as e:
+                ## A ticket the DBP no longer accepts (for example after a redeploy of the test
+                ## environment) is answered with 401: log in again once and repeat the request.
+                if not str(e).startswith(UNAUTHORIZED):
+                    raise
+                logger.info("The DBP refused the ticket (401); logging in again.")
+                self.auth.check_renew_tgt(force_renew_tgt=True)
+                res = self._send(transparency_call, call, body)
         except (urllib3.exceptions.MaxRetryError, urllib3.exceptions.NewConnectionError) as e:
             raise ConnectionError(
                 f"Could not reach the Dâhilî Bilgi Platformu at {self.root_phrase} ({e}). epdbp is "
@@ -242,6 +243,20 @@ class EPDBP:
             ) from e
         self.auth.note_request()
         return res
+
+    def _send(self, transparency_call, call: dict, body: dict):
+        return transparency_call(
+            call_path=call["path"],
+            call_method=call["method"],
+            call_body=body if call["method"] == "POST" else {},
+            root_phrase=self.root_phrase.rstrip("/") + "/",
+            tgt=self.auth.tgt,
+            ssl_verify=self.ssl_verify,
+            bare_get=True,
+            connect_timeout=self.connect_timeout,
+            read_timeout=self.read_timeout,
+            retry_attempts=self.retry_attempts,
+        )
 
     def _paged(self, key: str, body: dict, responses: list) -> dict:
         paging = CALLS[key]["paging"]

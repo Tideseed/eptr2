@@ -1,7 +1,7 @@
 {
   "schema_format_version": "1.0",
   "library": "epdbp (shipped with eptr2)",
-  "library_version": "1.4.3.dev1",
+  "library_version": "1.4.3.dev2",
   "api": {
     "name": "Dâhilî Bilgi Platformu (DBP, inside information platform), read service",
     "status": "experimental: checked on the test environment only; EPİAŞ opens the production service on 2027-01-01. Use the test environment (epdbp: EPDBP(is_test=True)) until then",

@@ -70,7 +70,9 @@ types = dbp.event_types()
 - **Host:** `EPDBP(root_phrase="https://...")` (host only) points the client at another DBP host, for example
   the production one once EPİAŞ confirms it. A production client that cannot reach the DBP raises a
   `ConnectionError` saying so.
-- **Retries:** requests that time out are tried 3 times (`retry_attempts`).
+- **Retries:** requests that time out are tried 3 times (`retry_attempts`). When the DBP refuses the cached
+  ticket (HTTP 401, for example after EPİAŞ redeploys its test environment), epdbp logs in again once and
+  repeats the request.
 
 ## Filters of `messages`
 
