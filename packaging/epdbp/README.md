@@ -8,7 +8,7 @@ name: it has no code of its own and installs eptr2.
 
 ```bash
 pip install "epdbp[dataframe]"   # same as: pip install "eptr2[dataframe]"
-pip install --pre epdbp          # while only development releases are out
+pip install epdbp                # without pandas
 ```
 
 ```python

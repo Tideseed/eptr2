@@ -4,16 +4,16 @@
 
 [project]
 name = "epdbp"
-version = "1.4.3.dev1"
+version = "1.4.3"
 description = "EPİAŞ Dâhilî Bilgi Platformu (DBP) client; installs eptr2, which ships the epdbp package"
 authors = [{ name = "Tideseed", email = "info@tideseed.com" }]
 license = { text = "Apache License 2.0" }
 readme = "README.md"
 requires-python = ">=3.11"
-dependencies = ["eptr2>=1.4.3.dev1"]
+dependencies = ["eptr2>=1.4.3"]
 
 [project.optional-dependencies]
-dataframe = ["eptr2[dataframe]>=1.4.3.dev1"]
+dataframe = ["eptr2[dataframe]>=1.4.3"]
 
 [project.urls]
 Homepage = "https://github.com/Tideseed/eptr2"

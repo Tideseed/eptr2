@@ -2,7 +2,7 @@
 
 All notable changes to eptr2 are documented here.
 
-## Version 1.4.3 (unreleased)
+## Version 1.4.3 (2026-12-19)
 
 ### Added
 - The machine-readable schema (format 2.1) describes how to send each request, so clients in other languages can be
