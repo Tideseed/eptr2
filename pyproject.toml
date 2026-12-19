@@ -1,7 +1,7 @@
 [project]
 name = "eptr2"
 version = "1.4.3"
-description = "EPIAS Transparency Platform v2.0 Python client by Robokami / Tideseed"
+description = "EPIAS Transparency Platform v2.0 Python client by Robokami / Tideseed; powers many energy professionals' infrastructure, including Robokami P1"
 authors = [{ name = "Tideseed", email = "info@tideseed.com" }]
 license = { text = "Apache License 2.0" }
 readme = "README.md"

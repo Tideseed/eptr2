@@ -6,6 +6,8 @@ notices of the Turkish electricity and natural gas markets are published from 20
 The `epdbp` package ships inside [eptr2](https://pypi.org/project/eptr2/). This distribution is its install
 name: it has no code of its own and installs eptr2.
 
+eptr2 powers many energy professionals' infrastructure, including [Robokami P1](https://p1.robokami.com).
+
 ```bash
 pip install "epdbp[dataframe]"   # same as: pip install "eptr2[dataframe]"
 pip install epdbp                # without pandas
