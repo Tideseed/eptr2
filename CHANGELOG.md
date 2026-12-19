@@ -3,9 +3,49 @@
 All notable changes are published via GitHub Releases.
 
 - Repository: [Tideseed/eptr2](https://github.com/Tideseed/eptr2)
-- Auto-generated: 2026-12-07 17:44 UTC
+- Auto-generated: 2026-12-19 09:19 UTC
 
 ## Releases
+
+### [v1.4.3 - Dâhilî Bilgi Platformu Client (experimental) and Schema Request Spec](https://github.com/Tideseed/eptr2/releases/tag/v1.4.3) - 2026-12-19
+
+- Tag: `v1.4.3`
+
+`pip install -U eptr2`
+
+`epdbp` is also installable under its own name: `pip install "epdbp[dataframe]"` (installs eptr2).
+
+
+### Added
+- The machine-readable schema (format 2.1) describes how to send each request, so clients in other languages can be
+  generated from it:
+  - `api`: base URLs, the TGT login, headers, the date format sent and request conventions;
+  - `parameters`: each eptr2 parameter's EPİAŞ field name, type, default, allowed values and list limit;
+  - per endpoint, `request`: the field names in that call, parameters it always sends (`fixed_params`) and fields
+    added as they are (`body_extras`).
+- `epdbp` (experimental), a second package in the eptr2 distribution for EPİAŞ's Dâhilî Bilgi Platformu, where
+  outage and other inside-information notices move on 2027-01-01. `EPDBP(is_test=True)` logs in with the
+  Transparency Platform credentials (through eptr2's login; the test ticket is cached in `.epdbp-test-tgt`, apart
+  from `.eptr2-tgt`) and reads `messages` (notices whose period overlaps the
+  date range, all pages joined; filters `org_ids`, `event_status`, `event_types`, `unavailability_types`,
+  `fuel_types`), `latest_messages`, `org_list` and `event_types` as plain tables. Capacities are per period:
+  `timeline=True` (default) gives one row per notice and period (`periodStart`, `periodEnd`,
+  `availableCapacity`, `unavailableCapacity`); `timeline=False` one row per notice with `periodCount`. A ticket
+  the DBP refuses (HTTP 401, for example after EPİAŞ redeploys the test environment) is renewed once and the
+  request repeated. Checked on EPİAŞ's test environment only; the
+  production service opens on 2027-01-01 at an unconfirmed address (`root_phrase` sets it). Its own schema:
+  `epdbp/assets/epdbp_api_schema.json`. The 2027 notices of `mms` and `international-line-events` point to it.
+  Guide: `docs/user-guide/dbp.md`.
+
+### Changed
+- Requests are built from the new `eptr2.mapping.request` metadata (field names, defaults, allowed values, the `uevm`
+  spelling, the `bpm-orders-w-avg` paging, the natural gas VGP transaction period), the same data the schema exports.
+  Every call sends the same body as before, except that the `region_id` default is sent as the number `1` instead of
+  `"1"` (EPİAŞ treats them alike). An invalid value now names the allowed ones (`price_type must be one of MCP,
+  SMP.`).
+- Base URLs, the login URL and the request headers also come from that metadata (`eptr2.mapping.request.API`).
+- A response with HTTP 200 and an HTML page (e.g. a firewall block page) raises a clear error instead of a JSON
+  decoding error.
 
 ### [v1.4.2 - 2027 Transparency List Warnings and Local Archive (experimental)](https://github.com/Tideseed/eptr2/releases/tag/v1.4.2) - 2026-12-07
 
