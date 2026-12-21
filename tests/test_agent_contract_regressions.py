@@ -1068,7 +1068,7 @@ class TestRegulationPeriodDefaults:
 
         assert calculate_unit_kupst_cost_2026(mcp=1000, smp=1000) == 50.0
         assert calculate_unit_kupst_cost_2026(mcp=1000, smp=1000, include_maintenance_penalty=True) == 80.0
-        assert calculate_imbalance_amount(actual=105, forecast=100, is_producer=True)["dsg_raw_tol"] == pytest.approx(5.25)
+        assert calculate_imbalance_amount(actual=105, forecast=100, is_producer=True)["dsg_raw_tol"] == pytest.approx(5.145)  # newest row 27_01: 4.9 % (Kurul Kararı 15046)
         assert calculate_imbalance_amount(
             actual=105, forecast=100, is_producer=True, regulation_period="pre_2026"
         )["dsg_raw_tol"] == pytest.approx(10.5)
