@@ -1480,9 +1480,9 @@ def calculate_unit_imbalance_price(
 
 SYSTEM_DIRECTION_LABELS = {
     ## EPIAS `systemStatus` values as returned by the mcp-smp-imb endpoint
-    "enerji açığı": -1,  ## system is short (deficit)
+    "enerji açığı": -1,  ## energy deficit (Enerji Açığı)
     "enerji aciği": -1,
-    "enerji fazlası": 1,  ## system is long (surplus)
+    "enerji fazlası": 1,  ## energy surplus (Enerji Fazlası)
     "enerji fazlasi": 1,
     "dengede": 0,
     "deficit": -1,
