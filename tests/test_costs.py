@@ -12,6 +12,7 @@ Tests cover non-deprecated functions for:
 """
 
 import pytest
+from eptr2.util.costs import get_regulation_params
 from datetime import datetime, timedelta
 import math
 from eptr2.util.time import datetime_to_contract
@@ -721,8 +722,17 @@ class TestImbalanceAmount:
         result = calculate_imbalance_amount(
             actual=90, forecast=100, is_producer=True, regulation_period="current"
         )
-        # Current should use 5% DSG tolerance - based on abs(actual) not forecast
-        assert result["dsg_raw_tol"] == 90 * 0.05
+        # 'current' is the newest parameter row (27_01 from 2027-01-01: 4.9 %, Kurul Kararı 15046),
+        # based on abs(actual) not forecast
+        assert result["dsg_raw_tol"] == pytest.approx(90 * 0.049)
+
+    def test_dsg_tolerance_by_period(self):
+        """DSG tolerance: 5 % in 2026 (13869), 4.9 % from 2027-01-01 (15046)."""
+        assert get_regulation_params("26_01")["dsg_tolerance"] == 0.05
+        assert get_regulation_params("26_02")["dsg_tolerance"] == 0.05
+        assert get_regulation_params("27_01")["dsg_tolerance"] == 0.049
+        assert get_regulation_params(contract="PH26123123")["dsg_tolerance"] == 0.05
+        assert get_regulation_params(contract="PH27010100")["dsg_tolerance"] == 0.049
 
     def test_calculate_imbalance_amount_pre_2026_regulation(self):
         """Test imbalance amount with pre-2026 regulation DSG tolerance."""

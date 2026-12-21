@@ -47,7 +47,7 @@ Comprehensive pytest test suite for all non-deprecated functions in `eptr2/util/
    - Tests DSG (Dengeden Sorumlu Grup) tolerance calculations
    - Tests with custom tolerance multipliers
    - Tests raw vs effective imbalance calculations
-   - Tests regulation-specific DSG tolerances (5% current, 10% pre-2026)
+   - Tests regulation-specific DSG tolerances (4.9% from 2027 = current row, 5% in 2026, 10% pre-2026)
 
 8. **TestDifferenceCosts** (5 tests)
    - Tests comprehensive cost calculations combining imbalance and KUPST

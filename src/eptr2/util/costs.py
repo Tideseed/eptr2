@@ -132,6 +132,8 @@ def get_time_regulation_params_map():
             ## tolerance 0.75 for withdrawal units under DUY Article 17(2)
             ## (a)-(ç) and 0.30 for other consumption (Article 3 g, ğ).
             ## Production values are unchanged from 26_02.
+            ## DSG (balancing group) imbalance tolerance 4.9 % from 2027-01-01:
+            ## EPDK Kurul Kararı 15046, RG 05/12/2026 No. 33451 (5 % in 2026, 13869).
             "date": "2027-01-01",
             "period": "27_01",
             "V": 100,
@@ -139,7 +141,7 @@ def get_time_regulation_params_map():
             "low_margin": 0.03,
             "high_margin": 0.06,
             "ceil_margin": 0.05,
-            "dsg_tolerance": 0.05,
+            "dsg_tolerance": 0.049,
             "kupst_floor_price": 750.0,
             "kupst": {
                 **_kupst_2026_02(),
