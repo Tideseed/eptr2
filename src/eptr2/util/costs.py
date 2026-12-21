@@ -1591,7 +1591,13 @@ def calculate_unit_imbalance_price_2026(
         - 1: positive system imbalance (surplus / "Enerji Fazlası")
         - 0: balanced system ("Dengede")
         - -1: negative system imbalance (deficit / "Enerji Açığı")
-        If None, direction is inferred from MCP vs SMP.
+        If None, direction is inferred from the prices: SMP > MCP is an energy
+        deficit (Enerji Açığı, -1), MCP > SMP an energy surplus (Enerji Fazlası,
+        1). MCP == SMP defaults to balanced (Dengede, 0) - usually right, but the
+        system can be in deficit or surplus at equal prices, so pass the
+        published direction (EPIAS ``systemStatus``) whenever you have it. When
+        the prices differ, they decide: a contradicting explicit direction is
+        overridden with a warning.
 
         Accepted equivalently as the keyword ``system_direction``, or as the raw
         EPIAS ``systemStatus`` label from the ``mcp-smp-imb`` call (the Turkish
