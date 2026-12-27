@@ -70,7 +70,7 @@ def client(monkeypatch):
 
 
 def test_format_version_and_sections(schema):
-    assert schema["schema_format_version"] == SCHEMA_FORMAT_VERSION == "2.1"
+    assert schema["schema_format_version"] == SCHEMA_FORMAT_VERSION == "2.2"
     api = schema["api"]
     assert api["base_url"] == "https://seffaflik.epias.com.tr"
     assert api["auth"]["url"].endswith("/cas/v1/tickets")

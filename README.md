@@ -204,7 +204,7 @@ eptr2 describe rt-gen        # exact parameters for one endpoint
 eptr2 search üretim          # find endpoints by keyword
 ```
 
-Install the 7 bundled skills (prices, consumption, generation, imbalance costs, market operations, API discovery, typed wrappers) into any SKILL.md-compatible runtime:
+Install the 8 bundled skills (prices, consumption, generation, imbalance costs, market operations, API discovery, typed wrappers, clients in other languages) into any SKILL.md-compatible runtime:
 
 ```bash
 eptr2 install-skills                 # into ./.agents/skills
@@ -224,6 +224,17 @@ eptr2 call mcp --start-date 2026-07-01 --end-date 2026-07-01 --format json | jq 
 ```
 
 📚 Details: [MCP server](https://tideseed.github.io/eptr2/latest/ai-integration/mcp-server/) · [MCP client setup](https://tideseed.github.io/eptr2/latest/ai-integration/mcp-clients/) · [agent skills](https://tideseed.github.io/eptr2/latest/ai-integration/agent-skills/) · [Agent Plugin](https://tideseed.github.io/eptr2/latest/ai-integration/agent-plugin/) · [CLI](https://tideseed.github.io/eptr2/latest/ai-integration/cli/)
+
+### 4. Another language — let the agent build a client
+
+Rust has one already: [`eptr2` on crates.io](https://crates.io/crates/eptr2) ([source](https://github.com/Tideseed/eptr2-rs)). For any other language, two files describe the whole API without Python: the schema (requests, responses, longest date ranges, known quirks) and a conformance file with the exact request of every call, to test the new client offline.
+
+```bash
+eptr2 schema --stdout        # the API as data
+eptr2 conformance            # the checks
+```
+
+Steps and a minimal JavaScript client: [Build a client in another language](https://github.com/Tideseed/eptr2/blob/main/docs/ai-integration/other-languages.md).
 
 ---
 
@@ -352,11 +363,15 @@ calculate_unit_price_and_costs_by_contract(
 `eptr2`, herhangi bir yapay zeka sağlayıcısına bağlı olmayan araçlar sunar:
 
 - **MCP sunucusu** — VS Code, Claude, Cursor gibi istemcilere 20 araç kazandırır. Yapılandırma çıktısı için: `eptr2 mcp-config --client vscode`
-- **Ajan becerileri (skills)** — fiyat analizi, tüketim, üretim, dengesizlik maliyetleri, piyasa işlemleri ve API keşfi için 7 hazır beceri: `eptr2 install-skills`
+- **Ajan becerileri (skills)** — fiyat analizi, tüketim, üretim, dengesizlik maliyetleri, piyasa işlemleri, API keşfi ve başka dillerde istemci yazımı için 8 hazır beceri: `eptr2 install-skills`
 - **[AGENTS.md](AGENTS.md)** — kod yazan ajanlar için başvuru rehberi
 - **Makine tarafından okunabilir şema** — 236 servisin tamamı parametreleriyle: `eptr2 schema --stdout`
 
 Böylece bir yapay zeka asistanına doğrudan "geçen ayın PTF ortalamasını hesapla" ya da "rüzgar santralim için dengesizlik maliyetini çıkar" diyebilir, ajanın sizin için doğru çağrıları yazmasını sağlayabilirsiniz.
+
+### Başka bir dilde istemci
+
+Rust için hazır bir istemci var: [crates.io'da `eptr2`](https://crates.io/crates/eptr2). Diğer diller için `eptr2 schema --stdout` API'nin tamamını (istek, yanıt, en uzun tarih aralığı, bilinen tuzaklar), `eptr2 conformance` ise her çağrının tam isteğini verir; yazdığınız istemciyi giriş yapmadan sınayabilirsiniz. Adımlar: [Build a client in another language](https://github.com/Tideseed/eptr2/blob/main/docs/ai-integration/other-languages.md) (İngilizce).
 
 ### 2027 Şeffaflık listesi ve yerel arşiv
 

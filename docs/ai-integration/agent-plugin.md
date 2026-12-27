@@ -15,6 +15,7 @@ eptr2/assets/            <- plugin root
 ├── mcp.json             <- MCP server configuration (stdio)
 └── skills/
     ├── eptr2-api-discovery/
+    ├── eptr2-client-in-another-language/
     ├── eptr2-consumption-data/
     ├── eptr2-convenience-wrappers/
     ├── eptr2-generation-tracking/

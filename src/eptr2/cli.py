@@ -317,6 +317,16 @@ def _cmd_schema(args) -> int:
     return 0
 
 
+def _cmd_conformance(args) -> int:
+    from eptr2.agentic import conformance
+
+    if args.write:
+        _err(f"Written {conformance.write_conformance()}")
+    else:
+        sys.stdout.write(conformance.load_bundled_conformance())
+    return 0
+
+
 def _default_schema_targets():
     """Repo-root and packaged schema copies when run from a source checkout,
     else a single eptr2_api_schema.json in the current directory."""
@@ -520,6 +530,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--check", action="store_true", help="Verify committed schema is fresh")
     p.add_argument("--stdout", action="store_true", help="Print schema JSON to stdout")
     p.set_defaults(func=_cmd_schema)
+
+    p = sub.add_parser(
+        "conformance", help="Print the request and response checks for clients in other languages"
+    )
+    p.add_argument("--write", action="store_true", help="Regenerate the packaged file (repo checkout)")
+    p.set_defaults(func=_cmd_conformance)
 
     p = sub.add_parser("install-skills", help="Install bundled agent skills (SKILL.md format)")
     p.add_argument(

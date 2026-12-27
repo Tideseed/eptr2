@@ -257,23 +257,31 @@ class EPTR2:
                 else DEFAULT_LOGIN_TIMEOUT,
             ),
         )
+        ## The login service's answer is never shown: an error of EPİAŞ's test login
+        ## repeated the password in clear (2026-12-27)
         if res.status not in [200, 201]:
+            hint = (
+                "username or password not accepted"
+                if res.status == 401
+                else "the login service failed or refused the request"
+            )
             raise Exception(
-                "Request failed with status code: "
-                + str(res.status)
-                + ": "
-                + res.data.decode("utf-8")
+                f"Request failed with status code: {res.status}: EPİAŞ login: {hint} "
+                "(the answer is not shown because it can contain the password)"
             )
 
         if isinstance(res.data, bytes):
-            res_data = res.data.decode("utf-8")
+            res_data = res.data.decode("utf-8", "replace")
         else:
             res_data = res.data
 
         if res_data.startswith("TGT-"):
             tgt = res_data
         else:
-            raise Exception("Login failed. TGT not found in response: " + res_data)
+            raise Exception(
+                "Login failed. TGT not found in response "
+                "(the answer is not shown because it can contain the password)"
+            )
 
         self.tgt = tgt
         tgt_start_time = datetime.now()

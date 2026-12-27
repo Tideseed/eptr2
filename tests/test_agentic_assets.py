@@ -38,7 +38,7 @@ def test_skills_in_sync():
 
 def test_every_skill_has_valid_skill_md():
     skill_dirs = [p for p in CANONICAL.iterdir() if p.is_dir()]
-    assert len(skill_dirs) == 7
+    assert len(skill_dirs) == 8
     for d in skill_dirs:
         names = [f.name for f in d.iterdir()]
         assert "SKILL.md" in names, f"{d.name} missing uppercase SKILL.md"
@@ -51,13 +51,13 @@ def test_every_skill_has_valid_skill_md():
 
 def test_list_bundled_skills():
     bundled = skills_mod.list_bundled_skills()
-    assert len(bundled) == 7
+    assert len(bundled) == 8
     assert "eptr2-api-discovery" in bundled
 
 
 def test_install_skills_copies_all(tmp_path):
     installed = skills_mod.install_skills(tmp_path)
-    assert len(installed) == 7
+    assert len(installed) == 8
     assert (tmp_path / "eptr2-api-discovery" / "SKILL.md").exists()
 
 
@@ -75,7 +75,7 @@ def test_install_skills_force_overwrites(tmp_path):
     marker = tmp_path / "eptr2-api-discovery" / "marker.txt"
     marker.write_text("stale")
     installed = skills_mod.install_skills(tmp_path, force=True)
-    assert len(installed) == 7
+    assert len(installed) == 8
     assert not marker.exists()
 
 
@@ -103,7 +103,7 @@ def test_install_scoped_skills(tmp_path, monkeypatch, client, directory, scope):
     monkeypatch.setattr(Path, "home", lambda: home)
     root = project if scope == "project" else home
     installed = skills_mod.install_skills(scope, client=client)
-    assert len(installed) == 7
+    assert len(installed) == 8
     assert all(p.parent == root / directory / "skills" for p in installed)
     assert not (root / (".claude" if client == "generic" else ".agents")).exists()
 
@@ -173,7 +173,7 @@ def test_plugin_root_is_valid_plugin():
     assert (root / "plugin.json").is_file()
     assert (root / "mcp.json").is_file()
     skill_dirs = [p for p in (root / "skills").iterdir() if p.is_dir()]
-    assert len(skill_dirs) == 7
+    assert len(skill_dirs) == 8
     for d in skill_dirs:
         assert (d / "SKILL.md").is_file()
 

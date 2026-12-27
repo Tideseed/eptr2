@@ -17,6 +17,7 @@ Agent Skills are structured knowledge files in the provider-agnostic Agent Skill
 | **eptr2-market-operations** | GÖP, GİP, DGP, market orders | Market operations data |
 | **eptr2-api-discovery** | Available endpoints, API search | Finding the right API |
 | **eptr2-convenience-wrappers** | get_* functions, typed wrappers, eptr2.calls | IDE-friendly typed code |
+| **eptr2-client-in-another-language** | Porting, Rust, JavaScript, Go, R clients | Building and testing a client without Python |
 
 ## How Skills Work
 
@@ -142,6 +143,7 @@ Inside the package the canonical copies live under `eptr2/assets/skills/`; the r
 ```
 eptr2/assets/skills/
 ├── eptr2-api-discovery/         # SKILL.md + endpoint reference + script
+├── eptr2-client-in-another-language/
 ├── eptr2-consumption-data/
 ├── eptr2-convenience-wrappers/
 ├── eptr2-generation-tracking/

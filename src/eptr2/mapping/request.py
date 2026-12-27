@@ -45,7 +45,11 @@ API = {
         "missing_required": "a required parameter that is not given is sent with its `default`; one without a default should be given (eptr2 sends null)",
         "caller_params": "the parameters a caller gives are the call's `request.fields`; `fixed_params` are set by the client, although `required_params` lists them",
         "success_status": [200, 201],
-        "response": "a JSON object; records are under `items` (a few calls use another key, e.g. `installedCapacities`)",
+        "response": (
+            "JSON; each call's `response.records` names the key that holds the list of records (`items` in most "
+            "calls), is \"\" when the body itself is the list, and null when the body is a single object. "
+            "`response.record` describes one record; a field may be null or missing"
+        ),
     },
     "parameter_types": {
         "date": "a day, sent as YYYY-MM-DDT00:00:00+03:00",

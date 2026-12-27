@@ -11,7 +11,7 @@ import json
 from pathlib import Path
 from typing import Optional
 
-SCHEMA_FORMAT_VERSION = "2.1"
+SCHEMA_FORMAT_VERSION = "2.2"
 
 # Public, non-deprecated cost utilities from eptr2.util.costs. Curated
 # explicitly so internal/deprecated helpers (temp_*, *_pre_2026, *_2026
@@ -83,7 +83,9 @@ def _endpoint_entries() -> dict:
     from eptr2.agentic.discovery import _all_call_info
     from eptr2.mapping.help import get_call_help
     from eptr2.mapping.publication import get_publication_change
+    from eptr2.mapping.limits import date_range
     from eptr2.mapping.request import request_spec
+    from eptr2.mapping.response import quirks, response_spec
 
     endpoints = {}
     for key, info in _all_call_info().items():
@@ -98,7 +100,14 @@ def _endpoint_entries() -> dict:
             "required_params": h.get("required_body_params"),
             "optional_params": h.get("optional_body_params"),
             "request": request_spec(key),
+            "response": response_spec(key),
         }
+        limit = date_range(key)
+        if limit is not None:
+            endpoints[key]["date_range"] = limit
+        known = quirks(key)
+        if known:
+            endpoints[key]["quirks"] = known
         change = get_publication_change(key)
         if change is not None:
             endpoints[key]["publication_change"] = change
@@ -147,7 +156,9 @@ def build_schema() -> dict:
     """Build the full agent-facing schema dictionary."""
     from eptr2 import __version__
     from eptr2.mapping.path import get_alias_map
+    from eptr2.mapping.limits import DATE_RANGE_RULE, RATE_LIMIT
     from eptr2.mapping.request import API, EPIAS_DATE_FORMAT, PARAM_SPECS
+    from eptr2.mapping.response import response_source
 
     endpoints = _endpoint_entries()
     return {
@@ -164,7 +175,13 @@ def build_schema() -> dict:
             "discovery": "eptr2 list | eptr2 search <keyword> | eptr2 describe <key>",
         },
         "date_format": "YYYY-MM-DD (ISO 8601); market timezone is Europe/Istanbul",
-        "api": {**API, "date_format_sent": EPIAS_DATE_FORMAT},
+        "api": {
+            **API,
+            "date_format_sent": EPIAS_DATE_FORMAT,
+            "date_range_rule": DATE_RANGE_RULE,
+            "rate_limit": dict(RATE_LIMIT),
+            "response_source": response_source(),
+        },
         "parameters": {name: dict(spec) for name, spec in sorted(PARAM_SPECS.items())},
         "endpoint_count": len(endpoints),
         "endpoints": endpoints,

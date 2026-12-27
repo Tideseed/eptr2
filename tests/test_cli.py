@@ -115,7 +115,7 @@ def test_install_skills_list(capsys):
 def test_install_skills_to_path(capsys, tmp_path):
     code, _, err = run(capsys, "install-skills", "--dest", str(tmp_path))
     assert code == 0
-    assert "Installed 7 skill(s)" in err
+    assert "Installed 8 skill(s)" in err
     assert (tmp_path / "eptr2-price-analysis" / "SKILL.md").exists()
 
 

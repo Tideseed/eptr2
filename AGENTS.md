@@ -145,6 +145,7 @@ eptr2 call mcp --start-date 2024-07-29 --end-date 2024-07-29
 eptr2 call mcp ... --format csv --output prices.csv
 eptr2 call some-key -p org_id=123   # Extra parameters
 eptr2 schema                        # (Re)generate the machine-readable API schema
+eptr2 conformance                   # Request/response checks for clients in other languages
 eptr2 install-skills                # Install bundled agent skills
 eptr2 mcp-config --client vscode    # Print MCP client config snippet
 eptr2 mcp-server                    # Run the MCP server (stdio)
@@ -158,7 +159,7 @@ Discovery, `archive info` / `archive clear` and MCP server startup need no crede
 
 ## Agent Skills
 
-eptr2 bundles 7 agent skills in the open Agent Skills format (a directory with a `SKILL.md` file). Any SKILL.md-compatible runtime can consume them. They ship inside the pip package and install with:
+eptr2 bundles 8 agent skills in the open Agent Skills format (a directory with a `SKILL.md` file). Any SKILL.md-compatible runtime can consume them. They ship inside the pip package and install with:
 
 ```bash
 eptr2 install-skills                 # into ./.agents/skills (project)
@@ -177,6 +178,7 @@ eptr2 install-skills --dest PATH     # anywhere your runtime looks for skills
 | **eptr2-market-operations** | DAM, IDM, GÖP, GİP, bilateral contracts |
 | **eptr2-api-discovery** | Available endpoints, API search, discovery |
 | **eptr2-convenience-wrappers** | get_* functions, typed wrappers, eptr2.calls |
+| **eptr2-client-in-another-language** | Porting, building a client in Rust, JavaScript, Go, R, ... |
 
 ## Agent Plugin
 
@@ -195,6 +197,17 @@ From format 2.1 the schema also says how to send each request, for clients in ot
 login, headers, date format sent), `parameters` (EPİAŞ field name, type, default, enum per eptr2 parameter) and, per
 endpoint, `request` (field names in that call, `fixed_params`, `body_extras`). eptr2 builds its requests from the same
 data (`eptr2.mapping.request`); a test checks every call's body against it.
+
+From format 2.2 each endpoint also has `response` (where the records are, their fields and types), `date_range`
+(longest range of one request) and `quirks` (known traps); `api` has `date_range_rule` and `rate_limit`. The schema is
+over 500 KB: load it in code and look at single entries. `describe_call` shows `date_range` and `quirks` too.
+
+## Building a Client in Another Language
+
+The schema and `src/eptr2/assets/eptr2_conformance.json` (`eptr2 conformance`) are enough; do not translate the Python
+code. The conformance file holds the exact request eptr2 sends for sample parameters of every call, so a port can be
+checked without login or network. Steps, rules and a minimal JavaScript client:
+`docs/ai-integration/other-languages.md`. Complete example: the Rust crate `eptr2`, <https://github.com/Tideseed/eptr2-rs>.
 
 ```python
 from eptr2.agentic import build_schema, list_calls, search_calls, describe_call

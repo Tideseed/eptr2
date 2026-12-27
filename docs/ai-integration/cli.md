@@ -49,6 +49,7 @@ Output is JSON records by default; `--format csv` produces CSV.
 eptr2 schema --stdout               # print the full API schema as JSON
 eptr2 schema                        # regenerate committed schema files (repo checkout)
 eptr2 schema --check                # verify the committed schema is fresh (CI-friendly)
+eptr2 conformance                   # print the checks for clients in other languages
 ```
 
 The schema covers all endpoints with parameters, plus composite functions and cost utilities. See [AGENTS.md](https://github.com/Tideseed/eptr2/blob/main/AGENTS.md) for how agents can use it.
@@ -60,6 +61,14 @@ From format 2.1 (eptr2 1.4.3) it also describes how to send each request, so a c
 - per endpoint, `request`: the field name of each parameter in that call (`uevm` spells `powerplantId`), `fixed_params` the call always sends, and `body_extras` added to the body as they are.
 
 eptr2 builds its own requests from the same metadata (`eptr2.mapping.request`), and a test checks every call's body against the schema.
+
+Format 2.2 (eptr2 1.4.4) adds what comes back and what EPİAŞ allows:
+
+- per endpoint, `response`: `records` (the key of the list; `""` when the body is the list, `null` when it is one object), `record` (its fields and types) and `other` (keys next to the records, such as totals);
+- per endpoint, `date_range` (the longest range of one request) and `quirks` (data that needs care, such as the swapped bid and ask of `idm-qty`);
+- in `api`, `date_range_rule` and `rate_limit` (80 requests a minute).
+
+To build a client from it, see [Build a Client in Another Language](other-languages.md).
 
 ## Agent Skills
 

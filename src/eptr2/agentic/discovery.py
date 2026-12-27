@@ -90,6 +90,15 @@ def describe_call(key: str) -> Optional[dict]:
     change = get_publication_change(resolved)
     if change is not None:
         out["publication_change"] = change
+    from eptr2.mapping.limits import date_range
+    from eptr2.mapping.response import quirks
+
+    limit = date_range(resolved)
+    if limit is not None:
+        out["date_range"] = limit
+    known = quirks(resolved)
+    if known:
+        out["quirks"] = known
     return out
 
 
