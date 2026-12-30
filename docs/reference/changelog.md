@@ -7,6 +7,10 @@ All notable changes to eptr2 are documented here.
 **Update before calculating imbalance prices or costs for 2027.** Earlier versions know only the 4,500 TL/MWh ceiling:
 they stop with an error for higher prices and add the ceiling surcharge at exactly 4,500.
 
+**Pass the contract or date for 2026 hours.** Functions called without one (or with `include_dynamic_floor_ceil=False`)
+use the newest ceilings, so the 2027 ones apply as soon as this version is installed: PTF = SMF = 4,500 then gets no
+ceiling surcharge. With the contract or date, hours up to 2026-12-31 are unchanged.
+
 ### Changed
 - Price ceilings from 2027-01-01 (EPDK Decision 15201): PTF 7,500, SMF 6,000 and GİP 7,725 TL/MWh, floors 0. PTF and
   SMF have different ceilings for the first time: `contract_to_floor_ceil_prices` returns the SMF ceiling as `smp_max`
@@ -15,18 +19,21 @@ they stop with an error for higher prices and add the ceiling surcharge at exact
   as before.
 - System direction: when SMF is at its ceiling and PTF is higher (e.g. PTF 7,000, SMF 6,000), the prices do not show
   the direction. A given direction is kept, no longer corrected to a surplus, and without one an energy deficit
-  (Enerji Açığı) is assumed.
+  (Enerji Açığı) is assumed. `calculate_imbalance_prices` and `calculate_imbalance_costs` warn about such hours.
 - The ceiling surcharge (x1.05 on the negative imbalance price) applies when PTF or SMF is at its own ceiling. How the
-  rule reads with two ceilings is provisional until it is checked on published January 2027 prices. Published
-  imbalance prices are used as they are where available.
-- Functions called without a contract, date or ceiling use the newest ceilings, so the 2027 ones apply as soon as this
-  version is installed. Hours up to 2026-12-31 are unchanged when the contract or date is given.
+  rule reads with two ceilings is provisional until it is checked on published January 2027 prices. If only the PTF
+  ceiling counted, the negative imbalance price of hours with SMF at 6,000 and PTF below 7,500 would be about 5 %
+  lower: 6,360 instead of 6,678 for PTF 5,000. `calculate_imbalance_prices` and `calculate_imbalance_costs` use
+  published imbalance prices where available; the unit price functions and plant costs with
+  `use_latest_regulation=True` always calculate.
 
 ### Fixed
+- The warning for hours without a system direction says how they are priced: balanced, at the SMF ceiling as a deficit,
+  at the floor as a surplus.
 - `calculate_imbalance_prices` and `calculate_imbalance_costs` no longer stop at an hour with published imbalance prices
   when a price is above the ceilings eptr2 knows.
 - Plant costs with `use_latest_regulation=True` use the ceilings of each hour's date instead of the first day's, so a
-  range over a ceiling change works.
+  range over a ceiling change works. Hours without a published direction get the default direction, not balanced.
 
 ## Version 1.4.4 (2026-12-30)
 

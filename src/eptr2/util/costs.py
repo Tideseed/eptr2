@@ -708,8 +708,11 @@ def _contract_floor_ceil(contract: str, kwargs: dict) -> dict:
     (483 of 15,635 published hours 2025-01..2026-10 differed from mcp-smp-imb)."""
     fc_d = contract_to_floor_ceil_prices(contract)
     if fc_d is not None:
-        kwargs.setdefault("floor_price", fc_d["min"])
-        kwargs.setdefault("ceil_price", fc_d["max"])
+        ## None counts as not given: the newest limits must not leak into older hours
+        if kwargs.get("floor_price") is None:
+            kwargs["floor_price"] = fc_d["min"]
+        if kwargs.get("ceil_price") is None:
+            kwargs["ceil_price"] = fc_d["max"]
         if kwargs.get("smp_ceil_price") is None:
             kwargs["smp_ceil_price"] = _smp_ceiling(kwargs["ceil_price"], fc_d)
     return kwargs
@@ -1597,7 +1600,8 @@ def calculate_unit_imbalance_price_2026(
         Additional margin (5%) applied when MCP is at ceil_price or SMP is at
         smp_ceil_price, only to negative imbalance price. How the rule reads with
         two different ceilings (from 2027-01-01) is provisional until it is checked
-        against published prices.
+        against published prices: if only MCP's ceiling counted, negative imbalance
+        prices with SMP at its ceiling and MCP below its own would be 1/1.05 of these.
     sd_sign : int or None, optional
         System imbalance direction, needed when MCP == SMP (equal prices do not
         reveal the direction, and assuming a balanced system understates the
@@ -3450,9 +3454,10 @@ def calculate_imbalance_prices(
         When MCP equals SMP the system direction cannot be inferred from
         prices. Fetched data carries the published prices and direction; for
         given prices without published prices or a direction such hours are
-        priced as balanced and a warning is raised. When SMP is at its own
-        ceiling and MCP is higher (possible from 2027-01-01), a given direction is
-        kept and a missing one counts as an energy deficit (-1).
+        priced as balanced (as a surplus at the floor) and a warning is raised.
+        When SMP is at its own ceiling and MCP is equal or higher (higher is
+        possible from 2027-01-01), a given direction is kept and a missing one
+        counts as an energy deficit (-1), also with the warning.
 
     Examples:
         >>> calculate_imbalance_prices("2026-10-01", "2026-10-07", eptr=eptr)
@@ -3497,9 +3502,6 @@ def calculate_imbalance_prices(
             unpublished.append(contract)
             continue
         system_direction = normalize_system_direction(_get_field(row, "system_direction"))
-        if system_direction is None and mcp == smp and not is_published:
-            n_ambiguous += 1
-
         regulation_period = get_regulation_period_by_contract(contract)
         params = {}
         fc_d = contract_to_floor_ceil_prices(contract)
@@ -3512,6 +3514,11 @@ def calculate_imbalance_prices(
         params.update(overrides)
         if fc_d is not None and "smp_ceil_price" not in overrides:
             params["smp_ceil_price"] = _smp_ceiling(params["ceil_price"], fc_d)
+
+        if system_direction is None and not is_published:
+            smp_ceil = params.get("smp_ceil_price")
+            if mcp == smp or (smp_ceil is not None and mcp > smp >= smp_ceil):
+                n_ambiguous += 1
 
         kupst_d = _kupst_params_for_row(
             contract,
@@ -3586,9 +3593,10 @@ def calculate_imbalance_prices(
 
     if n_ambiguous > 0:
         warnings.warn(
-            f"{n_ambiguous} hour(s) have MCP == SMP and no system direction; they are "
-            "priced as balanced. Pass system_direction (or EPİAŞ systemStatus) to "
-            "price them correctly.",
+            f"{n_ambiguous} hour(s) have no system direction and prices that do not show it "
+            "(MCP == SMP, or SMP at its ceiling below MCP); they are priced as balanced, at the "
+            "SMP ceiling as an energy deficit and at the floor as a surplus. Pass "
+            "system_direction (or EPİAŞ systemStatus) to price them correctly.",
             stacklevel=2,
         )
 

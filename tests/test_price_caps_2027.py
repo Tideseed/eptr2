@@ -41,9 +41,12 @@ def _no_warnings():
 def test_smp_at_its_ceiling_keeps_the_given_direction_and_defaults_to_deficit(direction, expected):
     assert calculate_unit_imbalance_price_by_contract(C27, mcp=7000, smp=6000, system_direction=direction) == expected
     assert calculate_unit_imbalance_price_2026(mcp=7000, smp=6000, sd_sign=direction) == expected
-    row = calculate_imbalance_prices(
-        prices=[{"date": D27, "mcp": 7000, "smp": 6000, "system_direction": direction}], return_df=False
-    )[0]
+    prices = [{"date": D27, "mcp": 7000, "smp": 6000, "system_direction": direction}]
+    if direction is None:
+        with pytest.warns(UserWarning, match="SMP ceiling as an energy deficit"):
+            row = calculate_imbalance_prices(prices=prices, return_df=False)[0]
+    else:
+        row = calculate_imbalance_prices(prices=prices, return_df=False)[0]
     assert {k: row[k] for k in expected} == expected
     assert (row["ceil_price"], row["smp_ceil_price"]) == (7500.0, 6000.0)
 
@@ -58,7 +61,7 @@ def test_every_by_contract_helper_uses_both_ceilings():
     )
     assert diff["imb_cost"] == 7910.0
     cost = calculate_imbalance_costs(
-        actual=90, forecast=100, date=D27, category="wind", prices=[{"date": D27, "mcp": 7000, "smp": 6000}],
+        actual=90, forecast=100, date=D27, category="wind", prices=[{"date": D27, "mcp": 7000, "smp": 6000, "system_direction": -1}],
         return_df=False,
     )[0]
     assert cost["imb_cost"] == 7910.0
@@ -97,6 +100,22 @@ def test_2026_hours_are_unchanged():
     assert at_cap == {"pos_imb_price": 4365.0, "neg_imb_price": 5008.5}
     with pytest.raises(ValueError, match="SMP 4600 is above ceiling price 4500"):
         calculate_unit_imbalance_price_by_contract(C26, mcp=4500, smp=4600)
+
+
+def test_a_ceiling_of_none_means_the_ceiling_of_the_hour():
+    for f in (calculate_unit_imbalance_price_by_contract, calculate_unit_price_and_costs_by_contract):
+        d = f(C26, mcp=4500, smp=4000, ceil_price=None, floor_price=None)
+        assert (d["pos_imb_price"], d["neg_imb_price"]) == (3760.0, 4866.75)
+        with pytest.raises(ValueError, match="MCP 5000 is above ceiling price 4500"):
+            f(C26, mcp=5000, smp=4000, ceil_price=None)
+
+
+@pytest.mark.parametrize("mcp, smp, warned", [(6000, 6000, True), (7000, 6000, True), (3000, 3000, True), (7000, 5000, False)])
+def test_warning_only_where_the_prices_do_not_show_the_direction(mcp, smp, warned):
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        calculate_imbalance_prices(prices=[{"date": D27, "mcp": mcp, "smp": smp}], return_df=False)
+    assert any("no system direction" in str(w.message) for w in caught) is warned
 
 
 def test_explicit_ceilings():

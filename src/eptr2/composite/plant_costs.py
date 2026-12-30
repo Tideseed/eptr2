@@ -373,6 +373,12 @@ def calculate_portfolio_costs(
                 return {"ceil_price": limits_d["max"], "smp_ceil_price": limits_d["smp_max"]}
 
             cost_df2 = cost_df[["contract", "mcp", "smp", "sd_sign"]].copy()
+            ## sd_sign is 0 (balanced) also for hours without a published direction;
+            ## those get the default direction of the prices instead
+            if "system_direction" in cost_df.columns:
+                cost_df2["sd_sign"] = (
+                    cost_df2["sd_sign"].astype(object).where(cost_df["system_direction"].notna(), None)
+                )
             temp_series = cost_df2.apply(
                 lambda row: calculate_unit_imbalance_cost(
                     mcp=row["mcp"],

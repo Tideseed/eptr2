@@ -55,7 +55,8 @@ def test_portfolio_unit_kupst_cost_follows_plant_category(tmp_path, monkeypatch)
         assert detail[("wind plant", contract)] == pytest.approx(125.0)  # n = 0.05
 
 
-def test_latest_regulation_uses_the_ceilings_of_each_hours_date(tmp_path, monkeypatch):
+@pytest.mark.parametrize("sd_sign, status", [(-1, "Enerji Açığı"), (0, None)])  # no status: deficit by default
+def test_latest_regulation_uses_the_ceilings_of_each_hours_date(tmp_path, monkeypatch, sd_sign, status):
     """A range over 2027-01-01: PTF 4500 is at the ceiling in 2026 and SMF 6000 is at its own in 2027."""
     contracts = ["PH26123112", "PH27010112"]
     plan = pd.DataFrame(
@@ -71,7 +72,8 @@ def test_latest_regulation_uses_the_ceilings_of_each_hours_date(tmp_path, monkey
             "contract": contracts,
             "mcp": [4500.0, 7000.0],
             "smp": [4400.0, 6000.0],
-            "sd_sign": [1, -1],
+            "sd_sign": [1, sd_sign],
+            "system_direction": ["Enerji Fazlası", status],
             "unit_pos_imb_cost": [0.0, 0.0],
             "unit_neg_imb_cost": [0.0, 0.0],
             "unit_kupst_cost": [0.0, 0.0],
