@@ -136,7 +136,7 @@
     "get_dpp_bulk_range": {
       "module": "eptr2.composite.production",
       "signature": "(start_date: str, end_date: str, pp_ids: list, eptr: eptr2.main.EPTR2 | None = None, verbose: bool = False, strict: bool = True, include_contract_symbol: bool = True, **kwargs) -> pandas.DataFrame",
-      "summary": "This function retrieves KGÜP bulk for multiple days between the specified start and end dates."
+      "summary": "Get bulk REALIZED (real-time) generation for multiple power plants over a date range."
     },
     "get_generation_org_and_uevcb_wrapper": {
       "module": "eptr2.composite.periodic_orgs",
@@ -16617,7 +16617,7 @@
       "url": "https://seffaflik.epias.com.tr/electricity/electricity-transmission/zero-balance-adjustment/monthly-zero-balance-adjustment"
     }
   },
-  "eptr2_version": "1.4.4.dev0",
+  "eptr2_version": "1.4.4",
   "parameters": {
     "basin_name": {
       "label": "basinName",

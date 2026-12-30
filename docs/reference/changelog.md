@@ -2,6 +2,37 @@
 
 All notable changes to eptr2 are documented here.
 
+## Version 1.4.4 (2026-12-30)
+
+### Changed
+- The balancing group (DSG) imbalance tolerance is 4.9 % from 2027-01-01 (EPDK Decision 15046, RG 05/12/2026
+  No. 33451), 5 % in 2026. It affects `calculate_imbalance_amount` and the parameter table (`get_regulation_params`).
+  Imbalance and KÜPST costs do not use this tolerance and are unchanged. `calculate_imbalance_amount` defaults to the
+  newest rules, so it uses 4.9 % as soon as this version is installed: pass `regulation_period="26_02"` for 2026.
+- Login errors no longer show the login service's answer, which can contain the password. They give the HTTP status
+  and a short reason.
+
+### Added
+- The machine-readable schema (format 2.2) also describes what comes back and what EPİAŞ allows. Per endpoint:
+  `response` (where the records are, their fields and types), `date_range` (longest range of one request) and
+  `quirks` (known traps); under `api`: `date_range_rule` and `rate_limit`. `describe_call` shows `date_range` and
+  `quirks` too.
+- For building a client in another language: a conformance file with the exact request eptr2 sends for sample
+  parameters of every call (`eptr2 conformance`, `eptr2/assets/eptr2_conformance.json`), so a port can be checked
+  without login or network; the guide `docs/ai-integration/other-languages.md`; and the agent skill
+  `eptr2-client-in-another-language`.
+- `llms.txt` on the documentation site.
+
+### Deprecated
+- `get_dpp_bulk_range`: despite its name it returns realized generation, not production plans. Use
+  `get_rt_gen_bulk_range` (same arguments and data), or `get_kgup_bulk_range` for plans. The function works as before
+  and gives no warning; its docstring is corrected.
+
+### Documentation
+- `calculate_imbalance_amount`: the docstring lists the tolerance of each regulation period.
+- Imbalance costs: how the system direction is inferred from the prices, and why to pass the published `systemStatus`
+  when PTF and SMF are equal.
+
 ## Version 1.4.3 (2026-12-19)
 
 ### Added

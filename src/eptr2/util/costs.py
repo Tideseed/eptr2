@@ -2373,10 +2373,12 @@ def calculate_imbalance_amount(
         E.g., 0.5 means only 50% of DSG tolerance is effective.
     just_raw_imbalance : bool, default False
         If True, only returns the raw imbalance as float (faster, for internal use).
-    regulation_period : {'current', '26_01', 'pre_2026'}, default 'current'
-        Regulation period determining DSG tolerance:
-        - 2026 regulation: 5% DSG tolerance
-        - Pre-2026 regulation: 10% DSG tolerance
+    regulation_period : {'current', '27_01', '26_02', '26_01', 'pre_2026'}, default 'current'
+        Regulation period determining DSG tolerance ('current' is the newest one, also
+        before it starts). A ``contract`` argument is not used here.
+        - '27_01' (from 2027-01-01): 4.9% DSG tolerance
+        - '26_01', '26_02': 5% DSG tolerance
+        - 'pre_2026': 10% DSG tolerance
     **kwargs
         Additional parameters:
         - dsg_tolerance : float
@@ -2410,7 +2412,7 @@ def calculate_imbalance_amount(
     --------
     For a producer with actual=105, forecast=100, tolerance_multiplier=1.0:
     >>> calculate_imbalance_amount(actual=105, forecast=100, is_producer=True)
-    {'raw_imb': 5.0, 'dsg_raw_tol': 5.25, 'dsg_raw_imb': 0.0, 'dsg_eff_tol': 5.25, 'dsg_eff_imb': 0.0}
+    {'raw_imb': 5, 'dsg_raw_tol': 5.145, 'dsg_raw_imb': 0, 'dsg_eff_tol': 5.145, 'dsg_eff_imb': 0}
 
     >>> calculate_imbalance_amount(actual=105, forecast=100, is_producer=True, just_raw_imbalance=True)
     5.0

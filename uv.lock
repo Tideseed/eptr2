@@ -403,7 +403,7 @@ wheels = [
 
 [[package]]
 name = "eptr2"
-version = "1.4.4.dev0"
+version = "1.4.4"
 source = { editable = "." }
 dependencies = [
     { name = "pytz" },
