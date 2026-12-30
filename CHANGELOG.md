@@ -3,9 +3,44 @@
 All notable changes are published via GitHub Releases.
 
 - Repository: [Tideseed/eptr2](https://github.com/Tideseed/eptr2)
-- Auto-generated: 2026-12-30 10:25 UTC
+- Auto-generated: 2026-12-30 14:59 UTC
 
 ## Releases
+
+### [v1.4.5 - 2027 Price Ceilings](https://github.com/Tideseed/eptr2/releases/tag/v1.4.5) - 2026-12-30
+
+- Tag: `v1.4.5`
+
+`pip install -U eptr2`
+
+**Update before calculating imbalance prices or costs for 2027.** Earlier versions know only the 4,500 TL/MWh ceiling:
+they stop with an error for higher prices and add the ceiling surcharge at exactly 4,500.
+
+**Pass the contract or date for 2026 hours.** Functions called without one (or with `include_dynamic_floor_ceil=False`)
+use the newest ceilings, so the 2027 ones apply as soon as this version is installed: PTF = SMF = 4,500 then gets no
+ceiling surcharge. With the contract or date, hours up to 2026-12-31 are unchanged.
+
+### Changed
+- Price ceilings from 2027-01-01 (EPDK Decision 15201): PTF 7,500, SMF 6,000 and GİP 7,725 TL/MWh, floors 0. PTF and
+  SMF have different ceilings for the first time: `contract_to_floor_ceil_prices` returns the SMF ceiling as `smp_max`
+  (equal to `max` before 2027), the imbalance functions take `smp_ceil_price`, and `calculate_imbalance_prices` has
+  the new column `smp_ceil_price`. An explicit `ceil_price` other than the hour's PTF ceiling counts for both prices,
+  as before.
+- System direction: when SMF is at its ceiling and PTF is higher (e.g. PTF 7,000, SMF 6,000), the prices do not show
+  the direction. A given direction is kept, no longer corrected to a surplus, and without one an energy deficit
+  (Enerji Açığı) is assumed. `calculate_imbalance_prices` and `calculate_imbalance_costs` warn about such hours.
+- The ceiling surcharge (x1.05 on the negative imbalance price) applies when either PTF or SMF is at its own ceiling:
+  a deficit hour with PTF 5,000 and SMF 6,000 has a negative imbalance price of 6,678. `calculate_imbalance_prices` and `calculate_imbalance_costs` use
+  published imbalance prices where available; the unit price functions and plant costs with
+  `use_latest_regulation=True` always calculate.
+
+### Fixed
+- The warning for hours without a system direction says how they are priced: balanced, at the SMF ceiling as a deficit,
+  at the floor as a surplus.
+- `calculate_imbalance_prices` and `calculate_imbalance_costs` no longer stop at an hour with published imbalance prices
+  when a price is above the ceilings eptr2 knows.
+- Plant costs with `use_latest_regulation=True` use the ceilings of each hour's date instead of the first day's, so a
+  range over a ceiling change works. Hours without a published direction get the default direction, not balanced.
 
 ### [v1.4.4 - Schema 2.2 for Clients in Other Languages and 2027 DSG Tolerance](https://github.com/Tideseed/eptr2/releases/tag/v1.4.4) - 2026-12-30
 
