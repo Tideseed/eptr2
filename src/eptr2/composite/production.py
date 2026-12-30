@@ -480,23 +480,32 @@ def get_dpp_bulk_range(
     **kwargs,
 ) -> pd.DataFrame:
     """
-    This function retrieves KGÜP bulk for multiple days between the specified start and end dates.
+    Get bulk REALIZED (real-time) generation for multiple power plants over a date range.
+
+    .. deprecated:: 1.4.4
+        Use :func:`get_rt_gen_bulk_range` instead; it takes the same arguments and
+        returns the same data. This name is kept so that existing code keeps working.
+
+    Despite its name, this function does not return production plans (KGÜP/DPP): it
+    calls ``rt-gen-bulk`` once per day. For production plans use
+    :func:`get_kgup_bulk_range`, which calls ``dpp-bulk`` and takes UEVCB ids.
 
     start_date: str
         The start date in "YYYY-MM-DD" format.
     end_date: str
-        The end date in "YYYY-MM-DD" format.
-    uevcb_ids: list
-        List of UEVCB IDs to fetch data for.
+        The end date in "YYYY-MM-DD" format. Dates after today are skipped.
+    pp_ids: list
+        List of power plant IDs (not UEVCB ids) to fetch data for.
     verbose: bool
-        If True, prints detailed information about the fetching process.
+        If True, logs detailed information about the fetching process.
     strict: bool
-        If True, raises an exception if data fetching fails after retries.
+        If True, raises an exception if fetching a day fails; otherwise that day is skipped.
     include_contract_symbol: bool
         If True, adds a column with the contract symbol derived from the date.
     Returns:
     pd.DataFrame
-        A DataFrame containing the KGÜP bulk data with columns for date, time, and YAL-YAT values.
+        A DataFrame containing the realized generation of the given plants, with the
+        date in the ``dt`` column.
     """
 
     if eptr is None:
