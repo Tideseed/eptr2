@@ -1,0 +1,34 @@
+# eptr2
+
+> Python client, CLI and MCP server for the EPİAŞ Transparency Platform 2.0: Turkish electricity and natural gas market data (236 calls). The API is also described as data, so a client can be built in any language.
+
+Discovery needs no credentials. Data calls need a free Transparency Platform account (EPTR_USERNAME, EPTR_PASSWORD). Dates are YYYY-MM-DD in Europe/Istanbul. The schema is over 500 KB: load it in code and look at single entries.
+
+## Start here
+
+- [AGENTS.md](https://tideseed.github.io/eptr2/latest/AGENTS.md): quick reference for AI agents: login, call pattern, call keys, CLI, traps
+- [Quick start](https://tideseed.github.io/eptr2/latest/getting-started/quickstart/): install and make a first call
+- [Available API calls](https://tideseed.github.io/eptr2/latest/user-guide/api-calls/): the calls by topic
+
+## Machine-readable files
+
+- [eptr2_api_schema.json](https://tideseed.github.io/eptr2/latest/eptr2_api_schema.json): every call with its path, parameters, request and response fields, longest date range and known quirks
+- [eptr2_conformance.json](https://tideseed.github.io/eptr2/latest/eptr2_conformance.json): the exact request of every call for sample parameters, to test a client offline
+- [epdbp_api_schema.json](https://tideseed.github.io/eptr2/latest/epdbp_api_schema.json): the Dâhilî Bilgi Platformu read service (experimental)
+
+## Other languages
+
+- [Build a client in another language](https://tideseed.github.io/eptr2/latest/ai-integration/other-languages/): the steps, a minimal JavaScript client and how to test it
+- [eptr2 for Rust](https://github.com/Tideseed/eptr2-rs): a complete client built from the schema
+
+## AI integration
+
+- [MCP server](https://tideseed.github.io/eptr2/latest/ai-integration/mcp-server/)
+- [CLI for agents](https://tideseed.github.io/eptr2/latest/ai-integration/cli/)
+- [Agent skills](https://tideseed.github.io/eptr2/latest/ai-integration/agent-skills/)
+
+## Optional
+
+- [Composite functions](https://tideseed.github.io/eptr2/latest/user-guide/composite-functions/)
+- [Dâhilî Bilgi Platformu (epdbp)](https://tideseed.github.io/eptr2/latest/user-guide/dbp/)
+- [Source](https://github.com/Tideseed/eptr2)
