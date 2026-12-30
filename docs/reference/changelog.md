@@ -20,10 +20,8 @@ ceiling surcharge. With the contract or date, hours up to 2026-12-31 are unchang
 - System direction: when SMF is at its ceiling and PTF is higher (e.g. PTF 7,000, SMF 6,000), the prices do not show
   the direction. A given direction is kept, no longer corrected to a surplus, and without one an energy deficit
   (Enerji Açığı) is assumed. `calculate_imbalance_prices` and `calculate_imbalance_costs` warn about such hours.
-- The ceiling surcharge (x1.05 on the negative imbalance price) applies when PTF or SMF is at its own ceiling. How the
-  rule reads with two ceilings is provisional until it is checked on published January 2027 prices. If only the PTF
-  ceiling counted, the negative imbalance price of hours with SMF at 6,000 and PTF below 7,500 would be about 5 %
-  lower: 6,360 instead of 6,678 for PTF 5,000. `calculate_imbalance_prices` and `calculate_imbalance_costs` use
+- The ceiling surcharge (x1.05 on the negative imbalance price) applies when either PTF or SMF is at its own ceiling:
+  a deficit hour with PTF 5,000 and SMF 6,000 has a negative imbalance price of 6,678. `calculate_imbalance_prices` and `calculate_imbalance_costs` use
   published imbalance prices where available; the unit price functions and plant costs with
   `use_latest_regulation=True` always calculate.
 

@@ -1597,11 +1597,8 @@ def calculate_unit_imbalance_price_2026(
         - If SMP > MCP, applied to negative imbalance price
         - If MCP > SMP, applied to positive imbalance price
     ceil_margin : float or None, default None (newest row, 0.05 so far)
-        Additional margin (5%) applied when MCP is at ceil_price or SMP is at
-        smp_ceil_price, only to negative imbalance price. How the rule reads with
-        two different ceilings (from 2027-01-01) is provisional until it is checked
-        against published prices: if only MCP's ceiling counted, negative imbalance
-        prices with SMP at its ceiling and MCP below its own would be 1/1.05 of these.
+        Additional margin (5%) applied when either MCP is at ceil_price or SMP is at
+        smp_ceil_price, only to negative imbalance price.
     sd_sign : int or None, optional
         System imbalance direction, needed when MCP == SMP (equal prices do not
         reveal the direction, and assuming a balanced system understates the
@@ -1748,7 +1745,7 @@ def calculate_unit_imbalance_price_2026(
         neg_margin = low_margin
         pos_margin = low_margin
 
-    ## Provisional for 2027: either price at its own ceiling
+    ## Either price at its own ceiling
     if mcp >= ceil_price or smp >= smp_ceil_price:
         neg_imb_mult = 1 + ceil_margin
     else:

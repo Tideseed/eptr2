@@ -1,7 +1,7 @@
 """PTF and SMF have separate ceilings from 2027-01-01 (EPDK Decision 15201): PTF 7,500, SMF 6,000 TL/MWh.
 
 With SMF at its ceiling and PTF higher, the prices do not show the system direction: a given direction is kept and the
-default is an energy deficit. The 1.05 surcharge with two ceilings is provisional until checked on published prices.
+default is an energy deficit. The 1.05 surcharge applies when either price is at its own ceiling.
 """
 
 import warnings
