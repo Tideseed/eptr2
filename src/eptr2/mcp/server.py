@@ -477,7 +477,9 @@ if MCP_AVAILABLE:
         endpoint is accepted directly. It is REQUIRED when mcp_price equals
         smp_price, because the direction cannot be inferred from equal prices
         and assuming a balanced system understates the negative imbalance
-        price. Otherwise it is optional and inferred from MCP vs SMP.
+        price. Otherwise it is optional and inferred from MCP vs SMP;
+        when SMP is at its own ceiling (6000 from 2027-01-01) and MCP is
+        higher, pass it if known: without it a deficit (-1) is assumed.
 
         Returns pos/neg imbalance prices and costs per MWh."""
         from eptr2.util.costs import calculate_unit_price_and_costs_by_contract

@@ -14,7 +14,7 @@ from eptr2.util.costs import (
     calculate_unit_imbalance_cost,
     calculate_unit_kupst_cost,
 )
-from eptr2.util.time import contract_to_floor_ceil_prices, date_str_to_contract
+from eptr2.util.time import contract_to_floor_ceil_prices
 
 
 logger = logging.getLogger(__name__)
@@ -364,12 +364,13 @@ def calculate_portfolio_costs(
         if use_latest_regulation:
             if verbose:
                 logger.info(
-                    "Using latest regulation for cost data. But beware, currently we adjust ceiling prices only based on start date."
+                    "Using latest regulation for cost data, with the price ceilings of each hour's own date."
                 )
 
-            ceil_price = contract_to_floor_ceil_prices(
-                c=date_str_to_contract(start_date)
-            )["max"]
+            ## Ceilings of each hour's own date: a range can span a ceiling change
+            def _ceilings(contract):
+                limits_d = contract_to_floor_ceil_prices(contract)
+                return {"ceil_price": limits_d["max"], "smp_ceil_price": limits_d["smp_max"]}
 
             cost_df2 = cost_df[["contract", "mcp", "smp", "sd_sign"]].copy()
             temp_series = cost_df2.apply(
@@ -378,7 +379,7 @@ def calculate_portfolio_costs(
                     smp=row["smp"],
                     include_prices=True,
                     regulation_period="current",
-                    ceil_price=ceil_price,
+                    **_ceilings(row["contract"]),
                     sd_sign=row["sd_sign"],
                 ),
                 axis=1,

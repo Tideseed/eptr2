@@ -784,7 +784,9 @@ def get_time_min_max_price_map():
         list: List of dictionaries, each containing:
             - 'date': Start date of the price limit period (YYYY-MM-DD)
             - 'min': Minimum DAM price (TL/MWh)
-            - 'max': Maximum DAM price (TL/MWh)
+            - 'max': Maximum DAM price (MCP / PTF, TL/MWh)
+            - 'smp_max': Maximum system marginal price (SMP / SMF, TL/MWh);
+              equal to 'max' before 2027-01-01
             - 'idm_min': Minimum IDM price (TL/MWh)
             - 'idm_max': Maximum IDM price (TL/MWh)
 
@@ -795,14 +797,25 @@ def get_time_min_max_price_map():
 
     Example:
         >>> price_map = get_time_min_max_price_map()
-        >>> price_map[0]  # Most recent limits
-        {'date': '2026-04-04', 'min': 0, 'max': 4500.0, 'idm_min': 0, 'idm_max': 4635.0}
+        >>> price_map[0]  # Newest limits
+        {'date': '2027-01-01', 'min': 0, 'max': 7500.0, 'smp_max': 6000.0, 'idm_min': 0, 'idm_max': 7725.0}
     """
     map_l = [
+        ## EPDK Decision 15201 (30/12/2026): PTF and SMF have separate ceilings
+        ## for the first time
+        {
+            "date": "2027-01-01",
+            "min": 0,
+            "max": 7500.0,
+            "smp_max": 6000.0,
+            "idm_min": 0,
+            "idm_max": 7725.0,
+        },
         {
             "date": "2026-04-04",
             "min": 0,
             "max": 4500.0,
+            "smp_max": 4500.0,
             "idm_min": 0,
             "idm_max": 4635.0,
         },
@@ -810,6 +823,7 @@ def get_time_min_max_price_map():
             "date": "2025-04-05",
             "min": 0,
             "max": 3400.0,
+            "smp_max": 3400.0,
             "idm_min": 0,
             "idm_max": 3502.0,
         },
@@ -817,6 +831,7 @@ def get_time_min_max_price_map():
             "date": "2024-07-01",
             "min": 0,
             "max": 3000.0,
+            "smp_max": 3000.0,
             "idm_min": 0,
             "idm_max": 3090.0,
         },
@@ -824,6 +839,7 @@ def get_time_min_max_price_map():
             "date": "2023-07-04",
             "min": 0,
             "max": 2700.0,
+            "smp_max": 2700.0,
             "idm_min": 0,
             "idm_max": 2781.0,
         },
@@ -831,6 +847,7 @@ def get_time_min_max_price_map():
             "date": "2023-04-01",
             "min": 0,
             "max": 2600.0,
+            "smp_max": 2600.0,
             "idm_min": 0,
             "idm_max": 2678.0,
         },
@@ -838,6 +855,7 @@ def get_time_min_max_price_map():
             "date": "2023-03-01",
             "min": 0,
             "max": 3050.0,
+            "smp_max": 3050.0,
             "idm_min": 0,
             "idm_max": 3142.0,
         },
@@ -845,6 +863,7 @@ def get_time_min_max_price_map():
             "date": "2023-02-01",
             "min": 0,
             "max": 3650.0,
+            "smp_max": 3650.0,
             "idm_min": 0,
             "idm_max": 3760.0,
         },
@@ -852,6 +871,7 @@ def get_time_min_max_price_map():
             "date": "2023-01-01",
             "min": 0,
             "max": 4200.0,
+            "smp_max": 4200.0,
             "idm_min": 0,
             "idm_max": 4326.0,
         },
@@ -859,6 +879,7 @@ def get_time_min_max_price_map():
             "date": "2022-09-02",
             "min": 0,
             "max": 4800.0,
+            "smp_max": 4800.0,
             "idm_min": 0,
             "idm_max": 4944.0,
         },
@@ -880,23 +901,26 @@ def contract_to_floor_ceil_prices(c: str | None = None):
 
     Args:
         c: Contract string in format 'PHyyMMDDHH'
-           If None, returns the most recent (current) price limits.
+           If None, returns the newest price limits (also when they start in
+           the future).
 
     Returns:
         dict or None: Dictionary containing:
             - 'date': Start date of the applicable price limit period
             - 'min': Minimum DAM price (TL/MWh)
-            - 'max': Maximum DAM price (TL/MWh)
+            - 'max': Maximum DAM price (MCP / PTF, TL/MWh)
+            - 'smp_max': Maximum system marginal price (SMP / SMF, TL/MWh);
+              equal to 'max' before 2027-01-01
             - 'idm_min': Minimum IDM price (TL/MWh)
             - 'idm_max': Maximum IDM price (TL/MWh)
         Returns None if no matching period found (shouldn't happen for valid contracts).
 
     Example:
         >>> contract_to_floor_ceil_prices("PH24072914")
-        {'date': '2024-07-01', 'min': 0, 'max': 3000.0, 'idm_min': 0, 'idm_max': 3090.0}
+        {'date': '2024-07-01', 'min': 0, 'max': 3000.0, 'smp_max': 3000.0, 'idm_min': 0, 'idm_max': 3090.0}
 
-        >>> contract_to_floor_ceil_prices()  # No contract = current limits
-        {'date': '2026-04-04', 'min': 0, 'max': 4500.0, 'idm_min': 0, 'idm_max': 4635.0}
+        >>> contract_to_floor_ceil_prices()  # No contract = newest limits
+        {'date': '2027-01-01', 'min': 0, 'max': 7500.0, 'smp_max': 6000.0, 'idm_min': 0, 'idm_max': 7725.0}
     """
 
     ### Min max price map is always sorted by date descending

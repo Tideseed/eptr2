@@ -2,6 +2,32 @@
 
 All notable changes to eptr2 are documented here.
 
+## Version 1.4.5 (2026-12-30)
+
+**Update before calculating imbalance prices or costs for 2027.** Earlier versions know only the 4,500 TL/MWh ceiling:
+they stop with an error for higher prices and add the ceiling surcharge at exactly 4,500.
+
+### Changed
+- Price ceilings from 2027-01-01 (EPDK Decision 15201): PTF 7,500, SMF 6,000 and GİP 7,725 TL/MWh, floors 0. PTF and
+  SMF have different ceilings for the first time: `contract_to_floor_ceil_prices` returns the SMF ceiling as `smp_max`
+  (equal to `max` before 2027), the imbalance functions take `smp_ceil_price`, and `calculate_imbalance_prices` has
+  the new column `smp_ceil_price`. An explicit `ceil_price` other than the hour's PTF ceiling counts for both prices,
+  as before.
+- System direction: when SMF is at its ceiling and PTF is higher (e.g. PTF 7,000, SMF 6,000), the prices do not show
+  the direction. A given direction is kept, no longer corrected to a surplus, and without one an energy deficit
+  (Enerji Açığı) is assumed.
+- The ceiling surcharge (x1.05 on the negative imbalance price) applies when PTF or SMF is at its own ceiling. How the
+  rule reads with two ceilings is provisional until it is checked on published January 2027 prices. Published
+  imbalance prices are used as they are where available.
+- Functions called without a contract, date or ceiling use the newest ceilings, so the 2027 ones apply as soon as this
+  version is installed. Hours up to 2026-12-31 are unchanged when the contract or date is given.
+
+### Fixed
+- `calculate_imbalance_prices` and `calculate_imbalance_costs` no longer stop at an hour with published imbalance prices
+  when a price is above the ceilings eptr2 knows.
+- Plant costs with `use_latest_regulation=True` use the ceilings of each hour's date instead of the first day's, so a
+  range over a ceiling change works.
+
 ## Version 1.4.4 (2026-12-30)
 
 ### Changed

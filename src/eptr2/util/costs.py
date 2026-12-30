@@ -694,14 +694,24 @@ def get_starting_contract_by_regulation_period(
 
 
 
+def _smp_ceiling(ceil_price: float | None, limits_d: dict) -> float:
+    """SMP ceiling that goes with an MCP ceiling. From 2027-01-01 SMP has its own, lower ceiling. A ``ceil_price`` other
+    than the MCP ceiling of ``limits_d`` (an explicit scenario or historical value) counts for both prices, as before."""
+    if ceil_price is None or ceil_price == limits_d["max"]:
+        return limits_d["smp_max"]
+    return ceil_price
+
+
 def _contract_floor_ceil(contract: str, kwargs: dict) -> dict:
-    """Floor and ceiling in force on the CONTRACT's date, unless given explicitly. Without this the helpers below used the
+    """Floor and ceilings (MCP and SMP) in force on the CONTRACT's date, unless given explicitly. Without this the helpers below used the
     ceiling in force today (4500 since 2026-04-04), so January-March 2026 hours at the 3400 cap missed the 1.05 surcharge
     (483 of 15,635 published hours 2025-01..2026-10 differed from mcp-smp-imb)."""
     fc_d = contract_to_floor_ceil_prices(contract)
     if fc_d is not None:
         kwargs.setdefault("floor_price", fc_d["min"])
         kwargs.setdefault("ceil_price", fc_d["max"])
+        if kwargs.get("smp_ceil_price") is None:
+            kwargs["smp_ceil_price"] = _smp_ceiling(kwargs["ceil_price"], fc_d)
     return kwargs
 
 def get_kupst_tolerance_by_contract(
@@ -1375,7 +1385,7 @@ def calculate_unit_imbalance_price_by_contract(
         System Marginal Price in TL/MWh.
     **kwargs
         Regulation-specific parameters passed to underlying functions:
-        - For 2026 regulation: floor_price, ceil_price, V, B, low_margin, high_margin, ceil_margin
+        - For 2026 regulation: floor_price, ceil_price, smp_ceil_price, V, B, low_margin, high_margin, ceil_margin
         - For pre-2026 regulation: penalty_margin
 
     Returns
@@ -1439,7 +1449,7 @@ def calculate_unit_imbalance_price(
         '26_02', or 'pre_2026'.
     **kwargs
         Regulation-specific parameters passed to underlying functions:
-        - For 2026 regulation: floor_price, ceil_price, V, B, low_margin, high_margin, ceil_margin
+        - For 2026 regulation: floor_price, ceil_price, smp_ceil_price, V, B, low_margin, high_margin, ceil_margin
         - For pre-2026 regulation: penalty_margin
 
     Returns
@@ -1537,6 +1547,7 @@ def calculate_unit_imbalance_price_2026(
     ceil_margin: float | None = None,
     sd_sign: int | None = None,
     strict: bool = True,
+    smp_ceil_price: float | None = None,
     **kwargs,
 ):
     """
@@ -1555,10 +1566,11 @@ def calculate_unit_imbalance_price_2026(
         Minimum price floor in TL/MWh. Prices cannot fall below this value.
         If None, the newest floor from contract_to_floor_ceil_prices.
     ceil_price : float or None, default None
-        Maximum price ceiling in TL/MWh. When this is reached, additional margins apply.
-        If None, the ceiling currently in force is resolved at call time from
-        :func:`eptr2.util.time.contract_to_floor_ceil_prices` (4500.0 since 2026-04-04;
-        previously 3400.0 from 2025-04-05), so the default tracks EPDK revisions.
+        MCP (PTF) price ceiling in TL/MWh. When this is reached, additional margins apply.
+        If None, the newest ceiling is resolved at call time from
+        :func:`eptr2.util.time.contract_to_floor_ceil_prices` (7500.0 from 2027-01-01, also
+        before that date; previously 4500.0 from 2026-04-04 and 3400.0 from 2025-04-05), so
+        the default tracks EPDK revisions.
         For a historical hour pass the applicable value explicitly, or use the
         ``*_by_contract`` helpers, which resolve floor and ceiling from the contract date.
     V : float or None, default None
@@ -1582,8 +1594,10 @@ def calculate_unit_imbalance_price_2026(
         - If SMP > MCP, applied to negative imbalance price
         - If MCP > SMP, applied to positive imbalance price
     ceil_margin : float or None, default None (newest row, 0.05 so far)
-        Additional margin (5%) applied when max(MCP, SMP) equals ceil_price,
-        only to negative imbalance price.
+        Additional margin (5%) applied when MCP is at ceil_price or SMP is at
+        smp_ceil_price, only to negative imbalance price. How the rule reads with
+        two different ceilings (from 2027-01-01) is provisional until it is checked
+        against published prices.
     sd_sign : int or None, optional
         System imbalance direction, needed when MCP == SMP (equal prices do not
         reveal the direction, and assuming a balanced system understates the
@@ -1593,7 +1607,10 @@ def calculate_unit_imbalance_price_2026(
         - -1: negative system imbalance (deficit / "Enerji Açığı")
         If None, direction is inferred from the prices: SMP > MCP is an energy
         deficit (Enerji Açığı, -1), MCP > SMP an energy surplus (Enerji Fazlası,
-        1). MCP == SMP defaults to balanced (Dengede, 0) - usually right, but the
+        1). Exception: when SMP is at its own ceiling and MCP is higher (possible
+        from 2027-01-01, when the SMP ceiling is lower), the prices do not show the
+        direction: it defaults to an energy deficit (-1), and an explicit direction is
+        kept. MCP == SMP defaults to balanced (Dengede, 0) - usually right, but the
         system can be in deficit or surplus at equal prices, so pass the
         published direction (EPIAS ``systemStatus``) whenever you have it. When
         the prices differ, they decide: a contradicting explicit direction is
@@ -1606,6 +1623,12 @@ def calculate_unit_imbalance_price_2026(
         name used by the ``sd_sign`` column's documentation and by callers
         written against earlier docs. Values are normalized with
         :func:`normalize_system_direction`.
+    strict : bool, default True
+        Raise ValueError for prices outside the floor and the ceilings.
+    smp_ceil_price : float or None, default None
+        SMP (SMF) price ceiling in TL/MWh (6000.0 from 2027-01-01; before that the
+        same as the MCP ceiling). If None, it is the SMP ceiling that belongs to
+        ceil_price; a ceil_price other than the newest one counts for both prices.
     **kwargs
         Additional keyword arguments (unused, for compatibility).
 
@@ -1645,10 +1668,10 @@ def calculate_unit_imbalance_price_2026(
     ## regulation parameters), so defaults track regulation changes instead of
     ## going stale in the signature. For a given hour use the *_by_contract
     ## helpers, which resolve the values of that hour.
-    if floor_price is None or ceil_price is None:
-        limits_d = contract_to_floor_ceil_prices()
-        floor_price = limits_d["min"] if floor_price is None else floor_price
-        ceil_price = limits_d["max"] if ceil_price is None else ceil_price
+    limits_d = contract_to_floor_ceil_prices()
+    floor_price = limits_d["min"] if floor_price is None else floor_price
+    smp_ceil_price = _smp_ceiling(ceil_price, limits_d) if smp_ceil_price is None else smp_ceil_price
+    ceil_price = limits_d["max"] if ceil_price is None else ceil_price
     latest_d = get_regulation_params("current")
     V = latest_d["V"] if V is None else V
     B = latest_d["B"] if B is None else B
@@ -1663,8 +1686,8 @@ def calculate_unit_imbalance_price_2026(
             raise ValueError(f"SMP {smp} is below floor price {floor_price}")
         if mcp > ceil_price:
             raise ValueError(f"MCP {mcp} is above ceiling price {ceil_price}")
-        if smp > ceil_price:
-            raise ValueError(f"SMP {smp} is above ceiling price {ceil_price}")
+        if smp > smp_ceil_price:
+            raise ValueError(f"SMP {smp} is above ceiling price {smp_ceil_price}")
 
     ## Accept the documented `system_direction` spelling (and the raw EPIAS
     ## `systemStatus` label) as aliases for sd_sign. Previously these were
@@ -1682,19 +1705,25 @@ def calculate_unit_imbalance_price_2026(
         if sd_sign not in [1, 0, -1]:
             raise ValueError("system_direction must be 1, 0, -1 or None")
 
+    ## SMP cannot rise above its own ceiling, so MCP > SMP does not mean a
+    ## surplus there: the system can be in deficit (e.g. PTF 7000, SMF 6000)
+    smp_capped_below_mcp = mcp > smp and smp >= smp_ceil_price
+
     if sd_sign is None:
-        if mcp > smp:
+        if smp_capped_below_mcp:
+            sd_sign = -1
+        elif mcp > smp:
             sd_sign = 1
         elif mcp < smp:
             sd_sign = -1
-        elif smp == ceil_price:
+        elif smp == smp_ceil_price:
             sd_sign = -1
         elif smp == floor_price:
             sd_sign = 1
         else:
             sd_sign = 0
     else:
-        if mcp > smp and sd_sign != 1:
+        if mcp > smp and sd_sign != 1 and not smp_capped_below_mcp:
             warnings.warn(
                 "Inconsistent system_direction provided; overriding based on mcp and smp"
             )
@@ -1715,7 +1744,8 @@ def calculate_unit_imbalance_price_2026(
         neg_margin = low_margin
         pos_margin = low_margin
 
-    if max(mcp, smp) >= ceil_price:
+    ## Provisional for 2027: either price at its own ceiling
+    if mcp >= ceil_price or smp >= smp_ceil_price:
         neg_imb_mult = 1 + ceil_margin
     else:
         neg_imb_mult = 1
@@ -1950,6 +1980,7 @@ def calculate_unit_imbalance_cost_2026(
     ceil_margin: float | None = None,
     include_prices: bool = False,
     strict: bool = True,
+    smp_ceil_price: float | None = None,
     **kwargs,
 ):
     """
@@ -1967,8 +1998,8 @@ def calculate_unit_imbalance_cost_2026(
     floor_price : float, default 0.0
         Minimum price floor in TL/MWh.
     ceil_price : float or None, default None
-        Maximum price ceiling in TL/MWh. If None, the ceiling currently in force is
-        resolved at call time (4500.0 since 2026-04-04).
+        MCP price ceiling in TL/MWh. If None, the newest ceiling is resolved at call
+        time (7500.0 from 2027-01-01, also before that date).
     V : float, default 150
         Reference/threshold price in TL/MWh.
         These literal defaults are the values in force from 2026-01-01.
@@ -1985,9 +2016,13 @@ def calculate_unit_imbalance_cost_2026(
     high_margin : float or None, default None (newest row, 0.06 so far)
         Margin for same imbalance side (6%).
     ceil_margin : float or None, default None (newest row, 0.05 so far)
-        Additional margin when max(MCP, SMP) equals ceil_price (5%).
+        Additional margin when MCP or SMP is at its ceiling (5%).
     include_prices : bool, default False
         If True, returned dictionary includes both prices and costs.
+    strict : bool, default True
+        Raise ValueError for prices outside the floor and the ceilings.
+    smp_ceil_price : float or None, default None
+        SMP price ceiling in TL/MWh, see calculate_unit_imbalance_price_2026().
     **kwargs
         Additional keyword arguments (unused, for compatibility).
 
@@ -2031,6 +2066,7 @@ def calculate_unit_imbalance_cost_2026(
         high_margin=high_margin,
         ceil_margin=ceil_margin,
         strict=strict,
+        smp_ceil_price=smp_ceil_price,
         **kwargs,
     )
 
@@ -2183,7 +2219,7 @@ def calculate_unit_price_and_costs_by_contract(
         - include_maintenance_penalty : bool, default False
         - kupst_category : str, default 'other'. KUPST category for the
           multiplier (see get_kupst_params_by_contract)
-        - For 2026: floor_price, ceil_price, V, B, low_margin, high_margin, ceil_margin
+        - For 2026: floor_price, ceil_price, smp_ceil_price, V, B, low_margin, high_margin, ceil_margin
         - For pre-2026: penalty_margin
 
     Returns
@@ -2213,13 +2249,7 @@ def calculate_unit_price_and_costs_by_contract(
     regulation_period = get_regulation_period_by_contract(contract=contract)
 
     if include_dynamic_floor_ceil:
-        fc_d = contract_to_floor_ceil_prices(contract)
-        ## fc_d is None when the contract predates the dynamic floor/ceil price map;
-        ## fall back to the regulation-period defaults in that case
-        if fc_d is not None:
-            ## Only set floor and ceil if not already provided in kwargs, to allow overrides
-            kwargs["floor_price"] = kwargs.get("floor_price", fc_d["min"])
-            kwargs["ceil_price"] = kwargs.get("ceil_price", fc_d["max"])
+        kwargs = _contract_floor_ceil(contract, kwargs)
 
     ## V, B and the margins can change within a regulation period.
     kwargs = inject_regulation_params(contract, kwargs)
@@ -2266,7 +2296,7 @@ def calculate_unit_price_and_costs(
         - kupst_floor_price : float, default 750.0
         - kupst_multiplier : float, default varies by regulation
         - include_maintenance_penalty : bool, default False
-        - For 2026: floor_price, ceil_price, V, B, low_margin, high_margin, ceil_margin
+        - For 2026: floor_price, ceil_price, smp_ceil_price, V, B, low_margin, high_margin, ceil_margin
         - For pre-2026: penalty_margin
 
     Returns
@@ -2586,13 +2616,7 @@ def calculate_diff_costs_by_contract(
     regulation_period = get_regulation_period_by_contract(contract)
 
     if include_dynamic_floor_ceil:
-        fc_d = contract_to_floor_ceil_prices(contract)
-        # fc_d is None when the contract predates the dynamic floor/ceil price map;
-        # fall back to the regulation-period defaults in that case
-        if fc_d is not None:
-            # Only set floor and ceil if not already provided in kwargs, to allow overrides
-            kwargs["floor_price"] = kwargs.get("floor_price", fc_d["min"])
-            kwargs["ceil_price"] = kwargs.get("ceil_price", fc_d["max"])
+        kwargs = _contract_floor_ceil(contract, kwargs)
 
     ## V, B and the margins can change within a regulation period.
     kwargs = inject_regulation_params(contract, kwargs)
@@ -3025,12 +3049,12 @@ def calculate_imbalance_price_and_costs_2026(
     mcp: Market Clearing Price (Day-ahead price) (PTF)
     smp: System Marginal Price (Real-time price) (SMF)
     floor_price: Price floor (0 TL/MWh)
-    ceil_price: Price ceiling (None = ceiling in force, 4500 TL/MWh since 2026-04-04)
+    ceil_price: Price ceiling (None = newest ceilings, MCP 7500 and SMP 6000 TL/MWh from 2027-01-01)
     V: Reference price for negative imbalance price calculation and positive imbalance threshold (150 TL/MWh)
     B: Reference price for positive imbalance price calculation (100 TL/MWh)
     low_margin: Margin for the opposite side of the imbalance (3%)
     high_margin: Margin for the same side of the imbalance (6%)
-    ceil_margin: Additional margin applied when the maximum of mcp and smp is equal to ceil_price (5%)
+    ceil_margin: Additional margin applied when mcp or smp is at its ceiling (5%)
     regulation: Direction of system regulation ("up", "down", "balanced") when mcp == smp
     """
     warnings.warn(
@@ -3367,7 +3391,7 @@ def calculate_imbalance_prices(
     Hourly imbalance prices, unit costs and every regulation parameter used to
     calculate them, resolved automatically from each hour's delivery date.
 
-    For each hour the regulation period, price floor and ceiling, V, B, low,
+    For each hour the regulation period, price floor and ceilings, V, B, low,
     high and ceiling margins and the KUPST tolerance, multiplier and floor price
     are looked up (see get_time_regulation_params_map and
     contract_to_floor_ceil_prices), so a range spanning regulation changes is
@@ -3406,13 +3430,15 @@ def calculate_imbalance_prices(
             calculated_neg_imb_price, to check the resolved parameters against
             the published prices.
         **kwargs: Explicit parameter overrides that win over the resolved ones:
-            floor_price, ceil_price, V, B, low_margin, high_margin,
-            ceil_margin, kupst_multiplier, kupst_floor_price.
+            floor_price, ceil_price (MCP), smp_ceil_price (SMP), V, B,
+            low_margin, high_margin, ceil_margin, kupst_multiplier,
+            kupst_floor_price. A ceil_price other than the hour's own MCP ceiling
+            counts for SMP too, unless smp_ceil_price is given.
 
     Returns:
         One row per hour with: date, contract, regulation_period, mcp, smp,
-        system_direction, floor_price, ceil_price, V, B, low_margin,
-        high_margin, ceil_margin (None before 2026, whose formula does not use
+        system_direction, floor_price, ceil_price, smp_ceil_price, V, B,
+        low_margin, high_margin, ceil_margin (None before 2026, whose formula does not use
         them), pos_imb_price, neg_imb_price, imb_price_source ('published' or
         'calculated'), unit_pos_imb_cost, unit_neg_imb_cost, kupst_category,
         kupst_tolerance, kupst_multiplier, kupst_floor_price, unit_kupst_cost
@@ -3424,7 +3450,9 @@ def calculate_imbalance_prices(
         When MCP equals SMP the system direction cannot be inferred from
         prices. Fetched data carries the published prices and direction; for
         given prices without published prices or a direction such hours are
-        priced as balanced and a warning is raised.
+        priced as balanced and a warning is raised. When SMP is at its own
+        ceiling and MCP is higher (possible from 2027-01-01), a given direction is
+        kept and a missing one counts as an energy deficit (-1).
 
     Examples:
         >>> calculate_imbalance_prices("2026-10-01", "2026-10-07", eptr=eptr)
@@ -3445,7 +3473,7 @@ def calculate_imbalance_prices(
 
     overrides = {
         k: kwargs[k]
-        for k in ("floor_price", "ceil_price") + IMBALANCE_PARAM_KEYS
+        for k in ("floor_price", "ceil_price", "smp_ceil_price") + IMBALANCE_PARAM_KEYS
         if kwargs.get(k) is not None
     }
 
@@ -3482,6 +3510,8 @@ def calculate_imbalance_prices(
         for key in IMBALANCE_PARAM_KEYS:
             params[key] = reg_params[key] if reg_params is not None else None
         params.update(overrides)
+        if fc_d is not None and "smp_ceil_price" not in overrides:
+            params["smp_ceil_price"] = _smp_ceiling(params["ceil_price"], fc_d)
 
         kupst_d = _kupst_params_for_row(
             contract,
@@ -3498,6 +3528,9 @@ def calculate_imbalance_prices(
             system_direction=system_direction,
             kupst_multiplier=kupst_d["multiplier"],
             kupst_floor_price=kupst_d["floor_price"],
+            ## Published prices are used as they are, so a price above the known
+            ## ceilings (e.g. after a new EPDK decision) must not stop the range
+            strict=not is_published,
             **{k: v for k, v in params.items() if v is not None},
         )
 
@@ -3520,6 +3553,7 @@ def calculate_imbalance_prices(
             "system_direction": system_direction,
             "floor_price": params.get("floor_price"),
             "ceil_price": params.get("ceil_price"),
+            "smp_ceil_price": params.get("smp_ceil_price"),
             **{key: params[key] for key in IMBALANCE_PARAM_KEYS},
             "pos_imb_price": pos_imb_price,
             "neg_imb_price": neg_imb_price,

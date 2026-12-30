@@ -44,6 +44,25 @@ def test_2023_idm_caps_match_the_archived_trade_maximum(contract, dam_max, idm_m
     assert caps["idm_max"] == idm_max
 
 
+@pytest.mark.parametrize(
+    "contract, mcp_max, smp_max, idm_max",
+    [
+        ("PH26123123", 4500.0, 4500.0, 4635.0),  # last hour before EPDK Decision 15201
+        ("PH27010100", 7500.0, 6000.0, 7725.0),
+    ],
+)
+def test_2027_caps_differ_for_mcp_and_smp(contract, mcp_max, smp_max, idm_max):
+    caps = contract_to_floor_ceil_prices(contract)
+    assert (caps["min"], caps["max"], caps["smp_max"]) == (0, mcp_max, smp_max)
+    assert (caps["idm_min"], caps["idm_max"]) == (0, idm_max)
+
+
+def test_smp_cap_equals_the_mcp_cap_before_2027():
+    from eptr2.util.time import get_time_min_max_price_map
+
+    assert all(x["smp_max"] == x["max"] for x in get_time_min_max_price_map() if x["date"] < "2027-01-01")
+
+
 class _RecordingEptr:
     """Stands in for EPTR2: records the dates uevcb-list-bulk is asked for."""
 

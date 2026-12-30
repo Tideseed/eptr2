@@ -391,7 +391,7 @@ class TestImbalancePrice:
 
     def test_calculate_unit_imbalance_price_2026_at_ceiling(self):
         """Test imbalance price when max(MCP, SMP) equals ceiling."""
-        prices = calculate_unit_imbalance_price_2026(mcp=4500, smp=3000)
+        prices = calculate_unit_imbalance_price_2026(mcp=4500, smp=3000, ceil_price=4500)
         # neg_imb_price should include ceil_margin
         assert prices["neg_imb_price"] == pytest.approx(4500 * (1 + 0.03) * (1 + 0.05))
 
@@ -499,7 +499,7 @@ class TestImbalancePrice:
     def test_calculate_unit_imbalance_price_2026_ceiling_exception_with_balanced(self):
         """Test ceiling behavior when MCP==SMP==ceiling and system_direction=0."""
         # At ceiling with balanced direction, uses low_margin for both
-        prices = calculate_unit_imbalance_price_2026(mcp=4500, smp=4500, sd_sign=0)
+        prices = calculate_unit_imbalance_price_2026(mcp=4500, smp=4500, ceil_price=4500, sd_sign=0)
         # pos = 4500 * (1 - 0.03) = 4365
         assert prices["pos_imb_price"] == 4365
         # neg = 4500 * (1 + 0.03) * (1 + 0.05) = 4866.75 (with ceiling multiplier)
@@ -510,7 +510,7 @@ class TestImbalancePrice:
     ):
         """Test that explicit system_direction affects margins even at ceiling."""
         # At ceiling with explicit positive direction
-        prices = calculate_unit_imbalance_price_2026(mcp=4500, smp=4500, sd_sign=1)
+        prices = calculate_unit_imbalance_price_2026(mcp=4500, smp=4500, ceil_price=4500, sd_sign=1)
         # Should use low_margin for neg, high_margin for pos (positive direction)
         # pos = 4500 * (1 - 0.06) = 4230
         assert prices["pos_imb_price"] == 4230
@@ -844,7 +844,7 @@ class TestEdgeCases:
     def test_identical_mcp_smp_high_price(self):
         """Test calculations when MCP equals SMP but at ceiling."""
         # Test with ceil_price condition to avoid uninitialized variable
-        prices = calculate_unit_imbalance_price_2026(mcp=4500, smp=4500)
+        prices = calculate_unit_imbalance_price_2026(mcp=4500, smp=4500, ceil_price=4500)
         assert isinstance(prices, dict)
         assert "pos_imb_price" in prices
         assert "neg_imb_price" in prices
@@ -1060,7 +1060,7 @@ class TestRegulation2026Specifics:
     def test_imbalance_price_2026_ceil_margin_applied(self):
         """Test that 2026 regulation applies ceil_margin when at ceiling."""
         # At ceiling (4500), additional 5% margin applies to neg_imb_price
-        prices = calculate_unit_imbalance_price_2026(mcp=4500, smp=3300)
+        prices = calculate_unit_imbalance_price_2026(mcp=4500, smp=3300, ceil_price=4500)
         # neg_imb_price = max(4500, 3300, 150) * (1 + margin) * (1 + 0.05)
         # = 4500 * 1.03 * 1.05 = 4866.75
         expected = 4500 * (1 + 0.03) * (1 + 0.05)
@@ -1332,11 +1332,12 @@ class TestDynamicCeilingPrice:
         from eptr2.util.time import contract_to_floor_ceil_prices
 
         current_ceiling = contract_to_floor_ceil_prices()["max"]
+        smp_ceiling = contract_to_floor_ceil_prices()["smp_max"]
         explicit = calculate_unit_imbalance_price_2026(
-            mcp=current_ceiling, smp=current_ceiling, ceil_price=current_ceiling
+            mcp=current_ceiling, smp=smp_ceiling, ceil_price=current_ceiling, smp_ceil_price=smp_ceiling
         )
         resolved = calculate_unit_imbalance_price_2026(
-            mcp=current_ceiling, smp=current_ceiling
+            mcp=current_ceiling, smp=smp_ceiling
         )
         assert resolved == explicit
         # ceiling margin applied -> neg price above the raw ceiling
@@ -1347,13 +1348,12 @@ class TestDynamicCeilingPrice:
 
         current_ceiling = contract_to_floor_ceil_prices()["max"]
         # Must not raise for any price at or below the ceiling in force
-        calculate_unit_imbalance_price_2026(
-            mcp=current_ceiling - 500, smp=current_ceiling
-        )
-        with pytest.raises(ValueError, match="above ceiling price"):
-            calculate_unit_imbalance_price_2026(
-                mcp=current_ceiling + 1, smp=current_ceiling
-            )
+        smp_ceiling = contract_to_floor_ceil_prices()["smp_max"]
+        calculate_unit_imbalance_price_2026(mcp=current_ceiling, smp=smp_ceiling)
+        with pytest.raises(ValueError, match="MCP .* above ceiling price"):
+            calculate_unit_imbalance_price_2026(mcp=current_ceiling + 1, smp=smp_ceiling)
+        with pytest.raises(ValueError, match="SMP .* above ceiling price"):
+            calculate_unit_imbalance_price_2026(mcp=current_ceiling, smp=smp_ceiling + 1)
 
     def test_explicit_ceiling_still_honoured(self):
         """Historical hours can pass their own ceiling explicitly."""
@@ -1368,7 +1368,7 @@ class TestDynamicCeilingPrice:
 
         current_ceiling = contract_to_floor_ceil_prices()["max"]
         costs = calculate_unit_imbalance_cost_2026(
-            mcp=current_ceiling, smp=current_ceiling, include_prices=True
+            mcp=current_ceiling, smp=contract_to_floor_ceil_prices()["smp_max"], include_prices=True
         )
         assert costs["neg_imb_price"] > current_ceiling
 
