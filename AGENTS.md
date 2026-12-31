@@ -109,16 +109,16 @@ credentials. It is a separate client, not `eptr.call` keys.
 
 ```python
 from epdbp import EPDBP
-dbp = EPDBP(is_test=True)   # DBP test environment until 2027-01-01
-dbp.messages("2026-12-01", "2026-12-31", event_types=[1], unavailability_types=[2])
+dbp = EPDBP()               # production, live since 2026-12-31
+dbp.messages("2026-12-31", "2027-01-31", event_types=[1], unavailability_types=[2])
 dbp.latest_messages()       # market_type=1 electricity
 dbp.org_list(); dbp.event_types()
 ```
 
-- **Test environment only until 2027-01-01:** the DBP test service rejects a production ticket, and EPİAŞ's test
-  environment may need its own account. The production host is unconfirmed (`root_phrase` overrides it); a
-  production client that cannot reach it raises `ConnectionError`. `is_test` applies to the epdbp client only; its ticket is cached in `.epdbp-test-tgt`, apart
-  from eptr2's `.eptr2-tgt`.
+- **Live since 2026-12-31:** the production service holds notices published from that day on; for earlier ones use
+  `eptr.call("mms", ...)`. `is_test=True` reads EPİAŞ's test environment, which rejects a production ticket and may
+  need its own account; it applies to the epdbp client only, and its ticket is cached in `.epdbp-test-tgt`, apart
+  from eptr2's `.eptr2-tgt`. `root_phrase` sets another host.
 - **`messages`** returns notices whose period overlaps `start_date`..`end_date` (the whole last day), all pages
   joined. Filters: `org_ids` (Transparency organization ids), `event_status` (1 active, 2 completed, 3 cancelled),
   `event_types` (see `event_types()`), `unavailability_types` (1 planned, 2 unplanned), `fuel_types`.

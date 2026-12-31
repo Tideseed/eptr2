@@ -7,8 +7,8 @@ are published from 2027-01-01. It ships with eptr2 and logs in through eptr2's c
 ```python
 from epdbp import EPDBP
 
-dbp = EPDBP(is_test=True)
-dbp.messages("2026-12-01", "2026-12-31", event_types=[1])
+dbp = EPDBP()
+dbp.messages("2026-12-31", "2027-01-31", event_types=[1])
 ```
 
 ## Class Reference

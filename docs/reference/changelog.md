@@ -2,6 +2,13 @@
 
 All notable changes to eptr2 are documented here.
 
+## Version 1.5.0 (unreleased)
+
+### Changed
+- `epdbp`: EPİAŞ opened the Dâhilî Bilgi Platformu on 2026-12-31. `EPDBP()` works on the production service with the
+  usual login (it already did in 1.4.3 to 1.4.5); the documentation, the epdbp schema and the connection error no longer
+  point to the test environment. The platform holds notices published from 2026-12-31 on; use `mms` for earlier ones.
+
 ## Version 1.4.5 (2026-12-30)
 
 **Update before calculating imbalance prices or costs for 2027.** Earlier versions know only the 4,500 TL/MWh ceiling:

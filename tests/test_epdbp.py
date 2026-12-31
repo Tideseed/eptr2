@@ -148,13 +148,13 @@ def test_html_page_with_200_is_an_error(monkeypatch):
         _client().org_list()
 
 
-def test_unreachable_host_names_the_test_client(monkeypatch):
+def test_unreachable_host_raises_a_connection_error(monkeypatch):
     class Down(Http):
         def request(self, method, url, body=None, headers=None, **kw):
             raise urllib3.exceptions.MaxRetryError(None, url, "name resolution failed")
 
     monkeypatch.setattr(main.urllib3, "PoolManager", Down)
-    with pytest.raises(ConnectionError, match=r"EPDBP\(is_test=True\)"):
+    with pytest.raises(ConnectionError, match="dahilibilgi.epias.com.tr.*root_phrase"):
         _client(root_phrase=API["base_url"]).org_list()
 
 
