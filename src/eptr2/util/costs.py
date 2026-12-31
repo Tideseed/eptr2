@@ -1597,8 +1597,10 @@ def calculate_unit_imbalance_price_2026(
         - If SMP > MCP, applied to negative imbalance price
         - If MCP > SMP, applied to positive imbalance price
     ceil_margin : float or None, default None (newest row, 0.05 so far)
-        Additional margin (5%) applied when either MCP is at ceil_price or SMP is at
-        smp_ceil_price, only to negative imbalance price.
+        Additional margin (5%) applied when MCP is at ceil_price, only to negative
+        imbalance price. Where MCP and SMP share one ceiling (hours before 2027-01-01),
+        SMP at the ceiling also triggers it; with a separate SMP ceiling it does not
+        (DUY Art. 110/1, RG 31/12/2026 No. 33477, 5th repeated issue).
     sd_sign : int or None, optional
         System imbalance direction, needed when MCP == SMP (equal prices do not
         reveal the direction, and assuming a balanced system understates the
@@ -1745,8 +1747,9 @@ def calculate_unit_imbalance_price_2026(
         neg_margin = low_margin
         pos_margin = low_margin
 
-    ## Either price at its own ceiling
-    if mcp >= ceil_price or smp >= smp_ceil_price:
+    ## From 2027-01-01 only MCP at the day-ahead ceiling (AFL_GÖP, DUY Art. 110/1);
+    ## while both prices had one ceiling, either price at it
+    if mcp >= ceil_price or (smp_ceil_price == ceil_price and smp >= ceil_price):
         neg_imb_mult = 1 + ceil_margin
     else:
         neg_imb_mult = 1
@@ -3055,7 +3058,7 @@ def calculate_imbalance_price_and_costs_2026(
     B: Reference price for positive imbalance price calculation (100 TL/MWh)
     low_margin: Margin for the opposite side of the imbalance (3%)
     high_margin: Margin for the same side of the imbalance (6%)
-    ceil_margin: Additional margin applied when mcp or smp is at its ceiling (5%)
+    ceil_margin: Additional margin applied when mcp is at its ceiling, or smp where both share one (5%)
     regulation: Direction of system regulation ("up", "down", "balanced") when mcp == smp
     """
     warnings.warn(

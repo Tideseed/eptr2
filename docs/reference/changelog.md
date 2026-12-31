@@ -4,6 +4,13 @@ All notable changes to eptr2 are documented here.
 
 ## Version 1.5.0 (unreleased)
 
+### Fixed
+- From 2027-01-01 the ceiling surcharge (x1.05 on the negative imbalance price) applies only when PTF is at its ceiling
+  of 7,500, as in the amended DUY Art. 110/1 (RG 31/12/2026 No. 33477, 5th repeated issue). 1.4.5 also applied it with
+  SMF at 6,000, so calculated negative imbalance prices were 5 % too high in those hours when PTF was below 7,500: a
+  deficit hour with PTF 5,000 and SMF 6,000 has 6,360, not 6,678. Published prices, positive imbalance prices and hours
+  up to 2026-12-31 (one ceiling, either price triggers it) are not affected.
+
 ### Changed
 - `epdbp`: EPİAŞ opened the Dâhilî Bilgi Platformu on 2026-12-31. `EPDBP()` works on the production service with the
   usual login (it already did in 1.4.3 to 1.4.5); the documentation, the epdbp schema and the connection error no longer

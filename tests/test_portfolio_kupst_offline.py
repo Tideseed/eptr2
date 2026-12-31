@@ -90,4 +90,4 @@ def test_latest_regulation_uses_the_ceilings_of_each_hours_date(tmp_path, monkey
     )
     detail = res["costs_detail"].set_index("contract")["unit_neg_imb_cost"]
     assert detail["PH26123112"] == pytest.approx(4500 * 1.03 * 1.05 - 4500)
-    assert detail["PH27010112"] == pytest.approx(7000 * 1.06 * 1.05 - 7000)
+    assert detail["PH27010112"] == pytest.approx(7000 * 1.06 - 7000)
