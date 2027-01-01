@@ -39,6 +39,8 @@ earlier return them as if they were the organization's.
 - `get_all_important_ids` leaves out `dam_clearing_org_list` with a logged warning, because EPİAŞ removed that list.
 - EPİAŞ no longer returns the figures of consumers who do not use their eligible consumer right in
   `eligible-consumer-count` and `eligible-consumer-quantity`.
+- The guide for clients in other languages, its example client and the agent skill refuse discontinued requests and handle
+  empty answers (HTTP 204).
 - Documentation examples with call keys and functions that do not exist are corrected.
 - `epdbp`: EPİAŞ opened the Dâhilî Bilgi Platformu on 2026-12-31. `EPDBP()` works on the production service with the
   usual login (it already did in 1.4.3 to 1.4.5); the documentation, the epdbp schema and the connection error no longer
