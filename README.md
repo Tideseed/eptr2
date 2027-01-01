@@ -8,13 +8,15 @@
 # eptr2
 
 > [!IMPORTANT]
-> **For 2027 imbalance costs, use the 1.5.0 development version until 1.5.0 is released:**
+> **For per-organization data and 2027 imbalance costs, use the 1.5.0 development version until 1.5.0 is released:**
 >
 > ```bash
-> pip install -U "eptr2[allextras]>=1.5.0.dev1"
+> pip install -U "eptr2[allextras]>=1.5.0.dev2"
 > ```
 >
-> The 5 % ceiling surcharge applies from 2027-01-01 only when PTF (MCP) is at its ceiling. 1.4.5 also applies it when SMF (SMP) is at 6,000 TL/MWh, so negative imbalance prices it calculates for those hours are 5 % too high when PTF is below 7,500. Earlier versions do not know the 2027 price ceilings at all. · 🇹🇷 [Türkçe](#türkçe)
+> **Per-organization data:** since 2027-01-01 EPİAŞ ignores `org_id` in `dam-clearing`, `idm-qty`, `bi-long` and `bi-short` and answers with the whole market's figures, also for past dates. 1.4.5 and earlier return them as if they were the organization's; 1.5.0.dev2 raises an error instead.
+>
+> **Imbalance costs:** the 5 % ceiling surcharge applies from 2027-01-01 only when PTF (MCP) is at its ceiling. 1.4.5 also applies it when SMF (SMP) is at 6,000 TL/MWh, so negative imbalance prices it calculates for those hours are 5 % too high when PTF is below 7,500. Earlier versions do not know the 2027 price ceilings at all. · 🇹🇷 [Türkçe](#türkçe)
 
 `eptr2` (**EP**IAS **Tr**ansparency **2**.0) is a Python client for the [EPIAS Transparency Platform v2.0](https://seffaflik.epias.com.tr/home) API, covering **246 services** of the Turkish electricity and natural gas markets — prices (PTF/SMF), consumption, generation, production plans, market operations and imbalance costs.
 
@@ -274,13 +276,15 @@ Pin a released version with `eptr2==1.3.8` if you need to stay off dev builds.
 ## Türkçe
 
 > [!IMPORTANT]
-> **2027 dengesizlik maliyetleri için 1.5.0 yayımlanana kadar 1.5.0 geliştirme sürümünü kullanın:**
+> **Organizasyon bazlı veriler ve 2027 dengesizlik maliyetleri için 1.5.0 yayımlanana kadar 1.5.0 geliştirme sürümünü kullanın:**
 >
 > ```bash
-> pip install -U "eptr2[allextras]>=1.5.0.dev1"
+> pip install -U "eptr2[allextras]>=1.5.0.dev2"
 > ```
 >
-> %5'lik azami fiyat ilavesi 1 Ocak 2027'den itibaren yalnızca PTF azami fiyat limitindeyken uygulanır. 1.4.5 bunu SMF 6.000 TL/MWh iken de uygular; bu nedenle PTF 7.500'ün altındayken o saatler için hesapladığı negatif dengesizlik fiyatı %5 fazla çıkar. Daha eski sürümler 2027 azami fiyat limitlerini hiç bilmez.
+> **Organizasyon bazlı veriler:** EPİAŞ 1 Ocak 2027'den beri `dam-clearing`, `idm-qty`, `bi-long` ve `bi-short` çağrılarında `org_id` değerini dikkate almıyor ve geçmiş tarihler dâhil tüm piyasanın değerlerini döndürüyor. 1.4.5 ve öncesi bu değerleri organizasyonunmuş gibi verir; 1.5.0.dev2 ise hata verir.
+>
+> **Dengesizlik maliyetleri:** %5'lik azami fiyat ilavesi 1 Ocak 2027'den itibaren yalnızca PTF azami fiyat limitindeyken uygulanır. 1.4.5 bunu SMF 6.000 TL/MWh iken de uygular; bu nedenle PTF 7.500'ün altındayken o saatler için hesapladığı negatif dengesizlik fiyatı %5 fazla çıkar. Daha eski sürümler 2027 azami fiyat limitlerini hiç bilmez.
 
 `eptr2` (**EP**İAŞ **Tr**ansparency **2**.0), [EPİAŞ Şeffaflık Platformu 2.0](https://seffaflik.epias.com.tr/home) API'si üzerine geliştirilmiş bir Python paketidir. Türkiye elektrik ve doğal gaz piyasalarına ait **246 veri servisine** tek bir yapıyla erişim sağlar: PTF/SMF fiyatları, tüketim, üretim, üretim planları (KGÜP/KUDÜP), piyasa işlemleri (GÖP, GİP, DGP, İA) ve dengesizlik maliyetleri.
 
