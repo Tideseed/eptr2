@@ -67,3 +67,26 @@ def test_hours_count_each_hour_once_and_skip_missing_prices():
 def test_end_before_start():
     with pytest.raises(ValueError):
         get_mcp_monthly_averages("2026-11-01", "2026-10-01", eptr=Client({}))
+
+
+def test_missing_statistic_gives_nulls():
+    client = Client({"2026-10": {"items": _items("2026-10", 24), "statistic": None}})
+    df = get_mcp_monthly_averages("2026-10-01", "2026-10-31", eptr=client)
+    assert df.iloc[0]["hours"] == 24
+    assert df[["mcp", "mcp_weighted", "mcp_weighted_eur"]].isna().all(axis=None)
+
+
+def test_with_a_real_client(monkeypatch):
+    """The arguments pass EPTR2.call's own checks (strict_params) and the raw answer comes back."""
+    from tests.test_mcp_smp_imb_duplicates import _client
+
+    eptr = _client(monkeypatch, [])
+    import json
+    from types import SimpleNamespace
+
+    import eptr2.main as main
+
+    body = json.dumps({"items": _items("2026-10", 24), "page": None, "statistic": OCT}).encode()
+    monkeypatch.setattr(main, "transparency_call", lambda *a, **kw: SimpleNamespace(data=body, status=200))
+    df = get_mcp_monthly_averages("2026-10-01", "2026-10-31", eptr=eptr)
+    assert (df.iloc[0]["mcp"], df.iloc[0]["mcp_weighted"]) == (2925.47, 3020.25)

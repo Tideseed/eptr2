@@ -2,6 +2,13 @@
 
 All notable changes to eptr2 are documented here.
 
+## Unreleased
+
+### Added
+- `get_mcp_monthly_averages` (composite): EPİAŞ's monthly simple and weighted average MCP (PTF) in TL, USD and EUR per
+  MWh, one row per month. The weight is the matched quantity of the day-ahead market (GÖP). These figures come with the
+  raw `mcp` response; the DataFrame of `mcp` is unchanged.
+
 ## Version 1.5.0 (2027-01-01)
 
 **Per-organization data: do not use earlier versions.** Since 2027-01-01 EPİAŞ ignores `org_id` in `dam-clearing`,
