@@ -75,15 +75,18 @@ load_plan = eptr.call("load-plan", start_date="2024-07-29", end_date="2024-07-29
 
 ```python
 # Daily Production Plan (KGÜP)
-dpp = eptr.call("dpp", start_date="2024-07-29", end_date="2024-07-29")
+kgup = eptr.call("kgup", start_date="2024-07-29", end_date="2024-07-29")
 
-# Generation Forecast (UEVM)
+# Daily Consumption Plan (KGTP)
+kgtp = eptr.call("kgtp", start_date="2026-12-20", end_date="2026-12-20")
+
+# Settlement Generation (UEVM)
 uevm = eptr.call("uevm", start_date="2024-07-29", end_date="2024-07-29")
 ```
 
 ## Discovering Available Calls
 
-List all 236 available API endpoints:
+List all 246 available API endpoints:
 
 ```python
 # Get list of all available calls

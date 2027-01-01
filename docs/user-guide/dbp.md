@@ -8,9 +8,12 @@ with the same EPİAŞ Transparency Platform credentials (`EPTR_USERNAME` and `EP
 epdbp covers the DBP's read service (`iip-service`). The part for market participants who publish notices
 needs an EKYS user and is not part of epdbp.
 
-!!! warning "Experimental: test environment only until 2027-01-01"
-    epdbp was checked on EPİAŞ's DBP test environment (`dahilibilgi-prp.epias.com.tr`). The production service
-    opens on 2027-01-01 and its address is not confirmed yet, so until then use `EPDBP(is_test=True)`.
+!!! note "Live since 2026-12-31"
+    `EPDBP()` reads the production service (`dahilibilgi.epias.com.tr`) with your usual login. It holds notices
+    published from 2026-12-31 on; EPİAŞ no longer serves the earlier ones (`mms`). epdbp is still experimental: names
+    and columns may change.
+
+    `EPDBP(is_test=True)` reads EPİAŞ's test environment (`dahilibilgi-prp.epias.com.tr`) instead:
 
     - Its login goes to EPİAŞ's test login service; the DBP test service does not accept a production ticket.
       The test ticket is cached in `.epdbp-test-tgt` (next to eptr2's `.eptr2-tgt`), so the two clients do
@@ -22,18 +25,18 @@ needs an EKYS user and is not part of epdbp.
 ```python
 from epdbp import EPDBP
 
-dbp = EPDBP(is_test=True)  # DBP test environment
+dbp = EPDBP()
 
-notices = dbp.messages("2026-12-01", "2026-12-31")
+notices = dbp.messages("2026-12-31", "2027-01-31")
 outages = dbp.messages(
-    "2026-12-01",
     "2026-12-31",
+    "2027-01-31",
     org_ids=[396],               # Transparency Platform organization ids
     event_types=[1],             # electric production
     unavailability_types=[2],    # unplanned
     event_status=1,              # active
 )
-by_notice = dbp.messages("2026-12-01", "2026-12-31", timeline=False)  # one row per notice
+by_notice = dbp.messages("2026-12-31", "2027-01-31", timeline=False)  # one row per notice
 latest = dbp.latest_messages()   # market_type=1 electricity (2 natural gas, 3 environmental)
 orgs = dbp.org_list()
 types = dbp.event_types()
@@ -67,9 +70,8 @@ types = dbp.event_types()
   one); `get_raw_response=True` returns the HTTP response (a list of them for `messages`).
 - **Parameters** are checked before the request: an unknown parameter or a value outside the allowed ones
   raises `ValueError`.
-- **Host:** `EPDBP(root_phrase="https://...")` (host only) points the client at another DBP host, for example
-  the production one once EPİAŞ confirms it. A production client that cannot reach the DBP raises a
-  `ConnectionError` saying so.
+- **Host:** `EPDBP(root_phrase="https://...")` (host only) points the client at another DBP host, in case
+  EPİAŞ moves the service. A client that cannot reach the DBP raises a `ConnectionError` saying so.
 - **Retries:** requests that time out are tried 3 times (`retry_attempts`). When the DBP refuses the cached
   ticket (HTTP 401, for example after EPİAŞ redeploys its test environment), epdbp logs in again once and
   repeats the request.

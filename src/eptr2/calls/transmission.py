@@ -124,11 +124,9 @@ def get_international_line_events(start_date: str, end_date: str, eptr: EPTR2 | 
     Reference: https://seffaflik.epias.com.tr/electricity/electricity-transmission/interconnection-failure-and-maintenance-notices
 
     Note:
-        'international-line-events' moves from the Transparency Platform to the Dâhilî Bilgi Platformu on
-        2027-01-01 (EPDK Decision 14967, RG 20/10/2026 No. 33406) and is not on the Transparency Platform
-        data list, so EPİAŞ may stop serving it here. Instead: transmission and interconnection outage
-        notices move to the Dâhilî Bilgi Platformu (14967 row 4); read them with epdbp (experimental):
-        EPDBP().messages(..., event_types=[2]). eptr2 keeps the call while EPİAŞ serves it.
+        EPİAŞ removed 'international-line-events' from the Transparency Platform on 2027-01-01 (HTTP 404).
+        Instead: transmission notices published from 2026-12-31 on are on the Dâhilî Bilgi Platformu: epdbp,
+        EPDBP().messages(..., event_types=[2]).
     """
     if eptr is None:
         eptr = EPTR2()

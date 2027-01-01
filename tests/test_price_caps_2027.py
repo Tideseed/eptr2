@@ -1,7 +1,8 @@
 """PTF and SMF have separate ceilings from 2027-01-01 (EPDK Decision 15201): PTF 7,500, SMF 6,000 TL/MWh.
 
 With SMF at its ceiling and PTF higher, the prices do not show the system direction: a given direction is kept and the
-default is an energy deficit. The 1.05 surcharge applies when either price is at its own ceiling.
+default is an energy deficit. The 1.05 surcharge applies only with PTF at its ceiling
+(DUY Art. 110/1); before 2027 either price at the common ceiling triggers it.
 """
 
 import warnings
@@ -21,10 +22,10 @@ from eptr2.util.costs import (
 C27, D27 = "PH27010112", "2027-01-01T12:00:00+03:00"
 C26, D26 = "PH26123112", "2026-12-31T12:00:00+03:00"
 
-# PTF 7000, SMF 6000 (at its ceiling): surcharge 1.05 on max(PTF, SMF)
-DEFICIT = {"pos_imb_price": 5820.0, "neg_imb_price": 7791.0}  # 6000 x 0.97, 7000 x 1.06 x 1.05
-SURPLUS = {"pos_imb_price": 5640.0, "neg_imb_price": 7570.5}  # 6000 x 0.94, 7000 x 1.03 x 1.05
-BALANCED = {"pos_imb_price": 5820.0, "neg_imb_price": 7570.5}
+# PTF 7000, SMF 6000 (at its ceiling): no surcharge, PTF is below 7500
+DEFICIT = {"pos_imb_price": 5820.0, "neg_imb_price": 7420.0}  # 6000 x 0.97, 7000 x 1.06
+SURPLUS = {"pos_imb_price": 5640.0, "neg_imb_price": 7210.0}  # 6000 x 0.94, 7000 x 1.03
+BALANCED = {"pos_imb_price": 5820.0, "neg_imb_price": 7210.0}
 
 
 @pytest.fixture(autouse=True)
@@ -53,18 +54,18 @@ def test_smp_at_its_ceiling_keeps_the_given_direction_and_defaults_to_deficit(di
 
 def test_every_by_contract_helper_uses_both_ceilings():
     unit = calculate_unit_imbalance_cost_by_contract(C27, mcp=7000, smp=6000)
-    assert unit == {"unit_pos_imb_cost": 1180.0, "unit_neg_imb_cost": 791.0}
+    assert unit == {"unit_pos_imb_cost": 1180.0, "unit_neg_imb_cost": 420.0}
     both = calculate_unit_price_and_costs_by_contract(C27, mcp=7000, smp=6000)
     assert {k: both[k] for k in DEFICIT} == DEFICIT
     diff = calculate_diff_costs_by_contract(
         forecast=100, actual=90, is_producer=True, contract=C27, mcp=7000, smp=6000, production_source="wind"
     )
-    assert diff["imb_cost"] == 7910.0
+    assert diff["imb_cost"] == 4200.0
     cost = calculate_imbalance_costs(
         actual=90, forecast=100, date=D27, category="wind", prices=[{"date": D27, "mcp": 7000, "smp": 6000, "system_direction": -1}],
         return_df=False,
     )[0]
-    assert cost["imb_cost"] == 7910.0
+    assert cost["imb_cost"] == 4200.0
 
 
 def test_below_the_smp_ceiling_prices_still_decide():
@@ -78,13 +79,14 @@ def test_below_the_smp_ceiling_prices_still_decide():
     "mcp, smp, neg",
     [
         (7500, 5000, 7500 * 1.03 * 1.05),  # PTF at its ceiling
-        (5000, 6000, 6000 * 1.06 * 1.05),  # SMF at its ceiling
-        (6000, 6000, 6000 * 1.06 * 1.05),  # equal at the SMF ceiling: deficit by default
+        (7500, 6000, 7500 * 1.06 * 1.05),  # both at their ceilings: deficit by default
+        (5000, 6000, 6000 * 1.06),  # SMF at its ceiling: no surcharge
+        (6000, 6000, 6000 * 1.06),  # equal at the SMF ceiling: deficit by default
         (7400, 5900, 7400 * 1.03),
         (4500, 4400, 4500 * 1.03),  # the 2026 ceiling has no meaning in 2027
     ],
 )
-def test_surcharge_when_either_price_is_at_its_own_ceiling(mcp, smp, neg):
+def test_surcharge_only_when_mcp_is_at_its_ceiling(mcp, smp, neg):
     assert calculate_unit_imbalance_price_by_contract(C27, mcp=mcp, smp=smp)["neg_imb_price"] == pytest.approx(neg)
 
 
@@ -98,6 +100,8 @@ def test_prices_above_their_own_ceiling_are_rejected():
 def test_2026_hours_are_unchanged():
     at_cap = calculate_unit_imbalance_price_by_contract(C26, mcp=4500, smp=4500)
     assert at_cap == {"pos_imb_price": 4365.0, "neg_imb_price": 5008.5}
+    ## one ceiling for both prices: SMP at it is enough
+    assert calculate_unit_imbalance_price_by_contract(C26, mcp=4000, smp=4500)["neg_imb_price"] == 5008.5
     with pytest.raises(ValueError, match="SMP 4600 is above ceiling price 4500"):
         calculate_unit_imbalance_price_by_contract(C26, mcp=4500, smp=4600)
 
@@ -125,7 +129,7 @@ def test_explicit_ceilings():
     one_cap = calculate_unit_imbalance_price_by_contract(C27, mcp=7000, smp=6000, ceil_price=8000)
     assert one_cap == {"pos_imb_price": 5640.0, "neg_imb_price": 7210.0}
     own = calculate_unit_imbalance_price_by_contract(C27, mcp=7000, smp=6500, smp_ceil_price=6500)
-    assert own["neg_imb_price"] == 7791.0
+    assert own["neg_imb_price"] == 7420.0
 
 
 def test_range_over_new_year_uses_each_hours_ceilings():

@@ -87,8 +87,8 @@ def test_date_ranges(schema):
 def test_every_ranged_call_was_checked(schema):
     """The 1 year default is a measurement, not a guess: a new call must be asked first (see limits.py)."""
     ranged = {k for k, ep in schema["endpoints"].items() if "date_range" in ep}
-    assert len(ranged) == 146
-    assert len(ranged - set(limits.MAX_RANGE)) == 120
+    assert len(ranged) == 154
+    assert len(ranged - set(limits.MAX_RANGE)) == 126
 
 
 def test_describe_call_shows_limits_and_quirks():
@@ -129,13 +129,27 @@ def test_the_guides_javascript_client_passes(tmp_path):
     (tmp_path / "check.mjs").write_text(
         """
 import { readFileSync } from "node:fs";
-import { deepStrictEqual as same, throws } from "node:assert";
-import { build, records } from "./client.mjs";
+import { deepStrictEqual as same, rejects, throws } from "node:assert";
+import { build, call, records, refusal } from "./client.mjs";
 const c = JSON.parse(readFileSync("eptr2_conformance.json", "utf8"));
 for (const { key, params, method, url, body } of c.requests) same(build(key, params), { key, method, url, body });
 for (const { key, response, records: want } of c.responses) same(records(key, response), want);
 throws(() => build("ptf", { start_date: "2026-01-05", end_date: "2026-01-05", ppID: 1 }), /does not accept/);
 throws(() => build("ptf", { start_date: "2026-01-05" }), /needs 'end_date'/);
+
+// Discontinued requests are refused before they are sent; an empty answer has no body.
+const { endpoints } = JSON.parse(readFileSync("eptr2_api_schema.json", "utf8"));
+const day = { start_date: "2026-01-05", end_date: "2026-01-05" };
+let sent = 0;
+globalThis.fetch = async () => { sent++; return new Response(null, { status: 204 }); };
+for (const [key, e] of Object.entries(endpoints)) {
+  same(refusal(key) !== null, Boolean(e.discontinued && !e.discontinued.when_params), key);
+}
+await rejects(call("T", "idm-qty", { ...day, org_id: 1 }), /whole market/);
+await rejects(call("T", "basin-list"), /removed 'basin-list'/);
+same(sent, 0);
+same(await call("T", "idm-qty", day), []);
+same(sent, 1);
 console.log(c.requests.length);
 """,
         encoding="utf-8",

@@ -24,6 +24,13 @@ data that reveals a participant's identity, so they are likely to stop.
 
 The narrowest setting given wins: ``transparency_warnings=True`` on a call or client
 warns even when the process setting or the environment variable is off.
+
+On 1 January 2027 EPİAŞ removed 28 calls (HTTP 404) and began to ignore ``org_id`` in
+four others, which then return the whole market's figures (:data:`DISCONTINUED`).
+`eptr.call` stops these requests with :class:`TransparencyDiscontinuedError` before any
+login or request. Responses the local archive kept from before that day are still served.
+``allow_discontinued=True`` sends the request anyway, with the same scopes as above:
+per call, per client, :func:`set_allow_discontinued` and ``EPTR2_ALLOW_DISCONTINUED=1``.
 """
 
 import os
@@ -174,6 +181,71 @@ PUBLICATION_CHANGES: dict[str, dict] = {
     },
 }
 
+## What EPİAŞ stopped serving, checked live on 2027-01-01 against every call:
+##   removed - the endpoint is gone (HTTP 404)
+##   ignored - the service answers, but ignores the parameter and returns the whole
+##             market's figures, also for past dates
+DISCONTINUED_SINCE = "2027-01-01"
+_IGNORED_ORG = {"effect": "ignored", "when_params": ["org_id"]}
+_REMOVED = {"effect": "removed", "when_params": None}
+DISCONTINUED: dict[str, dict] = {
+    **{k: _IGNORED_ORG for k in ("dam-clearing", "idm-qty", "bi-long", "bi-short")},
+    **{
+        k: _REMOVED
+        for k in (
+            "basin-list",
+            "bi-euas",
+            "consumer-breakdown",
+            "consumption-breakdown",
+            "dam-clearing-org-list",
+            "dam-list",
+            "dams-active-fullness",
+            "dams-active-volume",
+            "dams-daily-level",
+            "dams-daily-volume",
+            "dams-info",
+            "dams-level-minmax",
+            "dams-volume-minmax",
+            "dams-water-energy-provision",
+            "distribution-region-list",
+            "elig-profile-groups",
+            "eligible-consumer-count-detail",
+            "get-distribution-companies",
+            "international-line-events",
+            "long-term-demand-forecast",
+            "main-tariff-group-list",
+            "mms",
+            "mms-message-type-list",
+            "monthly-index",
+            "percentage-consumption-info",
+            "planned-outages",
+            "profile-group-list",
+            "unplanned-outages",
+        )
+    },
+}
+## Alternatives that differ from PUBLICATION_CHANGES or are missing there
+_DISCONTINUED_ALTERNATIVE = {
+    "dam-clearing": "without org_id it returns the market total",
+    "idm-qty": "without org_id it returns the market total",
+    "bi-long": "without org_id it returns the market total",
+    "bi-short": "without org_id it returns the market total",
+    "dam-clearing-org-list": None,
+    "bi-euas": "bi-public-private (hourly, with EÜAŞ sales)",
+    "dams-active-fullness": "dams-active-water (Türkiye total)",
+    "dams-active-volume": "dams-active-water (Türkiye total)",
+    "dams-water-energy-provision": "dams-water-energy (Türkiye total)",
+    "eligible-consumer-count-detail": "eligible-consumer-count gives the counts EPİAŞ still publishes",
+    "mms": "notices published from 2026-12-31 on are on the Dâhilî Bilgi Platformu: "
+    "epdbp, EPDBP().messages(...)",
+    "international-line-events": "transmission notices published from 2026-12-31 on are on the "
+    "Dâhilî Bilgi Platformu: epdbp, EPDBP().messages(..., event_types=[2])",
+    "long-term-demand-forecast": "the day-ahead load plan (load-plan)",
+    "consumption-breakdown": None,
+    "consumer-breakdown": None,
+}
+
+
 _KIND_TEXT = {
     "participant": (
         f"is not on the Transparency Platform data list from {EFFECTIVE_DATE} "
@@ -202,6 +274,10 @@ class TransparencyListWarning(FutureWarning):
     2027-01-01 (EPDK Decisions 14968 and 14967)."""
 
 
+class TransparencyDiscontinuedError(Exception):
+    """EPİAŞ no longer serves the requested data (see :data:`DISCONTINUED`)."""
+
+
 _warned: set[str] = set()
 
 ENV_VAR = "EPTR2_TRANSPARENCY_WARNINGS"
@@ -228,6 +304,77 @@ def transparency_warnings_enabled(enabled: bool | None = None) -> bool:
     if _process_setting is not None:
         return _process_setting
     return os.environ.get(ENV_VAR, "1").strip().lower() not in _FALSE_VALUES
+
+
+ALLOW_ENV_VAR = "EPTR2_ALLOW_DISCONTINUED"
+_TRUE_VALUES = {"1", "true", "yes", "on"}
+_allow_process_setting: bool | None = None
+
+
+def set_allow_discontinued(enabled: bool | None) -> None:
+    """Send requests for data EPİAŞ no longer serves (True) or stop them (False) in this process.
+
+    ``None`` goes back to the ``EPTR2_ALLOW_DISCONTINUED`` environment variable (off
+    unless it is ``1``, ``true``, ``yes`` or ``on``).
+    """
+    global _allow_process_setting
+    _allow_process_setting = None if enabled is None else bool(enabled)
+
+
+def discontinued_allowed(enabled: bool | str | None = None) -> bool:
+    """Whether such requests are sent: ``enabled`` if given, else the process setting,
+    else the environment variable (default off)."""
+    if isinstance(enabled, str):  ## e.g. from the CLI's -p allow_discontinued=false
+        return enabled.strip().lower() in _TRUE_VALUES
+    if enabled is not None:
+        return bool(enabled)
+    if _allow_process_setting is not None:
+        return _allow_process_setting
+    return os.environ.get(ALLOW_ENV_VAR, "").strip().lower() in _TRUE_VALUES
+
+
+def get_discontinued(key: str) -> dict | None:
+    """Registry entry of a call EPİAŞ no longer serves, wholly or with some parameters."""
+    entry = DISCONTINUED.get(key)
+    if entry is None:
+        return None
+    if key in _DISCONTINUED_ALTERNATIVE:
+        alternative = _DISCONTINUED_ALTERNATIVE[key]
+    else:
+        alternative = None
+    return {
+        "since": DISCONTINUED_SINCE,
+        "effect": entry["effect"],
+        "when_params": entry["when_params"],
+        "alternative": alternative,
+        "notice": discontinued_notice(key),
+    }
+
+
+def discontinued_notice(key: str, params: dict | None = None) -> str | None:
+    """Why the request cannot be answered, or None if EPİAŞ serves it.
+
+    With ``params`` given, a parameter-dependent entry applies only when one of its
+    parameters is set; with ``params=None`` the general notice is returned.
+    """
+    entry = DISCONTINUED.get(key)
+    if entry is None:
+        return None
+    when = entry["when_params"]
+    if when and params is not None and not _given(params, when):
+        return None
+    if entry["effect"] == "ignored":
+        names = " or ".join(when)
+        text = (
+            f"EPİAŞ no longer serves '{key}' with {names} (since {DISCONTINUED_SINCE}): it ignores "
+            f"{names} and returns the whole market's figures, also for past dates."
+        )
+    else:
+        text = f"EPİAŞ removed '{key}' from the Transparency Platform on {DISCONTINUED_SINCE} (HTTP 404)."
+    alternative = _DISCONTINUED_ALTERNATIVE.get(key)
+    if alternative:
+        text += f" Instead: {alternative}."
+    return text
 
 
 def _given(params: dict | None, names: list[str]) -> list[str]:
@@ -259,6 +406,9 @@ def publication_notice(key: str, params: dict | None = None) -> str | None:
     With ``params`` given, a parameter-dependent notice applies only when one of
     its parameters is set; with ``params=None`` the general notice is returned.
     """
+    gone = discontinued_notice(key, params)
+    if gone is not None:
+        return gone
     entry = PUBLICATION_CHANGES.get(key)
     if entry is None:
         return None

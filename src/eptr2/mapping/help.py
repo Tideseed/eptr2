@@ -695,6 +695,126 @@ def get_help_d(key=None):
             },
             "url": "https://seffaflik.epias.com.tr/electricity/electricity-generation/planning/available-installed-capacity-aic",
         },
+        "kgtp": {
+            "category": "Üretim Planlama",
+            "title": {
+                "tr": "Kesinleşmiş Günlük Tüketim Planı (KGTP)",
+                "en": "Final Daily Consumption Plan (KGTP / DCP)",
+            },
+            "desc": {
+                "tr": "Katılımcıların ertesi gün için öngördüğü ve dengeleme güç piyasasının başlangıcında sistem işletmecisine bildirdiği saatlik tüketim planı (MWh). Organizasyon veya UEVÇB verilmezse piyasa toplamıdır. Veriler Mayıs 2025'te başlar; önceki ve henüz yayımlanmamış saatlerde değer boştur.",
+                "en": "Hourly consumption plan (MWh) that participants report to the system operator for the next day at the start of the balancing power market. Market total unless an organization or UEVCB is given. Data start in May 2025; earlier hours and hours not published yet have no value.",
+            },
+            "url": "https://seffaflik.epias.com.tr/electricity-service/technical/tr/index.html",
+        },
+        "installed-capacity": {
+            "category": "Üretim",
+            "title": {
+                "tr": "Kurulu Güç",
+                "en": "Installed Capacity",
+            },
+            "desc": {
+                "tr": "Türkiye'deki elektrik santrallerinin kaynak bazında aylık kurulu gücü (MW).",
+                "en": "Monthly installed capacity of the power plants in Türkiye by source (MW).",
+            },
+            "url": "https://seffaflik.epias.com.tr/electricity-service/technical/tr/index.html",
+        },
+        "hydro-installed-capacity": {
+            "category": "Üretim",
+            "title": {
+                "tr": "Hidroelektrik Santral İşletmedeki Elektriksel Güç",
+                "en": "Hydroelectric Plant Operating Capacity",
+            },
+            "desc": {
+                "tr": "Hidroelektrik santrallerin işletmedeki elektriksel gücü (MW), santral ve gün bazında.",
+                "en": "Operating electrical capacity of hydroelectric plants (MW), one row per plant and day.",
+            },
+            "url": "https://seffaflik.epias.com.tr/electricity-service/technical/tr/index.html",
+        },
+        "hydro-installed-capacity-pp-list": {
+            "category": "Listeleme",
+            "title": {
+                "tr": "Hidroelektrik Santral İşletmedeki Güç Santral Listesi",
+                "en": "Hydroelectric Plant Operating Capacity Plant List",
+            },
+            "desc": {
+                "tr": "hydro-installed-capacity çağrısının filtreleri için santraller ve organizasyonları. EPİAŞ hidroelektrik dışındaki santralleri de listeler.",
+                "en": "Power plants and their organizations for the filters of hydro-installed-capacity. EPİAŞ also lists plants that are not hydroelectric.",
+            },
+            "url": "https://seffaflik.epias.com.tr/electricity-service/technical/tr/index.html",
+        },
+        "storage-capacity": {
+            "category": "Üretim",
+            "title": {
+                "tr": "Elektrik Depolama İşletmedeki Güç ve Kapasite",
+                "en": "Electricity Storage Operating Power and Capacity",
+            },
+            "desc": {
+                "tr": "Elektrik depolama ünitelerinin işletmedeki gücü ve kapasitesi, ay ve ünite teknolojisi (ör. LFP) bazında.",
+                "en": "Operating power and capacity of electricity storage units by month and unit technology (e.g. LFP).",
+            },
+            "url": "https://seffaflik.epias.com.tr/electricity-service/technical/tr/index.html",
+        },
+        "storage-org-list": {
+            "category": "Listeleme",
+            "title": {
+                "tr": "Elektrik Depolama Organizasyon Listesi",
+                "en": "Electricity Storage Organization List",
+            },
+            "desc": {
+                "tr": "Elektrik depolama ünitesi olan organizasyonlar (storage-capacity filtresi için).",
+                "en": "Organizations with electricity storage units (for the filter of storage-capacity).",
+            },
+            "url": "https://seffaflik.epias.com.tr/electricity-service/technical/tr/index.html",
+        },
+        "dams-active-water": {
+            "category": "Barajlar",
+            "title": {
+                "tr": "Aktif Doluluk Oranı ve Aktif Su Miktarı (Türkiye)",
+                "en": "Active Occupancy Rate and Active Water Amount (Türkiye)",
+            },
+            "desc": {
+                "tr": "Türkiye toplamı için en son tarihe ait aktif doluluk oranı ve aktif su miktarı (kaynak DSİ). Veri yoksa sonuç boştur.",
+                "en": "Active occupancy rate and active water amount of Türkiye's dams in total for the latest date (source DSİ). Empty while EPİAŞ has no data.",
+            },
+            "url": "https://seffaflik.epias.com.tr/electricity-service/technical/tr/index.html",
+        },
+        "dams-water-energy": {
+            "category": "Barajlar",
+            "title": {
+                "tr": "Suyun Enerji Karşılığı (Türkiye)",
+                "en": "Energy Equivalent of Water (Türkiye)",
+            },
+            "desc": {
+                "tr": "Türkiye toplamı için en son tarihe ait suyun enerji karşılığı (kaynak DSİ). Veri yoksa sonuç boştur.",
+                "en": "Energy equivalent of the water in Türkiye's dams in total for the latest date (source DSİ). Empty while EPİAŞ has no data.",
+            },
+            "url": "https://seffaflik.epias.com.tr/electricity-service/technical/tr/index.html",
+        },
+        "bi-public-private": {
+            "category": "İA",
+            "title": {
+                "tr": "Kamu-Özel İkili Anlaşma Miktarı Raporu",
+                "en": "Public and Private Bilateral Contract Quantities",
+            },
+            "desc": {
+                "tr": "Saatlik ikili anlaşma miktarları (MWh): toplam, özel, EÜAŞ satış ve diğer kamu.",
+                "en": "Hourly bilateral contract quantities (MWh): total, private, EÜAŞ sales and other public.",
+            },
+            "url": "https://seffaflik.epias.com.tr/electricity-service/technical/tr/index.html",
+        },
+        "ng-domestic-consumption": {
+            "category": "NG",
+            "title": {
+                "tr": "Yurt İçi Tüketim Miktarı",
+                "en": "Domestic Consumption",
+            },
+            "desc": {
+                "tr": "BOTAŞ tarafından bildirilen yurt içi doğal gaz tüketim miktarı (Sm³).",
+                "en": "Domestic natural gas consumption reported by BOTAŞ (Sm³).",
+            },
+            "url": "https://seffaflik.epias.com.tr/natural-gas-service/technical/tr/index.html",
+        },
         "rt-gen": {
             "category": "Gerçekleşen Üretim",
             "title": {

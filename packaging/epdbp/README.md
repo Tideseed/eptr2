@@ -16,8 +16,8 @@ pip install epdbp                # without pandas
 ```python
 from epdbp import EPDBP
 
-dbp = EPDBP(is_test=True)   # DBP test environment until 2027-01-01
-dbp.messages("2026-12-01", "2026-12-31", event_types=[1], unavailability_types=[2])
+dbp = EPDBP()
+dbp.messages("2026-12-31", "2027-01-31", event_types=[1], unavailability_types=[2])
 ```
 
 epdbp is experimental. It logs in with the EPİAŞ Transparency Platform credentials (`EPTR_USERNAME` and

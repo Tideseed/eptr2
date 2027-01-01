@@ -8,7 +8,9 @@ except PackageNotFoundError:
     __version__ = "unknown"
 
 from eptr2.mapping.publication import (  # noqa: F401
+    TransparencyDiscontinuedError,
     TransparencyListWarning,
+    set_allow_discontinued,
     set_transparency_warnings,
 )
 from eptr2.archive import set_archive  # noqa: F401

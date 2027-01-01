@@ -28,15 +28,15 @@ If the user wants Rust, check the existing crate first: `eptr2` on crates.io, <h
 3. Resolve `aliases`, then use `endpoints.<key>`.
 4. Refuse parameters that are not in `request.fields`; dropping one silently widens the query. Refuse a missing required parameter unless `parameters.<name>.default` exists.
 5. Body: each value under its name in `request.fields` (a list of names means send it under each), then `fixed_params` and `body_extras`. Dates as `YYYY-MM-DDT00:00:00+03:00`; array items as strings; optional parameters that were not given are left out.
-6. Records: `response.records` is the key of the list; `""` means the body is the list; `null` means the body is a single object, to be returned as it is. Fields may be null or missing.
+6. Records: `response.records` is the key of the list; `""` means the body is the list; `null` means the body is a single object, to be returned as it is. HTTP 204 has no body: return an empty result. Fields may be null or missing.
 7. Split ranges longer than `date_range.max`; both days are included, so continue on the day after the end date.
 8. On 401 for a data call log in again once and repeat. On 429 (`api.rate_limit`) wait for the next minute; that answer is not JSON.
-9. Tell the caller about `quirks` and `publication_change`. In `idm-qty`, for example, the raw bid and ask names are swapped.
+9. Refuse requests with a `discontinued` entry when `when_params` is null or one of its parameters is given, and show its `notice` (EPİAŞ ignores `org_id` in four calls and returns market totals; 28 calls are gone). Do this when sending, not when building: the conformance file has these requests too. Tell the caller about `quirks` and `publication_change`. In `idm-qty`, for example, the raw bid and ask names are swapped.
 
 ## Check
 
 - Write a test over every entry of `requests` (method, URL and parsed JSON body) and `responses` (records). All must match before any live call.
-- Then, with the user's own credentials and their agreement, try `mcp`, `rt-gen` and `basin-list` for one day.
+- Then, with the user's own credentials and their agreement, try `mcp` and `rt-gen` for one day, and `province-list` (its body is a list).
 - Report how many cases matched, and any call you could not check.
 
 A short complete example and the details are in the guide: <https://github.com/Tideseed/eptr2/blob/main/docs/ai-integration/other-languages.md>.

@@ -298,6 +298,62 @@ def get_path_map(just_call_keys: bool = False):
                 "prev": "generation",
                 "label": "sbfgp",
             },
+            ## Kesinleşmiş Günlük Tüketim Planı (KGTP)
+            "kgtp": {
+                "prefix": "data",
+                "prev": "generation",
+                "label": "dcp",
+            },
+            ## Kurulu Güç
+            "installed-capacity": {
+                "prefix": "data",
+                "prev": "generation",
+                "label": "installed-capacity",
+            },
+            ## Hidroelektrik Santral İşletmedeki Elektriksel Güç
+            "hydro-installed-capacity": {
+                "prefix": "data",
+                "prev": "generation",
+                "label": "hydroelectric-installed-capacity",
+            },
+            ## Hidroelektrik Santral İşletmedeki Güç Santral Listesi
+            "hydro-installed-capacity-pp-list": {
+                "prefix": "data",
+                "prev": "generation",
+                "label": "hydroelectric-installed-capacity/powerplant-list",
+            },
+            ## Elektrik Depolama İşletmedeki Güç ve Kapasite
+            "storage-capacity": {
+                "prefix": "data",
+                "prev": "electricity-storage",
+                "label": "hydroelectric-operating-capacity",
+            },
+            ## Elektrik Depolama Organizasyon Listesi
+            "storage-org-list": {
+                "prefix": "data",
+                "prev": "electricity-storage",
+                "label": "organization-list",
+            },
+            ## Aktif Doluluk Oranı ve Aktif Su Miktarı (Türkiye)
+            "dams-active-water": {
+                "prefix": "data",
+                "prev": "dsi",
+                "label": "active-water",
+            },
+            ## Suyun Enerji Karşılığı (Türkiye)
+            "dams-water-energy": {
+                "prefix": "data",
+                "prev": "dsi",
+                "label": "water-energy-equivalent",
+            },
+            ## Kamu-Özel İkili Anlaşma Miktarı Raporu
+            "bi-public-private": {
+                "prefix": "data",
+                "prev": "bilateral-contracts",
+                "label": "public-private-bilateral-contract-quantity-report",
+            },
+            ## Yurt İçi Tüketim Miktarı
+            "ng-domestic-consumption": get_path_template("ng-tr", "domestic-consumption"),
             ## EAK
             "eak": {
                 "prefix": "data",
@@ -1121,6 +1177,8 @@ def get_path_map(just_call_keys: bool = False):
         "retroactive-adjustment": {"prev": "markets"},
         "ancillary-services": {"prev": "markets"},
         "dams": {"prev": "electricity-service"},
+        "dsi": {"prev": "electricity-service"},
+        "electricity-storage": {"prev": "electricity-service"},
         "markets": {"prev": "electricity-service"},
         "generation": {"prev": "electricity-service"},
         "consumption": {"prev": "electricity-service"},
@@ -1184,6 +1242,8 @@ def get_call_method(key):
         "intl-direction-list",
         "intl-capacity-demand-direction-list",
         "basin-list",
+        "dams-active-water",
+        "dams-water-energy",
         "distribution-region-list",
         "province-list",
         "profile-group-list",

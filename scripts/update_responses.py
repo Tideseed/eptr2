@@ -52,7 +52,8 @@ def describe(node: dict, definitions: dict, seen: tuple = ()) -> dict:
         if out["type"] == "array":
             out["items"] = describe(node.get("items", {}), definitions, seen)
     desc = " ".join((node.get("description") or "").split())
-    if desc:
+    ## "${VALUE_DATA_ID}": a placeholder EPİAŞ left unfilled
+    if desc and not desc.startswith("${"):
         out["desc"] = desc
     return out
 
@@ -81,18 +82,24 @@ def response_of(top: dict) -> dict:
 def main() -> int:
     from eptr2.mapping.help import get_call_help
     from eptr2.mapping.path import get_path_map
+    from eptr2.mapping.publication import DISCONTINUED
 
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--from", dest="folder", help="folder with <service>.json files")
     args = parser.parse_args()
 
     specs = {s: load(s, args.folder) for s in SERVICES}
+    ## EPİAŞ removed these from its Swagger files; their last known responses are kept
+    known = json.loads(OUT.read_text(encoding="utf-8"))["calls"]
     calls, missing = {}, []
     for key in sorted(get_path_map(just_call_keys=True)):
         h = get_call_help(key)
         service, path = h["call_path"].split("/", 1)
         op = specs.get(service, {}).get("paths", {}).get("/" + path, {}).get(h["call_method"].lower())
         node = ((op or {}).get("responses", {}).get("200") or {}).get("schema")
+        if node is None and DISCONTINUED.get(key, {}).get("effect") == "removed" and key in known:
+            calls[key] = known[key]
+            continue
         if node is None:
             missing.append(key)
             continue

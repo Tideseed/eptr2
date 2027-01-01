@@ -11,9 +11,12 @@ The installed catalog is the authoritative list; use `eptr2 categories` and `ept
 | Consumption versus demand forecast | `rt-cons`, `load-plan`, `uecm` |
 | Actual generation | `rt-gen`, `rt-gen-bulk` |
 | Generation plans | `kgup`, `kgup-v1`, `kudup`, `dpp-bulk` |
+| Consumption plan | `kgtp` |
 | Settlement generation | `uevm` |
-| Market volumes | `dam-clearing`, `idm-qty` (raw bid/ask swapped by EPİAŞ, corrected in the DataFrame from 1.4.1), `bi-long`, `bi-short` |
-| Outage and maintenance notices | `mms` (until 2027), then `epdbp`: `EPDBP().messages(...)` (experimental, separate client) |
+| Installed capacity and storage | `installed-capacity`, `hydro-installed-capacity`, `storage-capacity` |
+| Water in dams (Türkiye total) | `dams-active-water`, `dams-water-energy` |
+| Market volumes | `dam-clearing`, `idm-qty` (raw bid/ask swapped by EPİAŞ, corrected in the DataFrame from 1.4.1), `bi-long`, `bi-short`, `bi-public-private`; market totals only since 2027-01-01 |
+| Outage and maintenance notices | `epdbp` (`mms` is no longer served): `EPDBP().messages(...)` (experimental, separate client) |
 | Natural gas | Search `gas`; inspect the matching `ng-*` calls |
 
 ## IDs are endpoint-specific

@@ -4,6 +4,7 @@ from __future__ import annotations
 from eptr2.main import EPTR2
 
 __all__ = [
+    "get_ng_domestic_consumption",
     "get_ng_tr_actual_entry_amount",
     "get_ng_tr_actual_exit_amount",
     "get_ng_tr_bilateral_transfer",
@@ -20,6 +21,24 @@ __all__ = [
     "get_ng_tr_stock_amount",
     "get_ng_tr_storage_facility_list",
 ]
+
+def get_ng_domestic_consumption(start_date: str, end_date: str, eptr: EPTR2 | None = None, **kwargs):
+    """Domestic Consumption / Yurt İçi Tüketim Miktarı
+
+    Category: NG
+
+    EN (Domestic Consumption):
+        Domestic natural gas consumption reported by BOTAŞ (Sm³).
+
+    TR (Yurt İçi Tüketim Miktarı):
+        BOTAŞ tarafından bildirilen yurt içi doğal gaz tüketim miktarı (Sm³).
+
+    Reference: https://seffaflik.epias.com.tr/natural-gas-service/technical/tr/index.html
+    """
+    if eptr is None:
+        eptr = EPTR2()
+    return eptr.call("ng-domestic-consumption", start_date=start_date, end_date=end_date, **kwargs)
+
 
 def get_ng_tr_actual_entry_amount(start_date: str, end_date: str, point_id: str | int | None = None, eptr: EPTR2 | None = None, **kwargs):
     """Entry Amount / Fiili Gerçekleşme Giriş Miktarı

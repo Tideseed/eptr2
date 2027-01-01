@@ -55,8 +55,8 @@ So a response is kept only when the request's last date is outside the call's **
 |---|---|
 | most calls | end date + 2 days |
 | real-time generation per plant or organization (`rt-gen`, `rt-gen-bulk`, `ren-rt-gen`, `gen-org`), DGP instructions (`bpm-*`) | end date + 5 days |
-| per-organization matchings (`dam-clearing`, `idm-qty`, `bi-long`, `bi-short`), `capacity-demand`, `line-capacities` | end date + 6 days |
-| production plans (`kgup`, `kgup-v1`, `eak`, `dpp-bulk`, `kudup`); natural gas realizations and transmission actuals | end date + 9 days |
+| matchings (`dam-clearing`, `idm-qty`, `bi-long`, `bi-short`, `bi-public-private`), `capacity-demand`, `line-capacities` | end date + 6 days |
+| production and consumption plans (`kgup`, `kgup-v1`, `kgtp`, `eak`, `dpp-bulk`, `kudup`); natural gas realizations and transmission actuals | end date + 9 days |
 | `bi-euas` | end date + 120 days |
 | settlement-month data: `uevm`, `uecm`, `imb-qty`, `imb-vol`, `imb-qty-g`, `imb-org-list`, `ren-ul-gen`, `ren-uevm`, `iskk`, and alike (`st-uecm`, `su-uecm`, consumption breakdowns, eligible consumers, YEKDEM costs, meter volumes, market quantities, congestion cost, natural gas imbalance) | end of the month + 45 days |
 | outage lists (`planned-outages`, `unplanned-outages`) | end of the month + 9 days |
@@ -99,26 +99,37 @@ from eptr2 import EPTR2
 from eptr2.archive import fill_archive
 
 eptr = EPTR2(use_dotenv=True, recycle_tgt=True)
-summary = fill_archive("idm-qty", "2025-01-01", "2026-11-30", eptr=eptr, org_id=123)
+summary = fill_archive("kgup", "2025-01-01", "2026-11-30", eptr=eptr, org_id=123)
 # {'archived': 0, 'stored': 23, 'empty': 0, 'not_settled': 0, 'failed': 0, 'requests': 23, 'stopped': None, ...}
 ```
 
 The same from the command line (progress on stderr, the summary as JSON on stdout):
 
 ```bash
-eptr2 archive fill idm-qty --start-date 2025-01-01 --end-date 2026-11-30 -p org_id=123
+eptr2 archive fill kgup --start-date 2025-01-01 --end-date 2026-11-30 -p org_id=123
 eptr2 archive info
 ```
 
 - **Request size:** by month where the call allows it (`by="month"`), else by day; `by="day"` forces days. A month only partly inside the range, or not settled yet, goes day by day. Calls with a single date (`rt-gen-bulk`, `dpp-bulk`, `bpm-orders`, `interim-mcp`) go by day; monthly calls (`period`) and the monthly lists taking a start date (`uevcb-list-bulk` and alike) by month. `idm-log` goes by day (EPİAŞ rejects a month), and if EPİAŞ rejects a month of another call (HTTP 400), the rest of the run goes by day.
 - **Resuming:** run it again. Archived requests are skipped without network; a run stops after 3 consecutive failed requests (`max_errors`), after `max_requests` requests if given, or on Ctrl-C, and returns its summary either way.
 - **Settle windows:** requests inside the call's window are counted as `not_settled` and not fetched. Run the fill again later to add them.
-- **Empty answers:** a settled request with no records (an organization without trades that month) is not archived, but recorded so a later fill skips it; `recheck_empty=True` (`--recheck-empty`) asks again. `archive_info` counts them as `empty_checked`.
+- **Empty answers:** a settled request with no records (an organization without a plan that month) is not archived, but recorded so a later fill skips it; `recheck_empty=True` (`--recheck-empty`) asks again. `archive_info` counts them as `empty_checked`.
 - **Refreshing:** `overwrite=True` (`--overwrite`) refetches every request. `EPTR2_ARCHIVE_OVERWRITE` does not apply to a fill.
 - **Not fillable:** calls without a date parameter, `supply-demand` (`date_time`), the natural gas VGP period calls and `NEVER_ARCHIVE` calls; these raise `ValueError` before any request.
-- **Many organizations:** loop over the organization ids, for example from `dam-clearing-org-list`. Each organization is its own request, so a full history of every organization is many requests: use `pause` and `max_requests` to spread it out.
+- **Many organizations:** loop over the organization ids, for example from `gen-org`. Each organization is its own request, so a full history of every organization is many requests: use `pause` and `max_requests` to spread it out.
 
 `eptr2 archive clear --call-key KEY` (or `--all`) deletes rows. The MCP server has `get_eptr2_archive_info` and `fill_eptr2_archive` (20 requests per tool call by default; call again to continue).
+
+## Data EPİAŞ stopped serving
+
+On 2027-01-01 EPİAŞ removed 28 calls and began to ignore `org_id` in `dam-clearing`, `idm-qty`, `bi-long` and `bi-short` (see [Available API Calls](api-calls.md#calls-epias-stopped-serving)). For these requests:
+
+- responses archived before that day are still returned, without network or login
+- rows fetched on or after that day are ignored, because they hold the whole market's figures
+- responses forced with `allow_discontinued=True` are not archived
+- `fill_archive` stops at the first one that is not archived
+
+Keep a copy of an archive that holds such data: it cannot be fetched again.
 
 ## Size
 
@@ -128,7 +139,6 @@ Responses are kept compressed. As a guide, measured on October 2026:
 |---|---|
 | hourly market-wide series (`mcp`, `smp`, `rt-cons`) | about 70–110 KB each |
 | real-time generation by source (`rt-gen`) | about 600 KB |
-| GİP matching of one organization (`idm-qty` with `org_id`) | about 85 KB |
 | GİP trade log (`idm-log`) | about 100 MB |
 
 There is no size limit: the archive only adds the convenience of keeping what you fetch, and grows with what you request. A year of market-wide data plus per-organization series is a few hundred MB at most, which SQLite handles without trouble. To shrink it, delete rows with `clear_archive`.

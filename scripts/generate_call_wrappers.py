@@ -33,6 +33,8 @@ GROUP_TO_MODULE = {
     (None, "consumption"): "consumption",
     (None, "dam"): "dam",
     (None, "dams"): "dams",
+    (None, "dsi"): "dams",
+    (None, "electricity-storage"): "generation",
     (None, "electricity-service"): "general",
     (None, "general-data"): "general",  # merged with electricity-service
     (None, "generation"): "generation",

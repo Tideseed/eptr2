@@ -1028,10 +1028,10 @@ def temp_calculate_draft_unit_kupst_cost(
     """
     .. deprecated:: 1.3.2
         Use :func:`calculate_unit_kupst_cost_by_contract` instead.
-        This function will be removed in eptr2 1.5.0.
+        This function will be removed in eptr2 1.6.0.
     """
     warnings.warn(
-        "temp_calculate_draft_unit_kupst_cost is deprecated and will be removed in eptr2 1.5.0. "
+        "temp_calculate_draft_unit_kupst_cost is deprecated and will be removed in eptr2 1.6.0. "
         "Use calculate_unit_kupst_cost_by_contract instead.",
         DeprecationWarning,
         stacklevel=2,
@@ -1597,8 +1597,10 @@ def calculate_unit_imbalance_price_2026(
         - If SMP > MCP, applied to negative imbalance price
         - If MCP > SMP, applied to positive imbalance price
     ceil_margin : float or None, default None (newest row, 0.05 so far)
-        Additional margin (5%) applied when either MCP is at ceil_price or SMP is at
-        smp_ceil_price, only to negative imbalance price.
+        Additional margin (5%) applied when MCP is at ceil_price, only to negative
+        imbalance price. Where MCP and SMP share one ceiling (hours before 2027-01-01),
+        SMP at the ceiling also triggers it; with a separate SMP ceiling it does not
+        (DUY Art. 110/1, RG 31/12/2026 No. 33477, 5th repeated issue).
     sd_sign : int or None, optional
         System imbalance direction, needed when MCP == SMP (equal prices do not
         reveal the direction, and assuming a balanced system understates the
@@ -1745,8 +1747,9 @@ def calculate_unit_imbalance_price_2026(
         neg_margin = low_margin
         pos_margin = low_margin
 
-    ## Either price at its own ceiling
-    if mcp >= ceil_price or smp >= smp_ceil_price:
+    ## From 2027-01-01 only MCP at the day-ahead ceiling (AFL_GÖP, DUY Art. 110/1);
+    ## while both prices had one ceiling, either price at it
+    if mcp >= ceil_price or (smp_ceil_price == ceil_price and smp >= ceil_price):
         neg_imb_mult = 1 + ceil_margin
     else:
         neg_imb_mult = 1
@@ -2849,13 +2852,13 @@ def calculate_imbalance_cost_list(
     """
     .. deprecated:: 1.3.3
         Use :func:`calculate_imbalance_costs` (or :func:`calculate_unit_imbalance_cost` per hour) instead.
-        This function will be removed in eptr2 1.5.0.
+        This function will be removed in eptr2 1.6.0.
 
     Calculates imbalance costs for a given forecast and actual values.
     Imbalance dampening reduces imbalance costs by the given rate (<1). It is used to emulate balance responsible party (DSG) effect.
     """
     warnings.warn(
-        "calculate_imbalance_cost_list is deprecated and will be removed in eptr2 1.5.0. "
+        "calculate_imbalance_cost_list is deprecated and will be removed in eptr2 1.6.0. "
         "Use calculate_imbalance_costs (or calculate_unit_imbalance_cost per hour) instead.",
         DeprecationWarning,
         stacklevel=2,
@@ -2901,12 +2904,12 @@ def calculate_diff_costs_list(
     """
     .. deprecated:: 1.3.3
         Use :func:`calculate_imbalance_costs` instead.
-        This function will be removed in eptr2 1.5.0.
+        This function will be removed in eptr2 1.6.0.
 
     Wrapper function to calculate all costs related to the difference between actual and forecasted values.
     """
     warnings.warn(
-        "calculate_diff_costs_list is deprecated and will be removed in eptr2 1.5.0. "
+        "calculate_diff_costs_list is deprecated and will be removed in eptr2 1.6.0. "
         "Use calculate_imbalance_costs instead.",
         DeprecationWarning,
         stacklevel=2,
@@ -2953,12 +2956,12 @@ def calculate_imbalance_cost_values_list_pre_2026(mcp: list, smp: list):
     """
     .. deprecated:: 1.3.3
         Use :func:`calculate_unit_imbalance_cost` per hour (or :func:`calculate_imbalance_prices`) instead.
-        This function will be removed in eptr2 1.5.0.
+        This function will be removed in eptr2 1.6.0.
 
     Calculates imbalance costs relative to day-ahead prices (MCP) for positive and negative imbalances
     """
     warnings.warn(
-        "calculate_imbalance_cost_values_list_pre_2026 is deprecated and will be removed in eptr2 1.5.0. "
+        "calculate_imbalance_cost_values_list_pre_2026 is deprecated and will be removed in eptr2 1.6.0. "
         "Use calculate_unit_imbalance_cost per hour instead.",
         DeprecationWarning,
         stacklevel=2,
@@ -2980,10 +2983,10 @@ def temp_get_draft_kupst_tolerance(source: str):
     """
     .. deprecated:: 1.3.2
         Use :func:`get_kupst_tolerance_by_contract` instead.
-        This function will be removed in eptr2 1.5.0.
+        This function will be removed in eptr2 1.6.0.
     """
     warnings.warn(
-        "temp_get_draft_kupst_tolerance is deprecated and will be removed in eptr2 1.5.0. "
+        "temp_get_draft_kupst_tolerance is deprecated and will be removed in eptr2 1.6.0. "
         "Use get_kupst_tolerance_by_contract instead.",
         DeprecationWarning,
         stacklevel=2,
@@ -3006,10 +3009,10 @@ def temp_calculate_imbalance_price_and_costs_new(
     """
     .. deprecated:: 1.3.2
         Use :func:`calculate_unit_price_and_costs` instead.
-        This function will be removed in eptr2 1.5.0.
+        This function will be removed in eptr2 1.6.0.
     """
     warnings.warn(
-        "temp_calculate_imbalance_price_and_costs_new is deprecated and will be removed in eptr2 1.5.0. "
+        "temp_calculate_imbalance_price_and_costs_new is deprecated and will be removed in eptr2 1.6.0. "
         "Use calculate_unit_price_and_costs instead.",
         DeprecationWarning,
         stacklevel=2,
@@ -3043,7 +3046,7 @@ def calculate_imbalance_price_and_costs_2026(
     """
     .. deprecated:: 1.3.3
         Use :func:`calculate_unit_price_and_costs` instead.
-        This function will be removed in eptr2 1.5.0.
+        This function will be removed in eptr2 1.6.0.
 
     Function to calculate imbalance prices based on new regulation (2026)
 
@@ -3055,11 +3058,11 @@ def calculate_imbalance_price_and_costs_2026(
     B: Reference price for positive imbalance price calculation (100 TL/MWh)
     low_margin: Margin for the opposite side of the imbalance (3%)
     high_margin: Margin for the same side of the imbalance (6%)
-    ceil_margin: Additional margin applied when mcp or smp is at its ceiling (5%)
+    ceil_margin: Additional margin applied when mcp is at its ceiling, or smp where both share one (5%)
     regulation: Direction of system regulation ("up", "down", "balanced") when mcp == smp
     """
     warnings.warn(
-        "calculate_imbalance_price_and_costs_2026 is deprecated and will be removed in eptr2 1.5.0. "
+        "calculate_imbalance_price_and_costs_2026 is deprecated and will be removed in eptr2 1.6.0. "
         "Use calculate_unit_price_and_costs instead.",
         DeprecationWarning,
         stacklevel=2,
@@ -3089,12 +3092,12 @@ def calculate_imbalance_prices_list_pre_2026(mcp: list, smp: list):
     """
     .. deprecated:: 1.3.3
         Use :func:`calculate_unit_imbalance_cost` per hour (or :func:`calculate_imbalance_prices`) instead.
-        This function will be removed in eptr2 1.5.0.
+        This function will be removed in eptr2 1.6.0.
 
     Calculates imbalance prices for positive and negative imbalances
     """
     warnings.warn(
-        "calculate_imbalance_prices_list_pre_2026 is deprecated and will be removed in eptr2 1.5.0. "
+        "calculate_imbalance_prices_list_pre_2026 is deprecated and will be removed in eptr2 1.6.0. "
         "Use calculate_imbalance_prices instead.",
         DeprecationWarning,
         stacklevel=2,
@@ -3122,7 +3125,7 @@ def calculate_kupst_cost_list(
     """
     .. deprecated:: 1.3.3
         Use :func:`calculate_imbalance_costs` (or :func:`calculate_kupst_cost` per hour) instead.
-        This function will be removed in eptr2 1.5.0.
+        This function will be removed in eptr2 1.6.0.
 
     Calculate KUPST (Production Plan Deviation Cost) for multiple periods.
 
@@ -3187,7 +3190,7 @@ def calculate_kupst_cost_list(
     """
 
     warnings.warn(
-        "calculate_kupst_cost_list is deprecated and will be removed in eptr2 1.5.0. "
+        "calculate_kupst_cost_list is deprecated and will be removed in eptr2 1.6.0. "
         "Use calculate_imbalance_costs (or calculate_kupst_cost per hour) instead.",
         DeprecationWarning,
         stacklevel=2,

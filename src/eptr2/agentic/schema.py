@@ -82,7 +82,7 @@ def _function_entry(func, module_name: str) -> dict:
 def _endpoint_entries() -> dict:
     from eptr2.agentic.discovery import _all_call_info
     from eptr2.mapping.help import get_call_help
-    from eptr2.mapping.publication import get_publication_change
+    from eptr2.mapping.publication import get_discontinued, get_publication_change
     from eptr2.mapping.limits import date_range
     from eptr2.mapping.request import request_spec
     from eptr2.mapping.response import quirks, response_spec
@@ -108,6 +108,9 @@ def _endpoint_entries() -> dict:
         known = quirks(key)
         if known:
             endpoints[key]["quirks"] = known
+        gone = get_discontinued(key)
+        if gone is not None:
+            endpoints[key]["discontinued"] = gone
         change = get_publication_change(key)
         if change is not None:
             endpoints[key]["publication_change"] = change

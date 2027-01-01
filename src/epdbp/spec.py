@@ -9,8 +9,8 @@ send the same requests.
 - :data:`CALLS`: every call with its path, method, parameters, where its records
   are in the response, paging and the dates sent as the end of the day
 
-Experimental: checked on EPİAŞ's test environment. The production service opens
-on 2027-01-01 and its address is not confirmed yet.
+Experimental: checked on the production service, live since 2026-12-31, and on
+EPİAŞ's test environment.
 """
 
 from __future__ import annotations
@@ -23,14 +23,13 @@ END_OF_DAY_FORMAT = "YYYY-MM-DDT23:59:59+03:00"
 API = {
     "name": "Dâhilî Bilgi Platformu (DBP, inside information platform), read service",
     "status": (
-        "experimental: checked on the test environment only; EPİAŞ opens the production service on "
-        "2027-01-01. Use the test environment (epdbp: EPDBP(is_test=True)) until then"
+        "experimental: checked on the production service (live since 2026-12-31, notices published from "
+        "that day on) and on the test environment"
     ),
     "base_url": "https://dahilibilgi.epias.com.tr",
     "base_url_note": (
-        "unverified: the DBP technical document names iip.epias.com.tr and links its swagger.json under "
-        "dahilibilgi.epias.com.tr; neither answered before go-live (epdbp: override the host with "
-        "root_phrase; a service root other than iip-service/ needs an epdbp release)"
+        "verified on 2026-12-31. The production host does not serve the technical document; see `docs` "
+        "(test environment)"
     ),
     "test_base_url": "https://dahilibilgi-prp.epias.com.tr",
     "url": "{base_url}/{path}",
@@ -44,9 +43,9 @@ API = {
         "form_fields": {"username": "registration e-mail", "password": "password"},
         "response": "the ticket granting ticket (TGT) as plain text",
         "note": (
-            "the EPİAŞ Transparency Platform login. The test service accepts a ticket from test_url and "
-            "rejects a production one; whether the production service accepts a ticket from url is "
-            "unverified. Publishing notices (EKYS users) is not part of epdbp"
+            "the EPİAŞ Transparency Platform login. The production service accepts a ticket from url; the "
+            "test service accepts one from test_url and rejects a production one. Publishing notices "
+            "(EKYS users) is not part of epdbp"
         ),
     },
     "post_headers": {"Content-Type": "application/json", "TGT": "<ticket granting ticket>"},

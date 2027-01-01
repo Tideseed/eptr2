@@ -8,6 +8,10 @@ __all__ = [
     "get_eak",
     "get_gen_org",
     "get_gen_uevcb",
+    "get_hydro_installed_capacity",
+    "get_hydro_installed_capacity_pp_list",
+    "get_installed_capacity",
+    "get_kgtp",
     "get_kgup",
     "get_kgup_v1",
     "get_kudup",
@@ -17,6 +21,8 @@ __all__ = [
     "get_region_list",
     "get_rt_gen",
     "get_rt_gen_bulk",
+    "get_storage_capacity",
+    "get_storage_org_list",
     "get_uevcb_list_bulk",
     "get_uevm",
     "get_uevm_pp_list",
@@ -80,6 +86,78 @@ def get_gen_uevcb(org_id: str | int, start_date: str, eptr: EPTR2 | None = None,
     if eptr is None:
         eptr = EPTR2()
     return eptr.call("gen-uevcb", org_id=org_id, start_date=start_date, **kwargs)
+
+
+def get_hydro_installed_capacity(start_date: str, end_date: str, org_id: str | int | None = None, pp_id: str | int | None = None, eptr: EPTR2 | None = None, **kwargs):
+    """Hydroelectric Plant Operating Capacity / Hidroelektrik Santral İşletmedeki Elektriksel Güç
+
+    Category: Üretim
+
+    EN (Hydroelectric Plant Operating Capacity):
+        Operating electrical capacity of hydroelectric plants (MW), one row per plant and day.
+
+    TR (Hidroelektrik Santral İşletmedeki Elektriksel Güç):
+        Hidroelektrik santrallerin işletmedeki elektriksel gücü (MW), santral ve gün bazında.
+
+    Reference: https://seffaflik.epias.com.tr/electricity-service/technical/tr/index.html
+    """
+    if eptr is None:
+        eptr = EPTR2()
+    return eptr.call("hydro-installed-capacity", start_date=start_date, end_date=end_date, org_id=org_id, pp_id=pp_id, **kwargs)
+
+
+def get_hydro_installed_capacity_pp_list(start_date: str, end_date: str, org_id: str | int | None = None, eptr: EPTR2 | None = None, **kwargs):
+    """Hydroelectric Plant Operating Capacity Plant List / Hidroelektrik Santral İşletmedeki Güç Santral Listesi
+
+    Category: Listeleme
+
+    EN (Hydroelectric Plant Operating Capacity Plant List):
+        Power plants and their organizations for the filters of hydro-installed-capacity. EPİAŞ also lists plants that are not hydroelectric.
+
+    TR (Hidroelektrik Santral İşletmedeki Güç Santral Listesi):
+        hydro-installed-capacity çağrısının filtreleri için santraller ve organizasyonları. EPİAŞ hidroelektrik dışındaki santralleri de listeler.
+
+    Reference: https://seffaflik.epias.com.tr/electricity-service/technical/tr/index.html
+    """
+    if eptr is None:
+        eptr = EPTR2()
+    return eptr.call("hydro-installed-capacity-pp-list", start_date=start_date, end_date=end_date, org_id=org_id, **kwargs)
+
+
+def get_installed_capacity(start_date: str, end_date: str, eptr: EPTR2 | None = None, **kwargs):
+    """Installed Capacity / Kurulu Güç
+
+    Category: Üretim
+
+    EN (Installed Capacity):
+        Monthly installed capacity of the power plants in Türkiye by source (MW).
+
+    TR (Kurulu Güç):
+        Türkiye'deki elektrik santrallerinin kaynak bazında aylık kurulu gücü (MW).
+
+    Reference: https://seffaflik.epias.com.tr/electricity-service/technical/tr/index.html
+    """
+    if eptr is None:
+        eptr = EPTR2()
+    return eptr.call("installed-capacity", start_date=start_date, end_date=end_date, **kwargs)
+
+
+def get_kgtp(start_date: str, end_date: str, region: str, org_id: str | int | None = None, uevcb_id: str | int | None = None, eptr: EPTR2 | None = None, **kwargs):
+    """Final Daily Consumption Plan (KGTP / DCP) / Kesinleşmiş Günlük Tüketim Planı (KGTP)
+
+    Category: Üretim Planlama
+
+    EN (Final Daily Consumption Plan (KGTP / DCP)):
+        Hourly consumption plan (MWh) that participants report to the system operator for the next day at the start of the balancing power market. Market total unless an organization or UEVCB is given. Data start in May 2025; earlier hours and hours not published yet have no value.
+
+    TR (Kesinleşmiş Günlük Tüketim Planı (KGTP)):
+        Katılımcıların ertesi gün için öngördüğü ve dengeleme güç piyasasının başlangıcında sistem işletmecisine bildirdiği saatlik tüketim planı (MWh). Organizasyon veya UEVÇB verilmezse piyasa toplamıdır. Veriler Mayıs 2025'te başlar; önceki ve henüz yayımlanmamış saatlerde değer boştur.
+
+    Reference: https://seffaflik.epias.com.tr/electricity-service/technical/tr/index.html
+    """
+    if eptr is None:
+        eptr = EPTR2()
+    return eptr.call("kgtp", start_date=start_date, end_date=end_date, region=region, org_id=org_id, uevcb_id=uevcb_id, **kwargs)
 
 
 def get_kgup(start_date: str, end_date: str, region: str, org_id: str | int | None = None, uevcb_id: str | int | None = None, eptr: EPTR2 | None = None, **kwargs):
@@ -230,6 +308,42 @@ def get_rt_gen_bulk(date: str, pp_ids: list, eptr: EPTR2 | None = None, **kwargs
     if eptr is None:
         eptr = EPTR2()
     return eptr.call("rt-gen-bulk", date=date, pp_ids=pp_ids, **kwargs)
+
+
+def get_storage_capacity(start_date: str, end_date: str, org_id: str | int | None = None, eptr: EPTR2 | None = None, **kwargs):
+    """Electricity Storage Operating Power and Capacity / Elektrik Depolama İşletmedeki Güç ve Kapasite
+
+    Category: Üretim
+
+    EN (Electricity Storage Operating Power and Capacity):
+        Operating power and capacity of electricity storage units by month and unit technology (e.g. LFP).
+
+    TR (Elektrik Depolama İşletmedeki Güç ve Kapasite):
+        Elektrik depolama ünitelerinin işletmedeki gücü ve kapasitesi, ay ve ünite teknolojisi (ör. LFP) bazında.
+
+    Reference: https://seffaflik.epias.com.tr/electricity-service/technical/tr/index.html
+    """
+    if eptr is None:
+        eptr = EPTR2()
+    return eptr.call("storage-capacity", start_date=start_date, end_date=end_date, org_id=org_id, **kwargs)
+
+
+def get_storage_org_list(start_date: str, end_date: str, eptr: EPTR2 | None = None, **kwargs):
+    """Electricity Storage Organization List / Elektrik Depolama Organizasyon Listesi
+
+    Category: Listeleme
+
+    EN (Electricity Storage Organization List):
+        Organizations with electricity storage units (for the filter of storage-capacity).
+
+    TR (Elektrik Depolama Organizasyon Listesi):
+        Elektrik depolama ünitesi olan organizasyonlar (storage-capacity filtresi için).
+
+    Reference: https://seffaflik.epias.com.tr/electricity-service/technical/tr/index.html
+    """
+    if eptr is None:
+        eptr = EPTR2()
+    return eptr.call("storage-org-list", start_date=start_date, end_date=end_date, **kwargs)
 
 
 def get_uevcb_list_bulk(start_date: str, org_ids: list, eptr: EPTR2 | None = None, **kwargs):

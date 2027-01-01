@@ -109,7 +109,7 @@ def _request_cases() -> list[dict]:
             for name, params in variants:
                 given = {p: SAMPLES.get(p, _BY_TYPE.get(PARAM_SPECS[p]["type"])) for p in params}
                 seen.clear()
-                eptr.call(key, **given)
+                eptr.call(key, allow_discontinued=True, **given)
                 cases.append(
                     {
                         "key": key,

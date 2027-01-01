@@ -10,6 +10,21 @@ from __future__ import annotations
 
 CHECKED = "2026-12-27"
 
+## Calls added later, checked in the same way
+CHECKED_LATER = {
+    k: "2027-01-01"
+    for k in (
+        "kgtp",
+        "installed-capacity",
+        "hydro-installed-capacity",
+        "hydro-installed-capacity-pp-list",
+        "storage-capacity",
+        "storage-org-list",
+        "bi-public-private",
+        "ng-domestic-consumption",
+    )
+}
+
 RATE_LIMIT = {
     "requests_per_minute": 80,
     "status": 429,
@@ -46,6 +61,8 @@ MAX_RANGE: dict[str, tuple[int, str] | None] = {
     "rt-gen": (3, "month"),
     "uevm": (3, "month"),
     "kgup-v1": (3, "year"),
+    "kgtp": (3, "year"),
+    "ng-domestic-consumption": (3, "year"),
     "yek-g-expirations": (3, "year"),
     "yek-g-issued": (3, "year"),
     "yek-g-match-price-minmax": (3, "year"),
@@ -100,7 +117,7 @@ def date_range(call_key: str) -> dict | None:
         "start": start,
         "end": end,
         "max": None if limit is None else {"count": limit[0], "unit": limit[1]},
-        "checked": CHECKED,
+        "checked": CHECKED_LATER.get(call_key, CHECKED),
     }
     if call_key in FIRST_DATE:
         out["first_date"] = FIRST_DATE[call_key]

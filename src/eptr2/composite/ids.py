@@ -1,5 +1,5 @@
 from eptr2.main import DEFAULT_COMPOSITE_BACKOFF, DEFAULT_COMPOSITE_RETRIES, DEFAULT_COMPOSITE_TIMEOUT
-from eptr2 import EPTR2
+from eptr2 import EPTR2, TransparencyDiscontinuedError
 from eptr2.composite.periodic_orgs import get_generation_org_and_uevcb_wrapper
 import os
 import logging
@@ -13,8 +13,8 @@ def get_all_important_ids(
 ) -> list[int]:
     """Get all relevant ID lists for a given date/period.
 
-    The GÖP organization list (``dam-clearing-org-list``) is not on the Transparency Platform data list from
-    2027-01-01 (EPDK Decision 14968) and may stop being served.
+    EPİAŞ removed the GÖP organization list (``dam-clearing-org-list``) on 2027-01-01, so the result has no
+    ``dam_clearing_org_list`` unless the local archive holds it for the date.
 
     Args:
         the_date (str): The date for which to retrieve relevant UEVCB IDs in 'YYYY-MM-DD' format.
@@ -41,12 +41,15 @@ def get_all_important_ids(
 
     if verbose:
         logger.info("Fetching day ahead market participants organization list")
-    d["dam_clearing_org_list"] = eptr.call(
-        "dam-clearing-org-list",
-        period=the_date,
-        request_kwargs={"timeout": kwargs.get("timeout", DEFAULT_COMPOSITE_TIMEOUT)},
-        **retry_kwargs,
-    )
+    try:
+        d["dam_clearing_org_list"] = eptr.call(
+            "dam-clearing-org-list",
+            period=the_date,
+            request_kwargs={"timeout": kwargs.get("timeout", DEFAULT_COMPOSITE_TIMEOUT)},
+            **retry_kwargs,
+        )
+    except TransparencyDiscontinuedError as e:
+        logger.warning("No dam_clearing_org_list in the result: %s", e)
 
     if verbose:
         logger.info("Fetching balancing responsible parties list")

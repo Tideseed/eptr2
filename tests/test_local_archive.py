@@ -10,6 +10,7 @@ import pytest
 
 import eptr2.archive as archive
 import eptr2.main as main
+import eptr2.mapping.publication as publication
 from eptr2 import EPTR2, set_archive
 from eptr2.mapping import get_path_map
 from eptr2.mapping import settle
@@ -27,6 +28,8 @@ def _isolate(monkeypatch, tmp_path):
         monkeypatch.setenv(name, "")
         monkeypatch.delenv(name)
     monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "xdg"))
+    ## These tests use org_id calls EPİAŞ stopped serving; blocking them is tested in test_discontinued.py
+    monkeypatch.setattr(publication, "DISCONTINUED", {})
 
 
 class Transport:

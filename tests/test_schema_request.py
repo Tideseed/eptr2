@@ -105,7 +105,7 @@ def test_body_matches_the_schema(schema, client, key):
     given = {p: SAMPLE.get(p, 7) for p in params if p not in req.get("fixed_params", {})}
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        eptr.call(key, **given)
+        eptr.call(key, allow_discontinued=True, **given)
     body = seen["body"]
     assert seen["method"] == ep["call_method"]
 

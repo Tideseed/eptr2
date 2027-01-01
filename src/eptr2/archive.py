@@ -669,6 +669,12 @@ def fill_archive(
         if ctx["hit"] is not None:
             report(label, "archived")
             return True
+        if ctx["discontinued"]:
+            ## The rest of the range would fail (or store other data) in the same way
+            summary["errors"].append(f"{label}: {ctx['discontinued']}")
+            report(label, "failed")
+            summary["stopped"] = "EPİAŞ no longer serves this data"
+            return False
         if not overwrite and not recheck_empty and checked_empty(ctx["settings"], ctx["archive_key"], ctx["settled"]):
             report(label, "empty")
             return True

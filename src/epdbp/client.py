@@ -15,7 +15,7 @@ from epdbp.spec import API, CALLS, PARAMS, dig
 logger = logging.getLogger(__name__)
 
 ## The test login gives a different ticket than production, so the test client keeps
-## its own cache file instead of overwriting eptr2's .eptr2-tgt (until go-live).
+## its own cache file instead of overwriting eptr2's .eptr2-tgt.
 TEST_TGT_FILE = ".epdbp-test-tgt"
 
 ## Start of eptr2's error message for an HTTP 401 answer
@@ -81,11 +81,11 @@ class EPDBP:
     Logs in with the EPİAŞ Transparency Platform credentials (``EPTR_USERNAME`` and
     ``EPTR_PASSWORD``, from the environment or ``.env``), through eptr2's login.
 
-    Experimental: until EPİAŞ opens the production service on 2027-01-01, use
-    ``EPDBP(is_test=True)`` (the DBP test environment). ``root_phrase`` sets another
+    Experimental. Reads the production service (live since 2026-12-31);
+    ``is_test=True`` reads the DBP test environment. ``root_phrase`` sets another
     host (host only, e.g. ``https://dahilibilgi.epias.com.tr``).
 
-    >>> dbp = EPDBP(is_test=True)
+    >>> dbp = EPDBP()
     >>> dbp.messages("2026-12-01", "2026-12-31", event_types=[1])
     """
 
@@ -237,9 +237,8 @@ class EPDBP:
                 res = self._send(transparency_call, call, body)
         except (urllib3.exceptions.MaxRetryError, urllib3.exceptions.NewConnectionError) as e:
             raise ConnectionError(
-                f"Could not reach the Dâhilî Bilgi Platformu at {self.root_phrase} ({e}). epdbp is "
-                "experimental: EPİAŞ opens the production service on 2027-01-01 and its address is not "
-                "confirmed. Use EPDBP(is_test=True) (the DBP test environment), or set root_phrase."
+                f"Could not reach the Dâhilî Bilgi Platformu at {self.root_phrase} ({e}). Check "
+                "the network connection; root_phrase sets another host if EPİAŞ moves the service."
             ) from e
         self.auth.note_request()
         return res

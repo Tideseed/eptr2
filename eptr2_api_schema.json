@@ -55,9 +55,9 @@
       ]
     },
     "response_source": {
-      "electricity-service": "v1.20.1",
-      "natural-gas-service": "v1.3.2",
-      "reporting-service": "v1.4.1"
+      "electricity-service": "v1.28.4",
+      "natural-gas-service": "v1.3.4",
+      "reporting-service": "v1.4.2"
     },
     "test_base_url": "https://seffaflik-prp.epias.com.tr",
     "url": "{base_url}/{call_path}"
@@ -368,7 +368,7 @@
   },
   "date_format": "YYYY-MM-DD (ISO 8601); market timezone is Europe/Istanbul",
   "description": "Machine-readable schema of the eptr2 Python client for the EPIAS Transparency Platform (Turkish electricity and natural gas markets). Generated with `eptr2 schema`; do not edit by hand.",
-  "endpoint_count": 236,
+  "endpoint_count": 246,
   "endpoints": {
     "anc-pf-qty": {
       "call_method": "POST",
@@ -642,6 +642,13 @@
         "en": "Returns the list of basins.",
         "tr": "Havzaların listesini döner."
       },
+      "discontinued": {
+        "alternative": null,
+        "effect": "removed",
+        "notice": "EPİAŞ removed 'basin-list' from the Transparency Platform on 2027-01-01 (HTTP 404).",
+        "since": "2027-01-01",
+        "when_params": null
+      },
       "optional_params": [],
       "request": {
         "fields": {}
@@ -677,6 +684,13 @@
       "desc": {
         "en": "It indicates the monthly totals of bilateral agreements realized between EÜAŞ and Authorized Retail Companies according to the regulated tariff.",
         "tr": "Düzenlemeye tabi tarife kapsamına göre EÜAŞ ile GTŞ’lerin arasında yapılan ikili anlaşmaların aylık toplamlarını göstermektedir."
+      },
+      "discontinued": {
+        "alternative": "bi-public-private (hourly, with EÜAŞ sales)",
+        "effect": "removed",
+        "notice": "EPİAŞ removed 'bi-euas' from the Transparency Platform on 2027-01-01 (HTTP 404). Instead: bi-public-private (hourly, with EÜAŞ sales).",
+        "since": "2027-01-01",
+        "when_params": null
       },
       "optional_params": [],
       "request": {
@@ -743,6 +757,15 @@
         "en": "It indicates the purchased power amount through bilateral power contracts.",
         "tr": "İkili anlaşmalara ait alış miktarları verisidir"
       },
+      "discontinued": {
+        "alternative": "without org_id it returns the market total",
+        "effect": "ignored",
+        "notice": "EPİAŞ no longer serves 'bi-long' with org_id (since 2027-01-01): it ignores org_id and returns the whole market's figures, also for past dates. Instead: without org_id it returns the market total.",
+        "since": "2027-01-01",
+        "when_params": [
+          "org_id"
+        ]
+      },
       "optional_params": [
         "org_id"
       ],
@@ -750,7 +773,7 @@
         "alternative": "the hourly market total (without org_id) stays on the list (row 49)",
         "effective_date": "2027-01-01",
         "kind": "participant",
-        "notice": "'bi-long' with org_id is not on the Transparency Platform data list from 2027-01-01 (EPDK Decision 14968, RG 20/10/2026 No. 33406), and Art. 6/4 of the Transparency Regulation (RG 14/2/2026 No. 33168) bars publishing individual data that identifies a market participant, so EPİAŞ is likely to stop serving it. Instead: the hourly market total (without org_id) stays on the list (row 49). eptr2 keeps the call while EPİAŞ serves it.",
+        "notice": "EPİAŞ no longer serves 'bi-long' with org_id (since 2027-01-01): it ignores org_id and returns the whole market's figures, also for past dates. Instead: without org_id it returns the market total.",
         "source": "EPDK Decision 14968, RG 20/10/2026 No. 33406; Art. 6/4 of the Transparency Regulation (RG 14/2/2026 No. 33168)",
         "when_params": [
           "org_id"
@@ -804,6 +827,86 @@
       },
       "url": "https://seffaflik.epias.com.tr/electricity/electricity-markets/bilateral-contracts/bilateral-contracts-bid-quantity"
     },
+    "bi-public-private": {
+      "call_method": "POST",
+      "call_path": "electricity-service/v1/markets/bilateral-contracts/data/public-private-bilateral-contract-quantity-report",
+      "category": "İA",
+      "date_range": {
+        "checked": "2027-01-01",
+        "end": "end_date",
+        "max": {
+          "count": 1,
+          "unit": "year"
+        },
+        "start": "start_date"
+      },
+      "desc": {
+        "en": "Hourly bilateral contract quantities (MWh): total, private, EÜAŞ sales and other public.",
+        "tr": "Saatlik ikili anlaşma miktarları (MWh): toplam, özel, EÜAŞ satış ve diğer kamu."
+      },
+      "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
+      "required_params": [
+        "start_date",
+        "end_date"
+      ],
+      "response": {
+        "other": {
+          "statistics": {
+            "fields": {
+              "euasSellQuantity": {
+                "type": "number"
+              },
+              "otherPublicQuantity": {
+                "type": "number"
+              },
+              "privateQuantity": {
+                "type": "number"
+              },
+              "totalQuantity": {
+                "type": "number"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "record": {
+          "fields": {
+            "date": {
+              "format": "date-time",
+              "type": "string"
+            },
+            "euasSellQuantity": {
+              "type": "number"
+            },
+            "hour": {
+              "type": "string"
+            },
+            "otherPublicQuantity": {
+              "type": "number"
+            },
+            "privateQuantity": {
+              "type": "number"
+            },
+            "totalQuantity": {
+              "type": "number"
+            }
+          },
+          "type": "object"
+        },
+        "records": "items"
+      },
+      "title": {
+        "en": "Public and Private Bilateral Contract Quantities",
+        "tr": "Kamu-Özel İkili Anlaşma Miktarı Raporu"
+      },
+      "url": "https://seffaflik.epias.com.tr/electricity-service/technical/tr/index.html"
+    },
     "bi-short": {
       "call_method": "POST",
       "call_path": "electricity-service/v1/markets/bilateral-contracts/data/bilateral-contracts-offer-quantity",
@@ -821,6 +924,15 @@
         "en": "It indicates the sold power amount through bilateral power contracts.",
         "tr": "İkili anlaşmalara ait satış miktarları verisidir"
       },
+      "discontinued": {
+        "alternative": "without org_id it returns the market total",
+        "effect": "ignored",
+        "notice": "EPİAŞ no longer serves 'bi-short' with org_id (since 2027-01-01): it ignores org_id and returns the whole market's figures, also for past dates. Instead: without org_id it returns the market total.",
+        "since": "2027-01-01",
+        "when_params": [
+          "org_id"
+        ]
+      },
       "optional_params": [
         "org_id"
       ],
@@ -828,7 +940,7 @@
         "alternative": "the hourly market total (without org_id) stays on the list (row 50)",
         "effective_date": "2027-01-01",
         "kind": "participant",
-        "notice": "'bi-short' with org_id is not on the Transparency Platform data list from 2027-01-01 (EPDK Decision 14968, RG 20/10/2026 No. 33406), and Art. 6/4 of the Transparency Regulation (RG 14/2/2026 No. 33168) bars publishing individual data that identifies a market participant, so EPİAŞ is likely to stop serving it. Instead: the hourly market total (without org_id) stays on the list (row 50). eptr2 keeps the call while EPİAŞ serves it.",
+        "notice": "EPİAŞ no longer serves 'bi-short' with org_id (since 2027-01-01): it ignores org_id and returns the whole market's figures, also for past dates. Instead: without org_id it returns the market total.",
         "source": "EPDK Decision 14968, RG 20/10/2026 No. 33406; Art. 6/4 of the Transparency Regulation (RG 14/2/2026 No. 33168)",
         "when_params": [
           "org_id"
@@ -1476,6 +1588,13 @@
         "en": "",
         "tr": ""
       },
+      "discontinued": {
+        "alternative": null,
+        "effect": "removed",
+        "notice": "EPİAŞ removed 'consumer-breakdown' from the Transparency Platform on 2027-01-01 (HTTP 404).",
+        "since": "2027-01-01",
+        "when_params": null
+      },
       "optional_params": [
         "province_id",
         "profile_group_id"
@@ -1484,7 +1603,7 @@
         "alternative": "consumer counts by province and profile group are not on the list; the eligible consumer count (row 78) stays",
         "effective_date": "2027-01-01",
         "kind": "not_listed",
-        "notice": "'consumer-breakdown' is not on the Transparency Platform data list from 2027-01-01 (EPDK Decision 14968, RG 20/10/2026 No. 33406); publishing it is no longer required and EPİAŞ may stop serving it. Instead: consumer counts by province and profile group are not on the list; the eligible consumer count (row 78) stays. eptr2 keeps the call while EPİAŞ serves it.",
+        "notice": "EPİAŞ removed 'consumer-breakdown' from the Transparency Platform on 2027-01-01 (HTTP 404).",
         "source": "EPDK Decision 14968, RG 20/10/2026 No. 33406",
         "when_params": null
       },
@@ -1543,6 +1662,13 @@
         "en": "",
         "tr": ""
       },
+      "discontinued": {
+        "alternative": null,
+        "effect": "removed",
+        "notice": "EPİAŞ removed 'consumption-breakdown' from the Transparency Platform on 2027-01-01 (HTTP 404).",
+        "since": "2027-01-01",
+        "when_params": null
+      },
       "optional_params": [
         "province_id",
         "profile_group_id"
@@ -1551,7 +1677,7 @@
         "alternative": "consumption by province and profile group is not on the list; UEÇM (row 73) and eligible consumer consumption (row 79) stay",
         "effective_date": "2027-01-01",
         "kind": "not_listed",
-        "notice": "'consumption-breakdown' is not on the Transparency Platform data list from 2027-01-01 (EPDK Decision 14968, RG 20/10/2026 No. 33406); publishing it is no longer required and EPİAŞ may stop serving it. Instead: consumption by province and profile group is not on the list; UEÇM (row 73) and eligible consumer consumption (row 79) stay. eptr2 keeps the call while EPİAŞ serves it.",
+        "notice": "EPİAŞ removed 'consumption-breakdown' from the Transparency Platform on 2027-01-01 (HTTP 404).",
         "source": "EPDK Decision 14968, RG 20/10/2026 No. 33406",
         "when_params": null
       },
@@ -1828,6 +1954,15 @@
         "en": "Hourly aggregate cleared order quantity.",
         "tr": "Gün Öncesi Piyasası'nda eşleşen tekliflerin saatlik toplam miktardır."
       },
+      "discontinued": {
+        "alternative": "without org_id it returns the market total",
+        "effect": "ignored",
+        "notice": "EPİAŞ no longer serves 'dam-clearing' with org_id (since 2027-01-01): it ignores org_id and returns the whole market's figures, also for past dates. Instead: without org_id it returns the market total.",
+        "since": "2027-01-01",
+        "when_params": [
+          "org_id"
+        ]
+      },
       "optional_params": [
         "org_id"
       ],
@@ -1835,7 +1970,7 @@
         "alternative": "the market total (without org_id) stays on the list (row 11)",
         "effective_date": "2027-01-01",
         "kind": "participant",
-        "notice": "'dam-clearing' with org_id is not on the Transparency Platform data list from 2027-01-01 (EPDK Decision 14968, RG 20/10/2026 No. 33406), and Art. 6/4 of the Transparency Regulation (RG 14/2/2026 No. 33168) bars publishing individual data that identifies a market participant, so EPİAŞ is likely to stop serving it. Instead: the market total (without org_id) stays on the list (row 11). eptr2 keeps the call while EPİAŞ serves it.",
+        "notice": "EPİAŞ no longer serves 'dam-clearing' with org_id (since 2027-01-01): it ignores org_id and returns the whole market's figures, also for past dates. Instead: without org_id it returns the market total.",
         "source": "EPDK Decision 14968, RG 20/10/2026 No. 33406; Art. 6/4 of the Transparency Regulation (RG 14/2/2026 No. 33168)",
         "when_params": [
           "org_id"
@@ -1904,12 +2039,19 @@
         "en": "Lists organizations for the DAM Clearing Quantity Data Listing Service.",
         "tr": "Göp Eşleşme Miktarı Organizasyon Listeleme."
       },
+      "discontinued": {
+        "alternative": null,
+        "effect": "removed",
+        "notice": "EPİAŞ removed 'dam-clearing-org-list' from the Transparency Platform on 2027-01-01 (HTTP 404).",
+        "since": "2027-01-01",
+        "when_params": null
+      },
       "optional_params": [],
       "publication_change": {
         "alternative": "only market totals of GÖP matching stay on the list (row 11)",
         "effective_date": "2027-01-01",
         "kind": "participant",
-        "notice": "'dam-clearing-org-list' is not on the Transparency Platform data list from 2027-01-01 (EPDK Decision 14968, RG 20/10/2026 No. 33406), and Art. 6/4 of the Transparency Regulation (RG 14/2/2026 No. 33168) bars publishing individual data that identifies a market participant, so EPİAŞ is likely to stop serving it. Instead: only market totals of GÖP matching stay on the list (row 11). eptr2 keeps the call while EPİAŞ serves it.",
+        "notice": "EPİAŞ removed 'dam-clearing-org-list' from the Transparency Platform on 2027-01-01 (HTTP 404).",
         "source": "EPDK Decision 14968, RG 20/10/2026 No. 33406; Art. 6/4 of the Transparency Regulation (RG 14/2/2026 No. 33168)",
         "when_params": null
       },
@@ -2264,6 +2406,13 @@
         "en": "Returns the list of dams.",
         "tr": "Barajların listesini döner."
       },
+      "discontinued": {
+        "alternative": null,
+        "effect": "removed",
+        "notice": "EPİAŞ removed 'dam-list' from the Transparency Platform on 2027-01-01 (HTTP 404).",
+        "since": "2027-01-01",
+        "when_params": null
+      },
       "optional_params": [
         "basin_name"
       ],
@@ -2423,6 +2572,13 @@
         "en": "The percentage of volume between the maximum and minimum operating levels of a dam. Formula: Active Occupancy= [( Volume Corresponding to the Level on the Relevant Date - Minimum Volume ) / ( Maximum Volume - Minimum Volume )] *100. Data is finalized as of 17:00.",
         "tr": "Bir barajın maksimum ve minimum işletme seviyeleri arasındaki hacimin yüzdesidir. Formül: Aktif Doluluk= [( İlgili Tarihteki Seviyeye Karşılık Gelen Hacim – Minimum Hacim ) / ( Maksimum Hacim – Minimum Hacim )] * 100. Veriler saat 17:00 itibariyle nihai halini almaktadır."
       },
+      "discontinued": {
+        "alternative": "dams-active-water (Türkiye total)",
+        "effect": "removed",
+        "notice": "EPİAŞ removed 'dams-active-fullness' from the Transparency Platform on 2027-01-01 (HTTP 404). Instead: dams-active-water (Türkiye total).",
+        "since": "2027-01-01",
+        "when_params": null
+      },
       "optional_params": [
         "basin_name",
         "dam_name"
@@ -2431,7 +2587,7 @@
         "alternative": "the list keeps only the Türkiye total (row 102); this call returns one row per dam, with or without basin_name/dam_name",
         "effective_date": "2027-01-01",
         "kind": "aggregated",
-        "notice": "'dams-active-fullness' is not on the Transparency Platform data list from 2027-01-01 at this level of detail (EPDK Decision 14968, RG 20/10/2026 No. 33406); EPİAŞ may stop serving it. Instead: the list keeps only the Türkiye total (row 102); this call returns one row per dam, with or without basin_name/dam_name. eptr2 keeps the call while EPİAŞ serves it.",
+        "notice": "EPİAŞ removed 'dams-active-fullness' from the Transparency Platform on 2027-01-01 (HTTP 404). Instead: dams-active-water (Türkiye total).",
         "source": "EPDK Decision 14968, RG 20/10/2026 No. 33406",
         "when_params": null
       },
@@ -2490,6 +2646,13 @@
         "en": "The volume between the minimum volume and minimum operating levels of a dam at the relevant date. Data is finalized at 17:00.",
         "tr": "Bir barajın ilgili tarihteki seviyeye karşılık gelen hacmi ve minimum işletme seviyeleri arasındaki hacimdir. Veriler saat 17:00 itibariyle nihai halini almaktadır."
       },
+      "discontinued": {
+        "alternative": "dams-active-water (Türkiye total)",
+        "effect": "removed",
+        "notice": "EPİAŞ removed 'dams-active-volume' from the Transparency Platform on 2027-01-01 (HTTP 404). Instead: dams-active-water (Türkiye total).",
+        "since": "2027-01-01",
+        "when_params": null
+      },
       "optional_params": [
         "basin_name",
         "dam_name"
@@ -2498,7 +2661,7 @@
         "alternative": "the list keeps only the Türkiye total (row 102); this call returns one row per dam, with or without basin_name/dam_name",
         "effective_date": "2027-01-01",
         "kind": "aggregated",
-        "notice": "'dams-active-volume' is not on the Transparency Platform data list from 2027-01-01 at this level of detail (EPDK Decision 14968, RG 20/10/2026 No. 33406); EPİAŞ may stop serving it. Instead: the list keeps only the Türkiye total (row 102); this call returns one row per dam, with or without basin_name/dam_name. eptr2 keeps the call while EPİAŞ serves it.",
+        "notice": "EPİAŞ removed 'dams-active-volume' from the Transparency Platform on 2027-01-01 (HTTP 404). Instead: dams-active-water (Türkiye total).",
         "source": "EPDK Decision 14968, RG 20/10/2026 No. 33406",
         "when_params": null
       },
@@ -2549,6 +2712,46 @@
       },
       "url": "https://seffaflik.epias.com.tr/electricity/dams/active-volume"
     },
+    "dams-active-water": {
+      "call_method": "GET",
+      "call_path": "electricity-service/v1/dsi/data/active-water",
+      "category": "Barajlar",
+      "desc": {
+        "en": "Active occupancy rate and active water amount of Türkiye's dams in total for the latest date (source DSİ). Empty while EPİAŞ has no data.",
+        "tr": "Türkiye toplamı için en son tarihe ait aktif doluluk oranı ve aktif su miktarı (kaynak DSİ). Veri yoksa sonuç boştur."
+      },
+      "optional_params": [],
+      "request": {
+        "fields": {}
+      },
+      "required_params": [],
+      "response": {
+        "record": {
+          "fields": {
+            "activeOccupancyRate": {
+              "desc": "Active storage ratio",
+              "type": "number"
+            },
+            "activeWaterAmount": {
+              "desc": "Active water volume",
+              "type": "number"
+            },
+            "date": {
+              "desc": "Date value formatted like `2023-01-01T00:00:00+03:00`",
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "records": null
+      },
+      "title": {
+        "en": "Active Occupancy Rate and Active Water Amount (Türkiye)",
+        "tr": "Aktif Doluluk Oranı ve Aktif Su Miktarı (Türkiye)"
+      },
+      "url": "https://seffaflik.epias.com.tr/electricity-service/technical/tr/index.html"
+    },
     "dams-daily-level": {
       "call_method": "POST",
       "call_path": "electricity-service/v1/dams/data/daily-kot",
@@ -2556,6 +2759,13 @@
       "desc": {
         "en": "Indicates the water height of the dam on the relevant day. The data is finalized as of 5 pm.",
         "tr": "Barajın ilgili gündeki su yüksekliğini belirtir. Veriler saat 17:00 itibariyle nihai halini almaktadır."
+      },
+      "discontinued": {
+        "alternative": null,
+        "effect": "removed",
+        "notice": "EPİAŞ removed 'dams-daily-level' from the Transparency Platform on 2027-01-01 (HTTP 404).",
+        "since": "2027-01-01",
+        "when_params": null
       },
       "optional_params": [
         "basin_name",
@@ -2565,7 +2775,7 @@
         "alternative": "dam data on the list are Türkiye totals: active fullness and volume (row 102) and water energy provision (row 103)",
         "effective_date": "2027-01-01",
         "kind": "not_listed",
-        "notice": "'dams-daily-level' is not on the Transparency Platform data list from 2027-01-01 (EPDK Decision 14968, RG 20/10/2026 No. 33406); publishing it is no longer required and EPİAŞ may stop serving it. Instead: dam data on the list are Türkiye totals: active fullness and volume (row 102) and water energy provision (row 103). eptr2 keeps the call while EPİAŞ serves it.",
+        "notice": "EPİAŞ removed 'dams-daily-level' from the Transparency Platform on 2027-01-01 (HTTP 404).",
         "source": "EPDK Decision 14968, RG 20/10/2026 No. 33406",
         "when_params": null
       },
@@ -2620,6 +2830,13 @@
         "en": "The volume corresponding to the level of a dam at the relevant date. Data is finalized at 17:00.",
         "tr": "Bir barajın ilgili tarihteki seviyesine karşılık gelen hacimdir. Veriler saat 17:00 itibariyle nihai halini almaktadır."
       },
+      "discontinued": {
+        "alternative": null,
+        "effect": "removed",
+        "notice": "EPİAŞ removed 'dams-daily-volume' from the Transparency Platform on 2027-01-01 (HTTP 404).",
+        "since": "2027-01-01",
+        "when_params": null
+      },
       "optional_params": [
         "basin_name",
         "dam_name"
@@ -2628,7 +2845,7 @@
         "alternative": "dam data on the list are Türkiye totals: active fullness and volume (row 102) and water energy provision (row 103)",
         "effective_date": "2027-01-01",
         "kind": "not_listed",
-        "notice": "'dams-daily-volume' is not on the Transparency Platform data list from 2027-01-01 (EPDK Decision 14968, RG 20/10/2026 No. 33406); publishing it is no longer required and EPİAŞ may stop serving it. Instead: dam data on the list are Türkiye totals: active fullness and volume (row 102) and water energy provision (row 103). eptr2 keeps the call while EPİAŞ serves it.",
+        "notice": "EPİAŞ removed 'dams-daily-volume' from the Transparency Platform on 2027-01-01 (HTTP 404).",
         "source": "EPDK Decision 14968, RG 20/10/2026 No. 33406",
         "when_params": null
       },
@@ -2683,6 +2900,13 @@
         "en": "It shows the amount of water passing through the unit in the relevant dam and the installed power of the dam.",
         "tr": "İlgili barajda üniteden geçen suyun miktarını ve barajın kurulu gücünü gösterir."
       },
+      "discontinued": {
+        "alternative": null,
+        "effect": "removed",
+        "notice": "EPİAŞ removed 'dams-info' from the Transparency Platform on 2027-01-01 (HTTP 404).",
+        "since": "2027-01-01",
+        "when_params": null
+      },
       "optional_params": [
         "basin_name",
         "dam_name"
@@ -2691,7 +2915,7 @@
         "alternative": "dam data on the list are Türkiye totals: active fullness and volume (row 102) and water energy provision (row 103)",
         "effective_date": "2027-01-01",
         "kind": "not_listed",
-        "notice": "'dams-info' is not on the Transparency Platform data list from 2027-01-01 (EPDK Decision 14968, RG 20/10/2026 No. 33406); publishing it is no longer required and EPİAŞ may stop serving it. Instead: dam data on the list are Türkiye totals: active fullness and volume (row 102) and water energy provision (row 103). eptr2 keeps the call while EPİAŞ serves it.",
+        "notice": "EPİAŞ removed 'dams-info' from the Transparency Platform on 2027-01-01 (HTTP 404).",
         "source": "EPDK Decision 14968, RG 20/10/2026 No. 33406",
         "when_params": null
       },
@@ -2753,6 +2977,13 @@
         "en": "Indicates the minimum and maximum water level of the dam.",
         "tr": "İlgili barajın maximum ve minumum seviyesini gösterir."
       },
+      "discontinued": {
+        "alternative": null,
+        "effect": "removed",
+        "notice": "EPİAŞ removed 'dams-level-minmax' from the Transparency Platform on 2027-01-01 (HTTP 404).",
+        "since": "2027-01-01",
+        "when_params": null
+      },
       "optional_params": [
         "basin_name",
         "dam_name"
@@ -2761,7 +2992,7 @@
         "alternative": "dam data on the list are Türkiye totals: active fullness and volume (row 102) and water energy provision (row 103)",
         "effective_date": "2027-01-01",
         "kind": "not_listed",
-        "notice": "'dams-level-minmax' is not on the Transparency Platform data list from 2027-01-01 (EPDK Decision 14968, RG 20/10/2026 No. 33406); publishing it is no longer required and EPİAŞ may stop serving it. Instead: dam data on the list are Türkiye totals: active fullness and volume (row 102) and water energy provision (row 103). eptr2 keeps the call while EPİAŞ serves it.",
+        "notice": "EPİAŞ removed 'dams-level-minmax' from the Transparency Platform on 2027-01-01 (HTTP 404).",
         "source": "EPDK Decision 14968, RG 20/10/2026 No. 33406",
         "when_params": null
       },
@@ -2819,6 +3050,13 @@
         "en": "It shows the maximum and minimum volume level of the relevant dam.",
         "tr": "İlgili barajın maksimum ve minumum hacim seviyesini gösterir."
       },
+      "discontinued": {
+        "alternative": null,
+        "effect": "removed",
+        "notice": "EPİAŞ removed 'dams-volume-minmax' from the Transparency Platform on 2027-01-01 (HTTP 404).",
+        "since": "2027-01-01",
+        "when_params": null
+      },
       "optional_params": [
         "basin_name",
         "dam_name"
@@ -2827,7 +3065,7 @@
         "alternative": "dam data on the list are Türkiye totals: active fullness and volume (row 102) and water energy provision (row 103)",
         "effective_date": "2027-01-01",
         "kind": "not_listed",
-        "notice": "'dams-volume-minmax' is not on the Transparency Platform data list from 2027-01-01 (EPDK Decision 14968, RG 20/10/2026 No. 33406); publishing it is no longer required and EPİAŞ may stop serving it. Instead: dam data on the list are Türkiye totals: active fullness and volume (row 102) and water energy provision (row 103). eptr2 keeps the call while EPİAŞ serves it.",
+        "notice": "EPİAŞ removed 'dams-volume-minmax' from the Transparency Platform on 2027-01-01 (HTTP 404).",
         "source": "EPDK Decision 14968, RG 20/10/2026 No. 33406",
         "when_params": null
       },
@@ -2877,6 +3115,42 @@
       },
       "url": "https://seffaflik.epias.com.tr/electricity/dams/dam-info/volume"
     },
+    "dams-water-energy": {
+      "call_method": "GET",
+      "call_path": "electricity-service/v1/dsi/data/water-energy-equivalent",
+      "category": "Barajlar",
+      "desc": {
+        "en": "Energy equivalent of the water in Türkiye's dams in total for the latest date (source DSİ). Empty while EPİAŞ has no data.",
+        "tr": "Türkiye toplamı için en son tarihe ait suyun enerji karşılığı (kaynak DSİ). Veri yoksa sonuç boştur."
+      },
+      "optional_params": [],
+      "request": {
+        "fields": {}
+      },
+      "required_params": [],
+      "response": {
+        "record": {
+          "fields": {
+            "date": {
+              "desc": "Date value formatted like `2023-01-01T00:00:00+03:00`",
+              "format": "date-time",
+              "type": "string"
+            },
+            "waterEnergyEquivalent": {
+              "desc": "Energy equivalent of water",
+              "type": "number"
+            }
+          },
+          "type": "object"
+        },
+        "records": null
+      },
+      "title": {
+        "en": "Energy Equivalent of Water (Türkiye)",
+        "tr": "Suyun Enerji Karşılığı (Türkiye)"
+      },
+      "url": "https://seffaflik.epias.com.tr/electricity-service/technical/tr/index.html"
+    },
     "dams-water-energy-provision": {
       "call_method": "POST",
       "call_path": "electricity-service/v1/dams/data/water-energy-provision",
@@ -2884,6 +3158,13 @@
       "desc": {
         "en": "The energy equivalent of Mwh in the dam. Data is finalized at 17:00.",
         "tr": "Barajda yer alan suyun hesaplanan MWh cinsinden enerji karşılığıdır. Veriler saat 17:00 itibariyle nihai halini almaktadır."
+      },
+      "discontinued": {
+        "alternative": "dams-water-energy (Türkiye total)",
+        "effect": "removed",
+        "notice": "EPİAŞ removed 'dams-water-energy-provision' from the Transparency Platform on 2027-01-01 (HTTP 404). Instead: dams-water-energy (Türkiye total).",
+        "since": "2027-01-01",
+        "when_params": null
       },
       "optional_params": [
         "basin_name",
@@ -2893,7 +3174,7 @@
         "alternative": "the list keeps only the Türkiye total (row 103); this call returns one row per dam, with or without basin_name/dam_name",
         "effective_date": "2027-01-01",
         "kind": "aggregated",
-        "notice": "'dams-water-energy-provision' is not on the Transparency Platform data list from 2027-01-01 at this level of detail (EPDK Decision 14968, RG 20/10/2026 No. 33406); EPİAŞ may stop serving it. Instead: the list keeps only the Türkiye total (row 103); this call returns one row per dam, with or without basin_name/dam_name. eptr2 keeps the call while EPİAŞ serves it.",
+        "notice": "EPİAŞ removed 'dams-water-energy-provision' from the Transparency Platform on 2027-01-01 (HTTP 404). Instead: dams-water-energy (Türkiye total).",
         "source": "EPDK Decision 14968, RG 20/10/2026 No. 33406",
         "when_params": null
       },
@@ -3062,6 +3343,13 @@
       "desc": {
         "en": "",
         "tr": ""
+      },
+      "discontinued": {
+        "alternative": null,
+        "effect": "removed",
+        "notice": "EPİAŞ removed 'distribution-region-list' from the Transparency Platform on 2027-01-01 (HTTP 404).",
+        "since": "2027-01-01",
+        "when_params": null
       },
       "optional_params": [],
       "request": {
@@ -3654,6 +3942,13 @@
         "en": "City, District EC Listing - Customer Profile Group Service",
         "tr": "İl ilçe st adedi sayfası için profil abone grubu listesi döner"
       },
+      "discontinued": {
+        "alternative": null,
+        "effect": "removed",
+        "notice": "EPİAŞ removed 'elig-profile-groups' from the Transparency Platform on 2027-01-01 (HTTP 404).",
+        "since": "2027-01-01",
+        "when_params": null
+      },
       "optional_params": [
         "district_name",
         "province_id"
@@ -3724,11 +4019,6 @@
               "desc": "Quantity of Consumers Using Eligible Consumer Rights",
               "format": "int64",
               "type": "integer"
-            },
-            "stOlmayanAboneAdedi": {
-              "desc": "Quantity of Consumers Not Using Eligible Consumer Rights",
-              "format": "int64",
-              "type": "integer"
             }
           },
           "type": "object"
@@ -3748,6 +4038,13 @@
       "desc": {
         "en": "The number of meters with eligible costumer usage type based on district and profile subscriber group",
         "tr": "Sayaç kullanım tipi serbest tüketici olan sayaçların ilçe ve profil abone grubu bazındaki sayısıdır."
+      },
+      "discontinued": {
+        "alternative": "eligible-consumer-count gives the counts EPİAŞ still publishes",
+        "effect": "removed",
+        "notice": "EPİAŞ removed 'eligible-consumer-count-detail' from the Transparency Platform on 2027-01-01 (HTTP 404). Instead: eligible-consumer-count gives the counts EPİAŞ still publishes.",
+        "since": "2027-01-01",
+        "when_params": null
       },
       "optional_params": [],
       "request": {
@@ -3832,10 +4129,6 @@
             "profilAboneGrupAdi": {
               "desc": "Customer Profile Group",
               "type": "string"
-            },
-            "quantityOfNotUsingEligibleConsumer": {
-              "desc": "Quantitiy of Consumers Not Using Eligible Consumer Rights",
-              "type": "number"
             },
             "quantityOfUsingEligibleConsumer": {
               "desc": "Quantitiy of Consumers Using Eligible Consumer Rights",
@@ -3966,6 +4259,13 @@
         "en": "Distribution Company Listing Service",
         "tr": "Dağıtım Şirketlerinin Alındığı Servis"
       },
+      "discontinued": {
+        "alternative": null,
+        "effect": "removed",
+        "notice": "EPİAŞ removed 'get-distribution-companies' from the Transparency Platform on 2027-01-01 (HTTP 404).",
+        "since": "2027-01-01",
+        "when_params": null
+      },
       "optional_params": [],
       "request": {
         "fields": {}
@@ -3993,6 +4293,146 @@
         "tr": "Dağıtım Şirketlerinin Alındığı Servis"
       },
       "url": "https://seffaflik.epias.com.tr/electricity-service/technical/tr/index.html#_distribution-company-data"
+    },
+    "hydro-installed-capacity": {
+      "call_method": "POST",
+      "call_path": "electricity-service/v1/generation/data/hydroelectric-installed-capacity",
+      "category": "Üretim",
+      "date_range": {
+        "checked": "2027-01-01",
+        "end": "end_date",
+        "max": {
+          "count": 1,
+          "unit": "year"
+        },
+        "start": "start_date"
+      },
+      "desc": {
+        "en": "Operating electrical capacity of hydroelectric plants (MW), one row per plant and day.",
+        "tr": "Hidroelektrik santrallerin işletmedeki elektriksel gücü (MW), santral ve gün bazında."
+      },
+      "optional_params": [
+        "org_id",
+        "pp_id"
+      ],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "org_id": "organizationId",
+          "pp_id": "powerPlantId",
+          "start_date": "startDate"
+        }
+      },
+      "required_params": [
+        "start_date",
+        "end_date"
+      ],
+      "response": {
+        "record": {
+          "fields": {
+            "date": {
+              "desc": "Date value formatted like `2023-01-01T00:00:00+03:00`",
+              "format": "date-time",
+              "type": "string"
+            },
+            "licenseNo": {
+              "desc": "License No",
+              "type": "string"
+            },
+            "operatingPower": {
+              "desc": "Installed Capacity(Mw)",
+              "type": "number"
+            },
+            "powerPlantEic": {
+              "desc": "Powerplant EIC(ETSO) code",
+              "type": "string"
+            },
+            "powerPlantName": {
+              "desc": "Power Plant Name",
+              "type": "string"
+            },
+            "sourceType": {
+              "desc": "Source Type",
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "records": "items"
+      },
+      "title": {
+        "en": "Hydroelectric Plant Operating Capacity",
+        "tr": "Hidroelektrik Santral İşletmedeki Elektriksel Güç"
+      },
+      "url": "https://seffaflik.epias.com.tr/electricity-service/technical/tr/index.html"
+    },
+    "hydro-installed-capacity-pp-list": {
+      "call_method": "POST",
+      "call_path": "electricity-service/v1/generation/data/hydroelectric-installed-capacity/powerplant-list",
+      "category": "Listeleme",
+      "date_range": {
+        "checked": "2027-01-01",
+        "end": "end_date",
+        "max": {
+          "count": 1,
+          "unit": "year"
+        },
+        "start": "start_date"
+      },
+      "desc": {
+        "en": "Power plants and their organizations for the filters of hydro-installed-capacity. EPİAŞ also lists plants that are not hydroelectric.",
+        "tr": "hydro-installed-capacity çağrısının filtreleri için santraller ve organizasyonları. EPİAŞ hidroelektrik dışındaki santralleri de listeler."
+      },
+      "optional_params": [
+        "org_id"
+      ],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "org_id": "organizationId",
+          "start_date": "startDate"
+        }
+      },
+      "required_params": [
+        "start_date",
+        "end_date"
+      ],
+      "response": {
+        "record": {
+          "fields": {
+            "organizationId": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "organizationName": {
+              "type": "string"
+            },
+            "organizationShortName": {
+              "type": "string"
+            },
+            "powerPlantEic": {
+              "type": "string"
+            },
+            "powerPlantId": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "powerPlantName": {
+              "type": "string"
+            },
+            "powerPlantShortName": {
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "records": "items"
+      },
+      "title": {
+        "en": "Hydroelectric Plant Operating Capacity Plant List",
+        "tr": "Hidroelektrik Santral İşletmedeki Güç Santral Listesi"
+      },
+      "url": "https://seffaflik.epias.com.tr/electricity-service/technical/tr/index.html"
     },
     "idm-contract-list": {
       "call_method": "POST",
@@ -4085,7 +4525,6 @@
               "type": "string"
             },
             "id": {
-              "desc": "Id",
               "format": "int64",
               "type": "integer"
             },
@@ -4440,6 +4879,15 @@
         "en": "It is the total matching quantity in the intraday market which is categorized as hourly or block depending on the contract type. EPİAŞ returns purchases as clearingQuantityAsk and sales as clearingQuantityBid; the eptr2 DataFrame corrects them: clearingQuantityBid = bought, clearingQuantityAsk = sold (the raw response with postprocess=False is unchanged).",
         "tr": "Gün İçi Piyasası’nda kontrat türüne göre saatlik veya blok olarak gösterilen toplam eşleşme miktarıdır. EPİAŞ alışı clearingQuantityAsk, satışı clearingQuantityBid olarak döndürür; eptr2 DataFrame'inde bunlar düzeltilmiştir: clearingQuantityBid = alış, clearingQuantityAsk = satış (postprocess=False ham yanıtı değiştirmez)."
       },
+      "discontinued": {
+        "alternative": "without org_id it returns the market total",
+        "effect": "ignored",
+        "notice": "EPİAŞ no longer serves 'idm-qty' with org_id (since 2027-01-01): it ignores org_id and returns the whole market's figures, also for past dates. Instead: without org_id it returns the market total.",
+        "since": "2027-01-01",
+        "when_params": [
+          "org_id"
+        ]
+      },
       "optional_params": [
         "org_id"
       ],
@@ -4447,7 +4895,7 @@
         "alternative": "the market total per contract (without org_id) stays on the list (row 17)",
         "effective_date": "2027-01-01",
         "kind": "participant",
-        "notice": "'idm-qty' with org_id is not on the Transparency Platform data list from 2027-01-01 (EPDK Decision 14968, RG 20/10/2026 No. 33406), and Art. 6/4 of the Transparency Regulation (RG 14/2/2026 No. 33168) bars publishing individual data that identifies a market participant, so EPİAŞ is likely to stop serving it. Instead: the market total per contract (without org_id) stays on the list (row 17). eptr2 keeps the call while EPİAŞ serves it.",
+        "notice": "EPİAŞ no longer serves 'idm-qty' with org_id (since 2027-01-01): it ignores org_id and returns the whole market's figures, also for past dates. Instead: without org_id it returns the market total.",
         "source": "EPDK Decision 14968, RG 20/10/2026 No. 33406; Art. 6/4 of the Transparency Regulation (RG 14/2/2026 No. 33168)",
         "when_params": [
           "org_id"
@@ -4936,6 +5384,61 @@
       },
       "url": "https://seffaflik.epias.com.tr/electricity/electricity-markets/imbalance/imbalance-cost"
     },
+    "installed-capacity": {
+      "call_method": "POST",
+      "call_path": "electricity-service/v1/generation/data/installed-capacity",
+      "category": "Üretim",
+      "date_range": {
+        "checked": "2027-01-01",
+        "end": "end_date",
+        "max": {
+          "count": 1,
+          "unit": "year"
+        },
+        "start": "start_date"
+      },
+      "desc": {
+        "en": "Monthly installed capacity of the power plants in Türkiye by source (MW).",
+        "tr": "Türkiye'deki elektrik santrallerinin kaynak bazında aylık kurulu gücü (MW)."
+      },
+      "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
+      "required_params": [
+        "start_date",
+        "end_date"
+      ],
+      "response": {
+        "record": {
+          "fields": {
+            "installedCapacity": {
+              "desc": "Installed Capacity(Mw)",
+              "type": "number"
+            },
+            "period": {
+              "desc": "Period",
+              "format": "date-time",
+              "type": "string"
+            },
+            "sourceType": {
+              "desc": "Source Type",
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "records": "items"
+      },
+      "title": {
+        "en": "Installed Capacity",
+        "tr": "Kurulu Güç"
+      },
+      "url": "https://seffaflik.epias.com.tr/electricity-service/technical/tr/index.html"
+    },
     "interim-mcp": {
       "call_method": "POST",
       "call_path": "electricity-service/v1/markets/dam/data/interim-mcp",
@@ -5100,12 +5603,19 @@
         "en": "This is the page for information on international lines obtained from TCAT.",
         "tr": "TCAT'ten temin edilen uluslararası hatlarda oluşan kesinti bilgileri sayfasıdır."
       },
+      "discontinued": {
+        "alternative": "transmission notices published from 2026-12-31 on are on the Dâhilî Bilgi Platformu: epdbp, EPDBP().messages(..., event_types=[2])",
+        "effect": "removed",
+        "notice": "EPİAŞ removed 'international-line-events' from the Transparency Platform on 2027-01-01 (HTTP 404). Instead: transmission notices published from 2026-12-31 on are on the Dâhilî Bilgi Platformu: epdbp, EPDBP().messages(..., event_types=[2]).",
+        "since": "2027-01-01",
+        "when_params": null
+      },
       "optional_params": [],
       "publication_change": {
         "alternative": "transmission and interconnection outage notices move to the Dâhilî Bilgi Platformu (14967 row 4); read them with epdbp (experimental): EPDBP().messages(..., event_types=[2])",
         "effective_date": "2027-01-01",
         "kind": "dbp",
-        "notice": "'international-line-events' moves from the Transparency Platform to the Dâhilî Bilgi Platformu on 2027-01-01 (EPDK Decision 14967, RG 20/10/2026 No. 33406) and is not on the Transparency Platform data list, so EPİAŞ may stop serving it here. Instead: transmission and interconnection outage notices move to the Dâhilî Bilgi Platformu (14967 row 4); read them with epdbp (experimental): EPDBP().messages(..., event_types=[2]). eptr2 keeps the call while EPİAŞ serves it.",
+        "notice": "EPİAŞ removed 'international-line-events' from the Transparency Platform on 2027-01-01 (HTTP 404). Instead: transmission notices published from 2026-12-31 on are on the Dâhilî Bilgi Platformu: epdbp, EPDBP().messages(..., event_types=[2]).",
         "source": "EPDK Decision 14967, RG 20/10/2026 No. 33406",
         "when_params": null
       },
@@ -5274,6 +5784,78 @@
         "tr": "İletim Sistemi Kayıp Katsayısı (ISKK)"
       },
       "url": "https://seffaflik.epias.com.tr/electricity/electricity-transmission/congestion/transmission-loss-factor"
+    },
+    "kgtp": {
+      "call_method": "POST",
+      "call_path": "electricity-service/v1/generation/data/dcp",
+      "category": "Üretim Planlama",
+      "date_range": {
+        "checked": "2027-01-01",
+        "end": "end_date",
+        "max": {
+          "count": 3,
+          "unit": "year"
+        },
+        "start": "start_date"
+      },
+      "desc": {
+        "en": "Hourly consumption plan (MWh) that participants report to the system operator for the next day at the start of the balancing power market. Market total unless an organization or UEVCB is given. Data start in May 2025; earlier hours and hours not published yet have no value.",
+        "tr": "Katılımcıların ertesi gün için öngördüğü ve dengeleme güç piyasasının başlangıcında sistem işletmecisine bildirdiği saatlik tüketim planı (MWh). Organizasyon veya UEVÇB verilmezse piyasa toplamıdır. Veriler Mayıs 2025'te başlar; önceki ve henüz yayımlanmamış saatlerde değer boştur."
+      },
+      "optional_params": [
+        "org_id",
+        "uevcb_id"
+      ],
+      "quirks": [
+        {
+          "eptr2": "returned as sent",
+          "fields": [
+            "kgtp"
+          ],
+          "id": "null_without_data",
+          "note": "hours before May 2025 and hours that are not published yet are rows with a null value"
+        }
+      ],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "org_id": "organizationId",
+          "region": "region",
+          "start_date": "startDate",
+          "uevcb_id": "uevcbId"
+        }
+      },
+      "required_params": [
+        "start_date",
+        "end_date",
+        "region"
+      ],
+      "response": {
+        "record": {
+          "fields": {
+            "date": {
+              "desc": "Date value formatted like `2023-01-01T00:00:00+03:00`",
+              "format": "date-time",
+              "type": "string"
+            },
+            "hour": {
+              "desc": "Hour Data.",
+              "type": "string"
+            },
+            "kgtp": {
+              "desc": "Final Daily Consumption Program (FDCP)",
+              "type": "number"
+            }
+          },
+          "type": "object"
+        },
+        "records": "items"
+      },
+      "title": {
+        "en": "Final Daily Consumption Plan (KGTP / DCP)",
+        "tr": "Kesinleşmiş Günlük Tüketim Planı (KGTP)"
+      },
+      "url": "https://seffaflik.epias.com.tr/electricity-service/technical/tr/index.html"
     },
     "kgup": {
       "call_method": "POST",
@@ -5994,6 +6576,13 @@
         "en": "These are the annual gross estimated values of consumers between 2018 and 2027 belonging to the distribution company in the relevant distribution region.",
         "tr": "İlgili dağıtım bölgesinde dağıtım şirketine ait 2018-2027 arası tüketicilerin yıllık brüt tahmin değerleridir."
       },
+      "discontinued": {
+        "alternative": "the day-ahead load plan (load-plan)",
+        "effect": "removed",
+        "notice": "EPİAŞ removed 'long-term-demand-forecast' from the Transparency Platform on 2027-01-01 (HTTP 404). Instead: the day-ahead load plan (load-plan).",
+        "since": "2027-01-01",
+        "when_params": null
+      },
       "optional_params": [
         "dist_org_id"
       ],
@@ -6001,7 +6590,7 @@
         "alternative": "the day-ahead load plan (load-plan, row 71) stays",
         "effective_date": "2027-01-01",
         "kind": "not_listed",
-        "notice": "'long-term-demand-forecast' is not on the Transparency Platform data list from 2027-01-01 (EPDK Decision 14968, RG 20/10/2026 No. 33406); publishing it is no longer required and EPİAŞ may stop serving it. Instead: the day-ahead load plan (load-plan, row 71) stays. eptr2 keeps the call while EPİAŞ serves it.",
+        "notice": "EPİAŞ removed 'long-term-demand-forecast' from the Transparency Platform on 2027-01-01 (HTTP 404). Instead: the day-ahead load plan (load-plan).",
         "source": "EPDK Decision 14968, RG 20/10/2026 No. 33406",
         "when_params": null
       },
@@ -6052,6 +6641,13 @@
       "desc": {
         "en": "Main Tariff Group Service",
         "tr": "Ana Tarife gruplarını dönen servis"
+      },
+      "discontinued": {
+        "alternative": null,
+        "effect": "removed",
+        "notice": "EPİAŞ removed 'main-tariff-group-list' from the Transparency Platform on 2027-01-01 (HTTP 404).",
+        "since": "2027-01-01",
+        "when_params": null
       },
       "optional_params": [],
       "request": {
@@ -6108,7 +6704,6 @@
               "type": "string"
             },
             "id": {
-              "desc": "Id",
               "format": "int64",
               "type": "integer"
             },
@@ -6597,6 +7192,13 @@
         "en": "It is the outage or maintenance information of the relevant power plant.",
         "tr": "İlgili santralin arıza veya bakım bilgileridir."
       },
+      "discontinued": {
+        "alternative": "notices published from 2026-12-31 on are on the Dâhilî Bilgi Platformu: epdbp, EPDBP().messages(...)",
+        "effect": "removed",
+        "notice": "EPİAŞ removed 'mms' from the Transparency Platform on 2027-01-01 (HTTP 404). Instead: notices published from 2026-12-31 on are on the Dâhilî Bilgi Platformu: epdbp, EPDBP().messages(...).",
+        "since": "2027-01-01",
+        "when_params": null
+      },
       "optional_params": [
         "org_id",
         "uevcb_id",
@@ -6607,7 +7209,7 @@
         "alternative": "outage and maintenance notices move to the Dâhilî Bilgi Platformu (14967 rows 1-3: 30 MW per facility, 50 MW per portfolio, within 1 hour); read them with epdbp (experimental): EPDBP().messages(...)",
         "effective_date": "2027-01-01",
         "kind": "dbp",
-        "notice": "'mms' moves from the Transparency Platform to the Dâhilî Bilgi Platformu on 2027-01-01 (EPDK Decision 14967, RG 20/10/2026 No. 33406) and is not on the Transparency Platform data list, so EPİAŞ may stop serving it here. Instead: outage and maintenance notices move to the Dâhilî Bilgi Platformu (14967 rows 1-3: 30 MW per facility, 50 MW per portfolio, within 1 hour); read them with epdbp (experimental): EPDBP().messages(...). eptr2 keeps the call while EPİAŞ serves it.",
+        "notice": "EPİAŞ removed 'mms' from the Transparency Platform on 2027-01-01 (HTTP 404). Instead: notices published from 2026-12-31 on are on the Dâhilî Bilgi Platformu: epdbp, EPDBP().messages(...).",
         "source": "EPDK Decision 14967, RG 20/10/2026 No. 33406",
         "when_params": null
       },
@@ -6721,6 +7323,13 @@
       "desc": {
         "en": "Market Message System Message Type List",
         "tr": "Piyasa Mesaj Sistemi Mesaj Tipi Listesi"
+      },
+      "discontinued": {
+        "alternative": null,
+        "effect": "removed",
+        "notice": "EPİAŞ removed 'mms-message-type-list' from the Transparency Platform on 2027-01-01 (HTTP 404).",
+        "since": "2027-01-01",
+        "when_params": null
       },
       "optional_params": [],
       "request": {
@@ -6900,12 +7509,19 @@
         "en": "The data set regarding the value calculated by using Market Clearing Price (MCP), Negative System Imbalance Price, Renewable Energy Support Mechanism Unit Cost, National Tariff Unit Cost, Withdrawal Quantities on the basis of settlement period for customers registered in the Market Management System.",
         "tr": "Piyasa Takas Fiyatı (PTF), Negatif Sistem Dengesizlik Fiyatı, YEKDEM Birim Fiyat, Ulusal Tarife Birim Fiyatları ve Piyasa Yönetim Sistemine kayıtlı tüketicilere ait uzlaştırma dönemi bazındaki çekiş miktarları kullanılarak hesaplanan değere ilişkin veri seti."
       },
+      "discontinued": {
+        "alternative": null,
+        "effect": "removed",
+        "notice": "EPİAŞ removed 'monthly-index' from the Transparency Platform on 2027-01-01 (HTTP 404).",
+        "since": "2027-01-01",
+        "when_params": null
+      },
       "optional_params": [],
       "publication_change": {
         "alternative": null,
         "effective_date": "2027-01-01",
         "kind": "not_listed",
-        "notice": "'monthly-index' is not on the Transparency Platform data list from 2027-01-01 (EPDK Decision 14968, RG 20/10/2026 No. 33406); publishing it is no longer required and EPİAŞ may stop serving it. eptr2 keeps the call while EPİAŞ serves it.",
+        "notice": "EPİAŞ removed 'monthly-index' from the Transparency Platform on 2027-01-01 (HTTP 404).",
         "source": "EPDK Decision 14968, RG 20/10/2026 No. 33406",
         "when_params": null
       },
@@ -7476,6 +8092,58 @@
         "tr": "SGP Günlük İşlem Hacmi"
       },
       "url": "https://seffaflik.epias.com.tr/natural-gas/natural-gas-markets/spot-gas-markets-sgp/trade-volume/sgp-daily-trade-volume"
+    },
+    "ng-domestic-consumption": {
+      "call_method": "POST",
+      "call_path": "natural-gas-service/v1/transmission/data/domestic-consumption",
+      "category": "NG",
+      "date_range": {
+        "checked": "2027-01-01",
+        "end": "end_date",
+        "max": {
+          "count": 3,
+          "unit": "year"
+        },
+        "start": "start_date"
+      },
+      "desc": {
+        "en": "Domestic natural gas consumption reported by BOTAŞ (Sm³).",
+        "tr": "BOTAŞ tarafından bildirilen yurt içi doğal gaz tüketim miktarı (Sm³)."
+      },
+      "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
+      "required_params": [
+        "start_date",
+        "end_date"
+      ],
+      "response": {
+        "record": {
+          "fields": {
+            "date": {
+              "desc": "`2023-01-01T00:00:00+03:00` formatında başlangıç tarihi bilgisi.",
+              "format": "date-time",
+              "type": "string"
+            },
+            "value": {
+              "desc": "Sm³ cinsinden yurt içi tüketim miktarı",
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          "type": "object"
+        },
+        "records": "items"
+      },
+      "title": {
+        "en": "Domestic Consumption",
+        "tr": "Yurt İçi Tüketim Miktarı"
+      },
+      "url": "https://seffaflik.epias.com.tr/natural-gas-service/technical/tr/index.html"
     },
     "ng-drp": {
       "call_method": "POST",
@@ -11170,6 +11838,13 @@
         "en": "The data set regarding the percentage of actual consumption by city and customer profile group.",
         "tr": "Fiili tüketimin il bazında ve profil abone grubu bazında yüzdesel kırılımına ilişkin veri seti."
       },
+      "discontinued": {
+        "alternative": null,
+        "effect": "removed",
+        "notice": "EPİAŞ removed 'percentage-consumption-info' from the Transparency Platform on 2027-01-01 (HTTP 404).",
+        "since": "2027-01-01",
+        "when_params": null
+      },
       "optional_params": [
         "province_id"
       ],
@@ -11177,7 +11852,7 @@
         "alternative": null,
         "effective_date": "2027-01-01",
         "kind": "not_listed",
-        "notice": "'percentage-consumption-info' is not on the Transparency Platform data list from 2027-01-01 (EPDK Decision 14968, RG 20/10/2026 No. 33406); publishing it is no longer required and EPİAŞ may stop serving it. eptr2 keeps the call while EPİAŞ serves it.",
+        "notice": "EPİAŞ removed 'percentage-consumption-info' from the Transparency Platform on 2027-01-01 (HTTP 404).",
         "source": "EPDK Decision 14968, RG 20/10/2026 No. 33406",
         "when_params": null
       },
@@ -11412,6 +12087,13 @@
         "en": "This is the screen where information about the planned outage is presented.",
         "tr": "Yapılması planlanan kesinti bilgilerinin sunulduğu ekrandır."
       },
+      "discontinued": {
+        "alternative": null,
+        "effect": "removed",
+        "notice": "EPİAŞ removed 'planned-outages' from the Transparency Platform on 2027-01-01 (HTTP 404).",
+        "since": "2027-01-01",
+        "when_params": null
+      },
       "optional_params": [
         "province_id",
         "dist_company_id"
@@ -11420,7 +12102,7 @@
         "alternative": null,
         "effective_date": "2027-01-01",
         "kind": "not_listed",
-        "notice": "'planned-outages' is not on the Transparency Platform data list from 2027-01-01 (EPDK Decision 14968, RG 20/10/2026 No. 33406); publishing it is no longer required and EPİAŞ may stop serving it. eptr2 keeps the call while EPİAŞ serves it.",
+        "notice": "EPİAŞ removed 'planned-outages' from the Transparency Platform on 2027-01-01 (HTTP 404).",
         "source": "EPDK Decision 14968, RG 20/10/2026 No. 33406",
         "when_params": null
       },
@@ -11604,6 +12286,13 @@
       "desc": {
         "en": "",
         "tr": ""
+      },
+      "discontinued": {
+        "alternative": null,
+        "effect": "removed",
+        "notice": "EPİAŞ removed 'profile-group-list' from the Transparency Platform on 2027-01-01 (HTTP 404).",
+        "since": "2027-01-01",
+        "when_params": null
       },
       "optional_params": [],
       "request": {
@@ -13958,6 +14647,127 @@
       },
       "url": "https://seffaflik.epias.com.tr/electricity/electricity-consumption/ex-post-consumption/eligible-customer-withdrawal-quantity"
     },
+    "storage-capacity": {
+      "call_method": "POST",
+      "call_path": "electricity-service/v1/electricity-storage/data/hydroelectric-operating-capacity",
+      "category": "Üretim",
+      "date_range": {
+        "checked": "2027-01-01",
+        "end": "end_date",
+        "max": {
+          "count": 1,
+          "unit": "year"
+        },
+        "start": "start_date"
+      },
+      "desc": {
+        "en": "Operating power and capacity of electricity storage units by month and unit technology (e.g. LFP).",
+        "tr": "Elektrik depolama ünitelerinin işletmedeki gücü ve kapasitesi, ay ve ünite teknolojisi (ör. LFP) bazında."
+      },
+      "optional_params": [
+        "org_id"
+      ],
+      "quirks": [
+        {
+          "eptr2": "returned as sent",
+          "id": "misleading_path",
+          "note": "the path says hydroelectric, but the rows are storage units by technology (e.g. LFP)"
+        }
+      ],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "org_id": "organizationId",
+          "start_date": "startDate"
+        }
+      },
+      "required_params": [
+        "start_date",
+        "end_date"
+      ],
+      "response": {
+        "record": {
+          "fields": {
+            "date": {
+              "format": "date-time",
+              "type": "string"
+            },
+            "operatingCapacity": {
+              "type": "number"
+            },
+            "operatingPower": {
+              "type": "number"
+            },
+            "unitTechnology": {
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "records": "items"
+      },
+      "title": {
+        "en": "Electricity Storage Operating Power and Capacity",
+        "tr": "Elektrik Depolama İşletmedeki Güç ve Kapasite"
+      },
+      "url": "https://seffaflik.epias.com.tr/electricity-service/technical/tr/index.html"
+    },
+    "storage-org-list": {
+      "call_method": "POST",
+      "call_path": "electricity-service/v1/electricity-storage/data/organization-list",
+      "category": "Listeleme",
+      "date_range": {
+        "checked": "2027-01-01",
+        "end": "end_date",
+        "max": {
+          "count": 1,
+          "unit": "year"
+        },
+        "start": "start_date"
+      },
+      "desc": {
+        "en": "Organizations with electricity storage units (for the filter of storage-capacity).",
+        "tr": "Elektrik depolama ünitesi olan organizasyonlar (storage-capacity filtresi için)."
+      },
+      "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
+      "required_params": [
+        "start_date",
+        "end_date"
+      ],
+      "response": {
+        "record": {
+          "fields": {
+            "organizationId": {
+              "desc": "Organization Id(see: Organization Listing Service)",
+              "format": "int64",
+              "type": "integer"
+            },
+            "organizationName": {
+              "desc": "Organization name",
+              "type": "string"
+            },
+            "period": {
+              "desc": "Period",
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "records": "items"
+      },
+      "title": {
+        "en": "Electricity Storage Organization List",
+        "tr": "Elektrik Depolama Organizasyon Listesi"
+      },
+      "url": "https://seffaflik.epias.com.tr/electricity-service/technical/tr/index.html"
+    },
     "su-uecm": {
       "call_method": "POST",
       "call_path": "electricity-service/v1/consumption/data/withdrawal-quantity-under-supply-liability",
@@ -14551,6 +15361,13 @@
         "en": "This is the screen where unplanned outage are presented.",
         "tr": "Plansız kesintilerin sunulduğu ekrandır."
       },
+      "discontinued": {
+        "alternative": null,
+        "effect": "removed",
+        "notice": "EPİAŞ removed 'unplanned-outages' from the Transparency Platform on 2027-01-01 (HTTP 404).",
+        "since": "2027-01-01",
+        "when_params": null
+      },
       "optional_params": [
         "province_id",
         "dist_company_id"
@@ -14559,7 +15376,7 @@
         "alternative": null,
         "effective_date": "2027-01-01",
         "kind": "not_listed",
-        "notice": "'unplanned-outages' is not on the Transparency Platform data list from 2027-01-01 (EPDK Decision 14968, RG 20/10/2026 No. 33406); publishing it is no longer required and EPİAŞ may stop serving it. eptr2 keeps the call while EPİAŞ serves it.",
+        "notice": "EPİAŞ removed 'unplanned-outages' from the Transparency Platform on 2027-01-01 (HTTP 404).",
         "source": "EPDK Decision 14968, RG 20/10/2026 No. 33406",
         "when_params": null
       },
@@ -16617,7 +17434,7 @@
       "url": "https://seffaflik.epias.com.tr/electricity/electricity-transmission/zero-balance-adjustment/monthly-zero-balance-adjustment"
     }
   },
-  "eptr2_version": "1.4.5",
+  "eptr2_version": "1.5.0",
   "parameters": {
     "basin_name": {
       "label": "basinName",

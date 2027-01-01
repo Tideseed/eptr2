@@ -2,7 +2,7 @@
 
 This document is the canonical quick reference for AI agents and assistants working with the eptr2 library. It is provider-agnostic: everything here works with any agent runtime (MCP clients, shell-driven agents, SKILL.md-compatible assistants).
 
-eptr2 is a Python client for Turkish electricity and natural gas market data from the EPIAS Transparency Platform v2.0, with 236 API endpoints.
+eptr2 is a Python client for Turkish electricity and natural gas market data from the EPIAS Transparency Platform v2.0, with 246 API endpoints.
 
 ## How to Learn This Library (Recommended Path)
 
@@ -95,7 +95,7 @@ answered without network or login. Rows do not expire.
 
 ```python
 from eptr2.archive import fill_archive, archive_info
-fill_archive("idm-qty", "2025-01-01", "2026-11-30", eptr=eptr, org_id=123)
+fill_archive("kgup", "2025-01-01", "2026-11-30", eptr=eptr, org_id=123)
 archive_info()   # per call key: rows, first/last archived end date, empty_checked
 ```
 
@@ -109,16 +109,16 @@ credentials. It is a separate client, not `eptr.call` keys.
 
 ```python
 from epdbp import EPDBP
-dbp = EPDBP(is_test=True)   # DBP test environment until 2027-01-01
-dbp.messages("2026-12-01", "2026-12-31", event_types=[1], unavailability_types=[2])
+dbp = EPDBP()               # production, live since 2026-12-31
+dbp.messages("2026-12-31", "2027-01-31", event_types=[1], unavailability_types=[2])
 dbp.latest_messages()       # market_type=1 electricity
 dbp.org_list(); dbp.event_types()
 ```
 
-- **Test environment only until 2027-01-01:** the DBP test service rejects a production ticket, and EPİAŞ's test
-  environment may need its own account. The production host is unconfirmed (`root_phrase` overrides it); a
-  production client that cannot reach it raises `ConnectionError`. `is_test` applies to the epdbp client only; its ticket is cached in `.epdbp-test-tgt`, apart
-  from eptr2's `.eptr2-tgt`.
+- **Live since 2026-12-31:** the production service holds notices published from that day on; the older ones
+  (`mms`) are no longer served. `is_test=True` reads EPİAŞ's test environment, which rejects a production ticket and may
+  need its own account; it applies to the epdbp client only, and its ticket is cached in `.epdbp-test-tgt`, apart
+  from eptr2's `.eptr2-tgt`. `root_phrase` sets another host.
 - **`messages`** returns notices whose period overlaps `start_date`..`end_date` (the whole last day), all pages
   joined. Filters: `org_ids` (Transparency organization ids), `event_status` (1 active, 2 completed, 3 cancelled),
   `event_types` (see `event_types()`), `unavailability_types` (1 planned, 2 unplanned), `fuel_types`.
@@ -136,7 +136,7 @@ Guide: `docs/user-guide/dbp.md`.
 The `eptr2` CLI is designed for shell-driven agents: data goes to stdout, diagnostics to stderr, nonzero exit codes on error.
 
 ```bash
-eptr2 list                          # All 236 call keys, grouped by category
+eptr2 list                          # All 246 call keys, grouped by category
 eptr2 list --category GÖP           # One category
 eptr2 categories                    # Categories with endpoint counts
 eptr2 search imbalance              # Keyword search (English and Turkish)
@@ -150,7 +150,7 @@ eptr2 install-skills                # Install bundled agent skills
 eptr2 mcp-config --client vscode    # Print MCP client config snippet
 eptr2 mcp-server                    # Run the MCP server (stdio)
 eptr2 call mcp ... --archive        # Use the local archive (experimental)
-eptr2 archive fill idm-qty --start-date 2025-01-01 --end-date 2026-11-30 -p org_id=123
+eptr2 archive fill kgup --start-date 2025-01-01 --end-date 2026-11-30 -p org_id=123
 eptr2 archive info                  # Archived rows and date ranges per call key
 eptr2 archive clear --call-key KEY  # Delete rows (or --all)
 ```
@@ -191,7 +191,7 @@ eptr2 install-plugin --dest ~/.your-agent/plugins/eptr2
 
 ## Machine-Readable API Schema
 
-`eptr2_api_schema.json` (repo root; also shipped in the package under `eptr2/assets/`) describes all 236 endpoints — categories, bilingual titles/descriptions, HTTP method, path, required and optional parameters — plus composite functions and cost utilities. It is generated from the library's own metadata with `eptr2 schema`, and checked for freshness against the code in tests.
+`eptr2_api_schema.json` (repo root; also shipped in the package under `eptr2/assets/`) describes all 246 endpoints — categories, bilingual titles/descriptions, HTTP method, path, required and optional parameters — plus composite functions and cost utilities. It is generated from the library's own metadata with `eptr2 schema`, and checked for freshness against the code in tests.
 
 From format 2.1 the schema also says how to send each request, for clients in other languages: `api` (base URLs, TGT
 login, headers, date format sent), `parameters` (EPİAŞ field name, type, default, enum per eptr2 parameter) and, per
@@ -226,7 +226,8 @@ from eptr2.agentic import build_schema, list_calls, search_calls, describe_call
 - `load-plan`: Demand forecast (load plan)
 
 ### Market Data
-- `dpp` or `kgup`: Daily production plan
+- `kgup`: Daily production plan
+- `kgtp`: Daily consumption plan
 - `uevm`: Settlement-based actual generation (Uzlaştırmaya Esas Veriş Miktarı)
 - `pp-list`: Power plant list (for plant-level calls)
 
@@ -238,11 +239,11 @@ These combine multiple API calls for convenience:
 from eptr2.composite import (
     get_hourly_consumption_and_forecast_data,
     get_hourly_price_and_cost_data,
-    get_dabi_idm_data,     # one organization's positions: DAM + bilateral + intraday (nets = purchases; net_sales)
+    get_dabi_idm_data,     # DAM + bilateral + intraday volumes, whole market (org_id: stopped since 2027-01-01)
     get_bpm_range,         # Balancing market (YAL/YAT + SMP)
     get_kgup_bulk_range,   # Bulk per-plant production PLANS (KGÜP, by UEVCB id)
     get_rt_gen_bulk_range, # Bulk per-plant REALIZED generation (by powerplant id)
-    get_org_estimated_activity,  # Org DA open/IDM close, day trade, dabi_net / dabi_idm_net (include_pnl=True: estimated PnL)
+    get_org_estimated_activity,  # Stopped since 2027-01-01 (needs org_id data), except for archived requests
     get_idm_contract_stats,      # Market-wide GİP WAP, MAD (TL/MWh) and TAD (TL) per contract; cached in CSV files by default
 )
 
@@ -263,27 +264,44 @@ swapped the columns itself (`clearingQuantityAsk` → buy) double-swaps silently
 
 Note: composite functions take `start_date`/`end_date` first and the client as the `eptr` keyword argument.
 
-## Data Leaving the Transparency Platform List on 2027-01-01
+## New Services Since 2027-01-01
 
-EPDK Decision 14968 (RG 20/10/2026 No. 33406) replaces the list of data EPİAŞ must publish on the Transparency
-Platform from 2027-01-01; Decision 14967 moves outage and maintenance notices to the Dâhilî Bilgi Platformu (DBP).
-The decisions do not switch endpoints off, but data that is no longer required may stop being served, and the
-Transparency Regulation Art. 6/4 bars publishing data that identifies a single participant. `eptr.call` warns once
-per call key and process with `eptr2.TransparencyListWarning` (a `FutureWarning`); `describe_call` and the schema
-carry a `publication_change` entry for these keys.
+| Call | Data |
+|---|---|
+| `kgtp` | Hourly consumption plan (KGTP, MWh), market total or by `org_id` / `uevcb_id`; data from May 2025, null for hours not published yet |
+| `bi-public-private` | Hourly bilateral quantities: total, private, EÜAŞ sales, other public (replaces `bi-euas`) |
+| `installed-capacity` | Monthly installed capacity by source |
+| `hydro-installed-capacity`, `hydro-installed-capacity-pp-list` | Daily operating capacity per hydroelectric plant, and the plants for its filters |
+| `storage-capacity`, `storage-org-list` | Monthly electricity storage power and capacity by technology, and the organizations |
+| `dams-active-water`, `dams-water-energy` | Latest active water and its energy equivalent, Türkiye total; no parameters |
+| `ng-domestic-consumption` | Domestic natural gas consumption (Sm³) |
 
-- **Per organization** (likely to stop): `dam-clearing`, `idm-qty`, `bi-long`, `bi-short` with `org_id`, and
-  `dam-clearing-org-list`. Their market totals (without `org_id`) stay. `get_dabi_idm_data` and
-  `get_org_estimated_activity` depend on them.
-- **To the DBP:** `mms` (market messages: outages and maintenance), `international-line-events`.
-- **Not on the list:** `planned-outages`, `unplanned-outages`, `long-term-demand-forecast`, `monthly-index`,
-  `consumption-breakdown`, `consumer-breakdown`, `percentage-consumption-info`, and the per-dam calls
-  `dams-daily-level`, `dams-daily-volume`, `dams-level-minmax`, `dams-volume-minmax`, `dams-info`.
-- **Only at a coarser level:** `dams-active-fullness`, `dams-active-volume`, `dams-water-energy-provision` (the list
-  keeps Türkiye totals; these calls return one row per dam); `ren-rt-gen` with `pp_id` (by source and organization
-  stays; per plant use `rt-gen`).
+On 2027-01-01 `ng-domestic-consumption` had no data yet: it returns an empty DataFrame.
 
-Composites such as `get_dabi_idm_data` warn only through these calls, so only with `org_id`, once per call key.
+## Data EPİAŞ Stopped Serving on 2027-01-01
+
+EPDK Decisions 14968 and 14967 (RG 20/10/2026 No. 33406) changed the list of data EPİAŞ publishes, and on 2027-01-01
+EPİAŞ changed the service (checked live against every call). eptr2 stops these requests before login with
+`eptr2.TransparencyDiscontinuedError`; `describe_call` and the schema carry a `discontinued` entry for them.
+
+- **`org_id` is ignored** in `dam-clearing`, `idm-qty`, `bi-long` and `bi-short`: EPİAŞ answers with the whole market's
+  figures, also for past dates. Without `org_id` these calls work. `get_dabi_idm_data` with `org_id` and
+  `get_org_estimated_activity` depend on them and are stopped too. **eptr2 1.4.5 and earlier do not stop them and return
+  market totals as if they were the organization's.**
+- **Removed (HTTP 404), 28 calls:** `mms`, `mms-message-type-list`, `international-line-events` (new notices: `epdbp`),
+  `dam-clearing-org-list`, `bi-euas`, `planned-outages`, `unplanned-outages`, `long-term-demand-forecast`,
+  `monthly-index`, `main-tariff-group-list`, `consumption-breakdown`, `consumer-breakdown`, `profile-group-list`,
+  `percentage-consumption-info`, `eligible-consumer-count-detail`, `elig-profile-groups`, `distribution-region-list`,
+  `get-distribution-companies`, and every dam call (`basin-list`, `dam-list`, `dams-*`).
+- **Archived data stays usable:** responses the local archive kept before 2027-01-01 are still returned.
+
+Send such a request anyway (the narrowest setting given wins; forced responses are not archived):
+
+- per call: `eptr.call(..., allow_discontinued=True)`; per client: `EPTR2(..., allow_discontinued=True)`
+- per process: `eptr2.set_allow_discontinued(True)`; by environment: `EPTR2_ALLOW_DISCONTINUED=1` (also in `.env`)
+
+One served call still warns with `eptr2.TransparencyListWarning` (a `FutureWarning`, once per process, with a
+`publication_change` entry): `ren-rt-gen` with `pp_id`, which is not on the list at plant level (use `rt-gen`).
 
 Turn the warnings off (the narrowest setting given wins):
 
@@ -397,7 +415,7 @@ except Exception as e:
 
 ## Key Features
 
-- 236 API endpoints for Turkish electricity and natural gas markets
+- 246 API endpoints for Turkish electricity and natural gas markets
 - Automatic TGT (Ticket Granting Ticket) management
 - Credential management via .env files
 - Composite functions for common data analysis
@@ -421,6 +439,7 @@ Since eptr2 is about the Turkish electricity market, many terms are abbreviated 
 - KGÜP: Daily Production Plan (Kesinleşmiş Günlük Üretim Planı)
 - UEÇM: Settlement Actual Demand (Uzlaştırmaya Esas Çekiş Miktarı)
 - UEVM: Settlement Actual Generation (Uzlaştırmaya Esas Veriş Miktarı)
+- KGTP: Daily Consumption Plan (Kesinleşmiş Günlük Tüketim Planı)
 - KÜPST: Deviation Cost from Production Plan (Kesinleşmiş Üretim Planından Sapma Tutarı)
 - KUDÜP: Settlement Production Plan (Kesinleşmiş Uzlaştırma Dönemi Üretim Planı)
 - AOF: Weighted Average Price (Ağırlıklı Ortalama Fiyat)

@@ -89,7 +89,7 @@ Returns list of all available API endpoint keys:
 
 ```python
 calls = eptr.get_available_calls()
-print(len(calls))  # 236
+print(len(calls))  # 246
 ```
 
 ### get_number_of_calls
@@ -180,7 +180,7 @@ print(type(raw))  # dict
 
 ```python
 df = eptr.call(
-    "bilateral-contracts-org",
+    "kgup",
     start_date="2024-07-29",
     end_date="2024-07-29",
     org_id=123

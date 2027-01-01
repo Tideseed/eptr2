@@ -28,6 +28,12 @@ def _reset_warned(monkeypatch):
         monkeypatch.delenv(name)
 
 
+@pytest.fixture
+def before_removal(monkeypatch):
+    """The warnings as they work for data EPİAŞ still serves (the block is tested in test_discontinued.py)."""
+    monkeypatch.setattr(publication, "DISCONTINUED", {})
+
+
 def _client(monkeypatch, items):
     import eptr2.main as main
     from eptr2 import EPTR2
@@ -60,7 +66,7 @@ def test_registry_keys_and_params_exist():
             assert p in params, (key, p)
 
 
-def test_notice_depends_on_parameters():
+def test_notice_depends_on_parameters(before_removal):
     assert publication_notice("idm-qty", {"org_id": None}) is None
     assert publication_notice("idm-qty", {}) is None
     assert "Art. 6/4" in publication_notice("idm-qty", {"org_id": 123})
@@ -70,7 +76,7 @@ def test_notice_depends_on_parameters():
     assert "Dâhilî Bilgi Platformu" in publication_notice("mms", {})
 
 
-def test_call_warns_once_per_key(monkeypatch):
+def test_call_warns_once_per_key(monkeypatch, before_removal):
     eptr = _client(monkeypatch, [])
     with pytest.warns(TransparencyListWarning, match="dam-clearing' with org_id"):
         eptr.call("dam-clearing", start_date="2026-11-01", end_date="2026-11-01", org_id=1)
@@ -130,7 +136,7 @@ def _composite_client(monkeypatch):
     return eptr
 
 
-def test_composite_warns_through_underlying_calls_only_with_org_id(monkeypatch):
+def test_composite_warns_through_underlying_calls_only_with_org_id(monkeypatch, before_removal):
     from eptr2.composite import get_dabi_idm_data
 
     eptr = _composite_client(monkeypatch)
@@ -160,7 +166,7 @@ def _org_call(eptr, **kw):
     "switch",
     ["call", "client", "process", "env"],
 )
-def test_warnings_can_be_turned_off(monkeypatch, switch):
+def test_warnings_can_be_turned_off(monkeypatch, switch, before_removal):
     from eptr2 import set_transparency_warnings
 
     eptr = _client(monkeypatch, [])
@@ -184,7 +190,7 @@ def test_warnings_can_be_turned_off(monkeypatch, switch):
     assert _warned_keys(rec) == ["dam-clearing"]
 
 
-def test_narrowest_setting_wins(monkeypatch):
+def test_narrowest_setting_wins(monkeypatch, before_removal):
     from eptr2 import set_transparency_warnings
 
     eptr = _client(monkeypatch, [])

@@ -211,7 +211,7 @@ if MCP_AVAILABLE:
     @mcp.tool()
     @_validated
     def get_available_eptr2_calls() -> str:
-        """List all 236 available API calls in the eptr2 library.
+        """List all 246 available API calls in the eptr2 library.
         Requires no credentials."""
         from eptr2.agentic.discovery import list_calls
         from eptr2.mapping.path import get_alias_map
@@ -231,7 +231,9 @@ if MCP_AVAILABLE:
         """Get full details for one API call key: description (EN/TR), category,
         HTTP method, endpoint path, and required/optional parameters.
         Use before call_eptr2_api to learn which parameters an endpoint needs.
-        Resolves aliases (e.g. 'ptf' -> 'mcp'). A publication_change entry means
+        Resolves aliases (e.g. 'ptf' -> 'mcp'). A discontinued entry means EPİAŞ no longer
+        serves the call (or the parameters in when_params) and eptr2 stops the request.
+        A publication_change entry means
         the data leaves the mandatory Transparency Platform list on 2027-01-01
         (EPDK Decisions 14968/14967) and may stop being served. Requires no credentials."""
         from eptr2.agentic.discovery import describe_call
