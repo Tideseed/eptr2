@@ -3,9 +3,59 @@
 All notable changes are published via GitHub Releases.
 
 - Repository: [Tideseed/eptr2](https://github.com/Tideseed/eptr2)
-- Auto-generated: 2026-12-30 14:59 UTC
+- Auto-generated: 2027-01-01 17:02 UTC
 
 ## Releases
+
+### [v1.5.0 - Data EPİAŞ Stopped Serving and Ten New Calls](https://github.com/Tideseed/eptr2/releases/tag/v1.5.0) - 2027-01-01
+
+- Tag: `v1.5.0`
+
+`pip install -U eptr2`
+
+
+**Per-organization data: do not use earlier versions.** Since 2027-01-01 EPİAŞ ignores `org_id` in `dam-clearing`,
+`idm-qty`, `bi-long` and `bi-short` and answers with the whole market's figures, also for past dates. eptr2 1.4.5 and
+earlier return them as if they were the organization's.
+
+### Breaking
+- Requests EPİAŞ stopped serving on 2027-01-01 raise `TransparencyDiscontinuedError` before login: the four calls above
+  with `org_id`, and 28 removed calls (HTTP 404; list in AGENTS.md). `get_dabi_idm_data` with `org_id` and
+  `get_org_estimated_activity` are affected. `allow_discontinued=True` per call or client,
+  `eptr2.set_allow_discontinued(True)` or `EPTR2_ALLOW_DISCONTINUED=1` sends them anyway.
+- The local archive still returns responses fetched before 2027-01-01 for these requests, ignores ones fetched later and
+  does not store forced ones. `fill_archive` stops at the first missing one.
+
+### Added
+- Ten calls for services EPİAŞ added on 2027-01-01 (246 in total): `kgtp` (daily consumption plan, KGTP, from May 2025),
+  `bi-public-private` (replaces `bi-euas`), `installed-capacity`, `hydro-installed-capacity` and its plant list
+  `hydro-installed-capacity-pp-list`, `storage-capacity` and `storage-org-list` (electricity storage),
+  `dams-active-water`, `dams-water-energy` (Türkiye totals) and `ng-domestic-consumption`, which had no data yet on
+  that day.
+- `describe_call`, the CLI, the MCP server and the schema show a `discontinued` entry for the calls that stopped.
+
+### Fixed
+- From 2027-01-01 the ceiling surcharge (x1.05 on the negative imbalance price) applies only when PTF is at its ceiling
+  of 7,500, as in the amended DUY Art. 110/1 (RG 31/12/2026 No. 33477, 5th repeated issue). 1.4.5 also applied it with
+  SMF at 6,000, so calculated negative imbalance prices were 5 % too high in those hours when PTF was below 7,500: a
+  deficit hour with PTF 5,000 and SMF 6,000 has 6,360, not 6,678. Published prices, positive imbalance prices and hours
+  up to 2026-12-31 (one ceiling, either price triggers it) are not affected.
+
+### Changed
+- An answer without content (HTTP 204) gives an empty DataFrame, or `{}` with `postprocess=False`, instead of an error.
+- The deprecated cost helpers announced for removal in 1.5.0 (`calculate_imbalance_cost_list`,
+  `calculate_diff_costs_list`, `calculate_kupst_cost_list`, the `*_pre_2026` and `temp_*` helpers,
+  `calculate_imbalance_price_and_costs_2026`) stay until 1.6.0, so that updating to this version does not break code.
+- `get_all_important_ids` leaves out `dam_clearing_org_list` with a logged warning, because EPİAŞ removed that list.
+- EPİAŞ no longer returns the figures of consumers who do not use their eligible consumer right in
+  `eligible-consumer-count` and `eligible-consumer-quantity`.
+- The guide for clients in other languages, its example client and the agent skill refuse discontinued requests and handle
+  empty answers (HTTP 204).
+- Documentation examples with call keys and functions that do not exist are corrected.
+- `epdbp`: EPİAŞ opened the Dâhilî Bilgi Platformu on 2026-12-31. `EPDBP()` works on the production service with the
+  usual login (it already did in 1.4.3 to 1.4.5); the documentation, the epdbp schema and the connection error no longer
+  point to the test environment. The platform holds notices published from 2026-12-31 on.
+  EPİAŞ no longer serves earlier ones (`mms`).
 
 ### [v1.4.5 - 2027 Price Ceilings](https://github.com/Tideseed/eptr2/releases/tag/v1.4.5) - 2026-12-30
 
