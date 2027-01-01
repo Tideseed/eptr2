@@ -5,7 +5,7 @@ description: Retrieve and compare Turkish electricity MCP/PTF, SMP/SMF, intraday
 
 # Electricity prices
 
-Prefer `mcp-smp-imb` when comparing MCP, SMP, imbalance prices, and system direction: the fields already share an hourly timestamp. Use `mcp` for currency variants and `wap` for intraday weighted prices.
+Prefer `mcp-smp-imb` when comparing MCP, SMP, imbalance prices, and system direction: the fields already share an hourly timestamp. Use `mcp` for currency variants and `wap` for intraday weighted prices. For a month's simple or weighted average MCP (GÖP volume, TL/USD/EUR), use `eptr2.composite.get_mcp_monthly_averages`.
 
 ```python
 from eptr2 import EPTR2

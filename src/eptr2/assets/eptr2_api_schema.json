@@ -183,6 +183,11 @@
       "signature": "(start_date: str, end_date: str, uevcb_ids: list, eptr: eptr2.main.EPTR2 | None = None, verbose: bool = False, strict: bool = True, include_contract_symbol: bool = True, **kwargs) -> pandas.DataFrame",
       "summary": "This function retrieves KGÜP bulk for multiple days between the specified start and end dates."
     },
+    "get_mcp_monthly_averages": {
+      "module": "eptr2.composite.price_and_cost",
+      "signature": "(start_date: str, end_date: str, eptr: eptr2.main.EPTR2 | None = None, verbose: bool = False, timeout: int = 60, **kwargs)",
+      "summary": "Monthly simple and weighted averages of MCP (PTF) in TL, USD and EUR, as EPİAŞ calculates them (the `statistic` part of the `mcp` response, which the DataFrame of `mcp` leaves out). One request per month."
+    },
     "get_mms_detail": {
       "module": "eptr2.composite.mms",
       "signature": "(start_date: str, end_date: str, eptr: eptr2.main.EPTR2 | None = None, org_id: str | None = None, uevcb_id: str | None = None, pp_id: str | None = None, message_type_id: str | None = None, include_contract_symbol: bool = True, include_summary: bool = False, verbose: bool = False, **kwargs)",

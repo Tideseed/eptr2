@@ -41,6 +41,12 @@ from eptr2.composite import (
       show_source: true
       heading_level: 4
 
+::: eptr2.composite.price_and_cost.get_mcp_monthly_averages
+    options:
+      show_root_heading: true
+      show_source: true
+      heading_level: 4
+
 ### Production Functions
 
 ::: eptr2.composite.production.get_hourly_production_data

@@ -239,6 +239,7 @@ These combine multiple API calls for convenience:
 from eptr2.composite import (
     get_hourly_consumption_and_forecast_data,
     get_hourly_price_and_cost_data,
+    get_mcp_monthly_averages,    # Monthly simple and GÖP-volume-weighted average MCP (PTF), TL/USD/EUR
     get_dabi_idm_data,     # DAM + bilateral + intraday volumes, whole market (org_id: stopped since 2027-01-01)
     get_bpm_range,         # Balancing market (YAL/YAT + SMP)
     get_kgup_bulk_range,   # Bulk per-plant production PLANS (KGÜP, by UEVCB id)

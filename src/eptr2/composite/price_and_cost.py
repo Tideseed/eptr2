@@ -325,3 +325,85 @@ def get_reference_imbalance_costs(
     df["ref_imb_cost"] = round((df["neg_imb_cost"] + df["pos_imb_cost"]) / 2, 4)
 
     return df
+
+
+def get_mcp_monthly_averages(
+    start_date: str,
+    end_date: str,
+    eptr: EPTR2 | None = None,
+    verbose: bool = False,
+    timeout: int = 60,
+    **kwargs,
+):
+    """
+    Monthly simple and weighted averages of MCP (PTF) in TL, USD and EUR, as EPİAŞ calculates them (the `statistic` part of the `mcp` response, which the DataFrame of `mcp` leaves out). One request per month.
+
+    The weight is the matched quantity of the day-ahead market (GÖP) in the hour (`matchedBids` of `dam-clearing`). It is not an average weighted by consumption, generation or intraday volume, and not the average of `ren-unit-cost`.
+
+    Only days between start_date and end_date (both inclusive) count: for whole months give the first and the last day of a month. Months without published prices have no row.
+
+    Resulting columns are:
+    - period: First day of the month (YYYY-MM-01)
+    - start_date: First day of the month that was requested
+    - end_date: Last day of the month that was requested
+    - hours: Number of hours with a price (fewer than the days requested x 24 means that prices are missing, e.g. for days to come)
+    - mcp, mcp_usd, mcp_eur: Simple average of the hours in TL/MWh, USD/MWh and EUR/MWh
+    - mcp_weighted, mcp_weighted_usd, mcp_weighted_eur: Average weighted by the matched quantity
+    """
+
+    start, end = pd.Timestamp(start_date), pd.Timestamp(end_date)
+    if end < start:
+        raise ValueError("end_date must not be before start_date.")
+
+    if eptr is None:
+        eptr = EPTR2(dotenv_path=kwargs.get("dotenv_path", ".env"))
+
+    retry_kwargs = {
+        "retry_attempts": kwargs.get("max_lives", DEFAULT_COMPOSITE_RETRIES),
+        "retry_backoff": kwargs.get("retry_backoff", DEFAULT_COMPOSITE_BACKOFF),
+        "retry_backoff_max": kwargs.get("retry_backoff_max", DEFAULT_COMPOSITE_BACKOFF),
+        "retry_jitter": 0.0,
+    }
+
+    fields = {
+        "mcp": "priceAvg",
+        "mcp_usd": "priceUsdAvg",
+        "mcp_eur": "priceEurAvg",
+        "mcp_weighted": "ptfWeightedAvg",
+        "mcp_weighted_usd": "ptfUsdWeightedAvg",
+        "mcp_weighted_eur": "ptfEurWeightedAvg",
+    }
+
+    rows = []
+    for month in pd.period_range(start, end, freq="M"):
+        first = max(month.start_time, start).strftime("%Y-%m-%d")
+        last = min(month.end_time, end).strftime("%Y-%m-%d")
+        if verbose:
+            logger.info("Getting MCP averages of %s...", month)
+
+        res = eptr.call(
+            "mcp",
+            start_date=first,
+            end_date=last,
+            postprocess=False,
+            request_kwargs={"timeout": timeout},
+            **retry_kwargs,
+        )
+
+        items = (res or {}).get("items") or []
+        if not items:
+            continue
+        statistic = res.get("statistic") or {}
+        rows.append(
+            {
+                "period": month.strftime("%Y-%m-01"),
+                "start_date": first,
+                "end_date": last,
+                "hours": len({x["date"] for x in items if x.get("price") is not None}),
+                **{col: statistic.get(field) for col, field in fields.items()},
+            }
+        )
+
+    return pd.DataFrame(
+        rows, columns=["period", "start_date", "end_date", "hours", *fields]
+    )

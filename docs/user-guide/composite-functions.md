@@ -38,6 +38,29 @@ df = get_hourly_price_and_cost_data(
 
 Returns comprehensive price data including MCP, SMP, and imbalance prices.
 
+### Monthly MCP (PTF) averages
+
+```python
+from eptr2.composite import get_mcp_monthly_averages
+
+df = get_mcp_monthly_averages(
+    start_date="2026-10-01",
+    end_date="2026-12-31"
+)
+```
+
+Returns one row per month with EPİAŞ's own averages, in TL, USD and EUR:
+
+| Column | Description |
+|--------|-------------|
+| `period` | First day of the month |
+| `start_date`, `end_date` | Days of the month that were requested |
+| `hours` | Hours with a price |
+| `mcp`, `mcp_usd`, `mcp_eur` | Simple average of the hours |
+| `mcp_weighted`, `mcp_weighted_usd`, `mcp_weighted_eur` | Average weighted by the matched quantity of the day-ahead market (GÖP) |
+
+Give whole months: a month only partly inside the range is averaged over the days requested.
+
 ### Production Data
 
 ```python
