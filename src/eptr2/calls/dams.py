@@ -28,6 +28,9 @@ def get_basin_list(eptr: EPTR2 | None = None, **kwargs):
         Havzaların listesini döner.
 
     Reference: https://seffaflik.epias.com.tr/electricity/dams/daily-kot
+
+    Note:
+        EPİAŞ removed 'basin-list' from the Transparency Platform on 2027-01-01 (HTTP 404).
     """
     if eptr is None:
         eptr = EPTR2()
@@ -46,6 +49,9 @@ def get_dam_list(basin_name: str | None = None, eptr: EPTR2 | None = None, **kwa
         Barajların listesini döner.
 
     Reference: https://seffaflik.epias.com.tr/electricity/dams/daily-kot
+
+    Note:
+        EPİAŞ removed 'dam-list' from the Transparency Platform on 2027-01-01 (HTTP 404).
     """
     if eptr is None:
         eptr = EPTR2()
@@ -66,10 +72,7 @@ def get_dams_active_fullness(basin_name: str | None = None, dam_name: str | None
     Reference: https://seffaflik.epias.com.tr/electricity/dams/active-fullness
 
     Note:
-        'dams-active-fullness' is not on the Transparency Platform data list from 2027-01-01 at this level
-        of detail (EPDK Decision 14968, RG 20/10/2026 No. 33406); EPİAŞ may stop serving it. Instead: the
-        list keeps only the Türkiye total (row 102); this call returns one row per dam, with or without
-        basin_name/dam_name. eptr2 keeps the call while EPİAŞ serves it.
+        EPİAŞ removed 'dams-active-fullness' from the Transparency Platform on 2027-01-01 (HTTP 404).
     """
     if eptr is None:
         eptr = EPTR2()
@@ -90,10 +93,7 @@ def get_dams_active_volume(basin_name: str | None = None, dam_name: str | None =
     Reference: https://seffaflik.epias.com.tr/electricity/dams/active-volume
 
     Note:
-        'dams-active-volume' is not on the Transparency Platform data list from 2027-01-01 at this level of
-        detail (EPDK Decision 14968, RG 20/10/2026 No. 33406); EPİAŞ may stop serving it. Instead: the list
-        keeps only the Türkiye total (row 102); this call returns one row per dam, with or without
-        basin_name/dam_name. eptr2 keeps the call while EPİAŞ serves it.
+        EPİAŞ removed 'dams-active-volume' from the Transparency Platform on 2027-01-01 (HTTP 404).
     """
     if eptr is None:
         eptr = EPTR2()
@@ -114,10 +114,7 @@ def get_dams_daily_level(basin_name: str | None = None, dam_name: str | None = N
     Reference: https://seffaflik.epias.com.tr/electricity/dams/daily-kot
 
     Note:
-        'dams-daily-level' is not on the Transparency Platform data list from 2027-01-01 (EPDK Decision
-        14968, RG 20/10/2026 No. 33406); publishing it is no longer required and EPİAŞ may stop serving it.
-        Instead: dam data on the list are Türkiye totals: active fullness and volume (row 102) and water
-        energy provision (row 103). eptr2 keeps the call while EPİAŞ serves it.
+        EPİAŞ removed 'dams-daily-level' from the Transparency Platform on 2027-01-01 (HTTP 404).
     """
     if eptr is None:
         eptr = EPTR2()
@@ -138,10 +135,7 @@ def get_dams_daily_volume(basin_name: str | None = None, dam_name: str | None = 
     Reference: https://seffaflik.epias.com.tr/electricity/dams/daily-volume
 
     Note:
-        'dams-daily-volume' is not on the Transparency Platform data list from 2027-01-01 (EPDK Decision
-        14968, RG 20/10/2026 No. 33406); publishing it is no longer required and EPİAŞ may stop serving it.
-        Instead: dam data on the list are Türkiye totals: active fullness and volume (row 102) and water
-        energy provision (row 103). eptr2 keeps the call while EPİAŞ serves it.
+        EPİAŞ removed 'dams-daily-volume' from the Transparency Platform on 2027-01-01 (HTTP 404).
     """
     if eptr is None:
         eptr = EPTR2()
@@ -162,10 +156,7 @@ def get_dams_info(basin_name: str | None = None, dam_name: str | None = None, ep
     Reference: https://seffaflik.epias.com.tr/electricity/dams/dam-info/volume
 
     Note:
-        'dams-info' is not on the Transparency Platform data list from 2027-01-01 (EPDK Decision 14968, RG
-        20/10/2026 No. 33406); publishing it is no longer required and EPİAŞ may stop serving it. Instead:
-        dam data on the list are Türkiye totals: active fullness and volume (row 102) and water energy
-        provision (row 103). eptr2 keeps the call while EPİAŞ serves it.
+        EPİAŞ removed 'dams-info' from the Transparency Platform on 2027-01-01 (HTTP 404).
     """
     if eptr is None:
         eptr = EPTR2()
@@ -186,10 +177,7 @@ def get_dams_level_minmax(basin_name: str | None = None, dam_name: str | None = 
     Reference: https://seffaflik.epias.com.tr/electricity/dams/dam-info/kot
 
     Note:
-        'dams-level-minmax' is not on the Transparency Platform data list from 2027-01-01 (EPDK Decision
-        14968, RG 20/10/2026 No. 33406); publishing it is no longer required and EPİAŞ may stop serving it.
-        Instead: dam data on the list are Türkiye totals: active fullness and volume (row 102) and water
-        energy provision (row 103). eptr2 keeps the call while EPİAŞ serves it.
+        EPİAŞ removed 'dams-level-minmax' from the Transparency Platform on 2027-01-01 (HTTP 404).
     """
     if eptr is None:
         eptr = EPTR2()
@@ -210,10 +198,7 @@ def get_dams_volume_minmax(basin_name: str | None = None, dam_name: str | None =
     Reference: https://seffaflik.epias.com.tr/electricity/dams/dam-info/volume
 
     Note:
-        'dams-volume-minmax' is not on the Transparency Platform data list from 2027-01-01 (EPDK Decision
-        14968, RG 20/10/2026 No. 33406); publishing it is no longer required and EPİAŞ may stop serving it.
-        Instead: dam data on the list are Türkiye totals: active fullness and volume (row 102) and water
-        energy provision (row 103). eptr2 keeps the call while EPİAŞ serves it.
+        EPİAŞ removed 'dams-volume-minmax' from the Transparency Platform on 2027-01-01 (HTTP 404).
     """
     if eptr is None:
         eptr = EPTR2()
@@ -234,10 +219,7 @@ def get_dams_water_energy_provision(basin_name: str | None = None, dam_name: str
     Reference: https://seffaflik.epias.com.tr/electricity/dams/water-energy-provision
 
     Note:
-        'dams-water-energy-provision' is not on the Transparency Platform data list from 2027-01-01 at this
-        level of detail (EPDK Decision 14968, RG 20/10/2026 No. 33406); EPİAŞ may stop serving it. Instead:
-        the list keeps only the Türkiye total (row 103); this call returns one row per dam, with or without
-        basin_name/dam_name. eptr2 keeps the call while EPİAŞ serves it.
+        EPİAŞ removed 'dams-water-energy-provision' from the Transparency Platform on 2027-01-01 (HTTP 404).
     """
     if eptr is None:
         eptr = EPTR2()

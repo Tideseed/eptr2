@@ -25,11 +25,8 @@ def get_mms(start_date: str, end_date: str, region_id: str | int, org_id: str | 
     Reference: https://seffaflik.epias.com.tr/electricity/market-message-system
 
     Note:
-        'mms' moves from the Transparency Platform to the Dâhilî Bilgi Platformu on 2027-01-01 (EPDK
-        Decision 14967, RG 20/10/2026 No. 33406) and is not on the Transparency Platform data list, so EPİAŞ
-        may stop serving it here. Instead: outage and maintenance notices move to the Dâhilî Bilgi Platformu
-        (14967 rows 1-3: 30 MW per facility, 50 MW per portfolio, within 1 hour); read them with epdbp
-        (experimental): EPDBP().messages(...). eptr2 keeps the call while EPİAŞ serves it.
+        EPİAŞ removed 'mms' from the Transparency Platform on 2027-01-01 (HTTP 404). Instead: notices
+        published from 2026-12-31 on are on the Dâhilî Bilgi Platformu: epdbp, EPDBP().messages(...).
     """
     if eptr is None:
         eptr = EPTR2()
@@ -48,6 +45,9 @@ def get_mms_message_type_list(eptr: EPTR2 | None = None, **kwargs):
         Piyasa Mesaj Sistemi Mesaj Tipi Listesi
 
     Reference: https://seffaflik.epias.com.tr/electricity-service/technical/tr/index.html#_umm-message-type-list
+
+    Note:
+        EPİAŞ removed 'mms-message-type-list' from the Transparency Platform on 2027-01-01 (HTTP 404).
     """
     if eptr is None:
         eptr = EPTR2()

@@ -24,7 +24,9 @@ The schema is over 500 KB, so load it in code and look at one entry at a time ra
     - `response`: `records` (where the list of records is), `record` (the fields of one record), `other` (keys next to the records, such as totals);
     - `date_range`: the two date parameters and the longest range of one request;
     - `quirks`: data that needs care;
-    - `publication_change`: the data may stop being served from 2027-01-01.
+    - `discontinued`: EPİAŞ no longer serves the call (`effect: removed`), or ignores the parameters in `when_params`
+      and returns unfiltered data (`effect: ignored`). Do not send these requests.
+    - `publication_change`: the data is no longer on the list EPİAŞ must publish.
 
 ## Steps
 

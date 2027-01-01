@@ -115,8 +115,8 @@ dbp.latest_messages()       # market_type=1 electricity
 dbp.org_list(); dbp.event_types()
 ```
 
-- **Live since 2026-12-31:** the production service holds notices published from that day on; for earlier ones use
-  `eptr.call("mms", ...)`. `is_test=True` reads EPİAŞ's test environment, which rejects a production ticket and may
+- **Live since 2026-12-31:** the production service holds notices published from that day on; the older ones
+  (`mms`) are no longer served. `is_test=True` reads EPİAŞ's test environment, which rejects a production ticket and may
   need its own account; it applies to the epdbp client only, and its ticket is cached in `.epdbp-test-tgt`, apart
   from eptr2's `.eptr2-tgt`. `root_phrase` sets another host.
 - **`messages`** returns notices whose period overlaps `start_date`..`end_date` (the whole last day), all pages
@@ -263,27 +263,30 @@ swapped the columns itself (`clearingQuantityAsk` → buy) double-swaps silently
 
 Note: composite functions take `start_date`/`end_date` first and the client as the `eptr` keyword argument.
 
-## Data Leaving the Transparency Platform List on 2027-01-01
+## Data EPİAŞ Stopped Serving on 2027-01-01
 
-EPDK Decision 14968 (RG 20/10/2026 No. 33406) replaces the list of data EPİAŞ must publish on the Transparency
-Platform from 2027-01-01; Decision 14967 moves outage and maintenance notices to the Dâhilî Bilgi Platformu (DBP).
-The decisions do not switch endpoints off, but data that is no longer required may stop being served, and the
-Transparency Regulation Art. 6/4 bars publishing data that identifies a single participant. `eptr.call` warns once
-per call key and process with `eptr2.TransparencyListWarning` (a `FutureWarning`); `describe_call` and the schema
-carry a `publication_change` entry for these keys.
+EPDK Decisions 14968 and 14967 (RG 20/10/2026 No. 33406) changed the list of data EPİAŞ publishes, and on 2027-01-01
+EPİAŞ changed the service (checked live against every call). eptr2 stops these requests before login with
+`eptr2.TransparencyDiscontinuedError`; `describe_call` and the schema carry a `discontinued` entry for them.
 
-- **Per organization** (likely to stop): `dam-clearing`, `idm-qty`, `bi-long`, `bi-short` with `org_id`, and
-  `dam-clearing-org-list`. Their market totals (without `org_id`) stay. `get_dabi_idm_data` and
-  `get_org_estimated_activity` depend on them.
-- **To the DBP:** `mms` (market messages: outages and maintenance), `international-line-events`.
-- **Not on the list:** `planned-outages`, `unplanned-outages`, `long-term-demand-forecast`, `monthly-index`,
-  `consumption-breakdown`, `consumer-breakdown`, `percentage-consumption-info`, and the per-dam calls
-  `dams-daily-level`, `dams-daily-volume`, `dams-level-minmax`, `dams-volume-minmax`, `dams-info`.
-- **Only at a coarser level:** `dams-active-fullness`, `dams-active-volume`, `dams-water-energy-provision` (the list
-  keeps Türkiye totals; these calls return one row per dam); `ren-rt-gen` with `pp_id` (by source and organization
-  stays; per plant use `rt-gen`).
+- **`org_id` is ignored** in `dam-clearing`, `idm-qty`, `bi-long` and `bi-short`: EPİAŞ answers with the whole market's
+  figures, also for past dates. Without `org_id` these calls work. `get_dabi_idm_data` with `org_id` and
+  `get_org_estimated_activity` depend on them and are stopped too. **eptr2 1.4.5 and earlier do not stop them and return
+  market totals as if they were the organization's.**
+- **Removed (HTTP 404), 28 calls:** `mms`, `mms-message-type-list`, `international-line-events` (new notices: `epdbp`),
+  `dam-clearing-org-list`, `bi-euas`, `planned-outages`, `unplanned-outages`, `long-term-demand-forecast`,
+  `monthly-index`, `main-tariff-group-list`, `consumption-breakdown`, `consumer-breakdown`, `profile-group-list`,
+  `percentage-consumption-info`, `eligible-consumer-count-detail`, `elig-profile-groups`, `distribution-region-list`,
+  `get-distribution-companies`, and every dam call (`basin-list`, `dam-list`, `dams-*`).
+- **Archived data stays usable:** responses the local archive kept before 2027-01-01 are still returned.
 
-Composites such as `get_dabi_idm_data` warn only through these calls, so only with `org_id`, once per call key.
+Send such a request anyway (the narrowest setting given wins; forced responses are not archived):
+
+- per call: `eptr.call(..., allow_discontinued=True)`; per client: `EPTR2(..., allow_discontinued=True)`
+- per process: `eptr2.set_allow_discontinued(True)`; by environment: `EPTR2_ALLOW_DISCONTINUED=1` (also in `.env`)
+
+One served call still warns with `eptr2.TransparencyListWarning` (a `FutureWarning`, once per process, with a
+`publication_change` entry): `ren-rt-gen` with `pp_id`, which is not on the list at plant level (use `rt-gen`).
 
 Turn the warnings off (the narrowest setting given wins):
 

@@ -31,7 +31,7 @@ If the user wants Rust, check the existing crate first: `eptr2` on crates.io, <h
 6. Records: `response.records` is the key of the list; `""` means the body is the list; `null` means the body is a single object, to be returned as it is. Fields may be null or missing.
 7. Split ranges longer than `date_range.max`; both days are included, so continue on the day after the end date.
 8. On 401 for a data call log in again once and repeat. On 429 (`api.rate_limit`) wait for the next minute; that answer is not JSON.
-9. Tell the caller about `quirks` and `publication_change`. In `idm-qty`, for example, the raw bid and ask names are swapped.
+9. Refuse requests with a `discontinued` entry (EPİAŞ ignores `org_id` in four calls and returns market totals; 28 calls are gone). Tell the caller about `quirks` and `publication_change`. In `idm-qty`, for example, the raw bid and ask names are swapped.
 
 ## Check
 

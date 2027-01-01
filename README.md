@@ -178,7 +178,7 @@ eptr = EPTR2(
 
 An experimental local SQLite archive is available with `EPTR2(archive=True)` or `EPTR2_ARCHIVE=1` (off by default): settled responses are kept as you fetch them and repeated requests are answered locally. To archive a whole range, use `fill_archive` or `eptr2 archive fill mcp --start-date 2025-01-01 --end-date 2026-11-30`. See the [Local Archive](https://tideseed.github.io/eptr2/latest/user-guide/local-archive/) guide.
 
-**Data leaving the Transparency Platform list on 2027-01-01.** EPDK Decisions 14968 and 14967 change the list of data EPİAŞ must publish from 2027-01-01. Per-organization trading data (`dam-clearing`, `idm-qty`, `bi-long`, `bi-short` with `org_id`), outage and maintenance notices and several others may stop being served. eptr2 warns once per affected call with `eptr2.TransparencyListWarning`; turn it off with `transparency_warnings=False` or `EPTR2_TRANSPARENCY_WARNINGS=0`. Back up what you need before then, for example with `fill_archive`.
+**Data EPİAŞ stopped serving on 2027-01-01.** EPİAŞ removed 28 calls (`mms`, outages, dams and others) and ignores `org_id` in `dam-clearing`, `idm-qty`, `bi-long` and `bi-short`: it returns the whole market's figures instead, also for past dates. eptr2 1.5.0 stops these requests with `eptr2.TransparencyDiscontinuedError`; `allow_discontinued=True` (per call or client) or `EPTR2_ALLOW_DISCONTINUED=1` sends them anyway. Responses the local archive kept before that day are still returned. **Earlier eptr2 versions return the market totals without an error.**
 
 **Dâhilî Bilgi Platformu (experimental).** Outage, maintenance and other inside-information notices move to EPİAŞ's Dâhilî Bilgi Platformu on 2027-01-01. The `epdbp` package, installed with eptr2, reads them with the same credentials: `from epdbp import EPDBP; EPDBP().messages("2026-12-31", "2027-01-31")`, with filters for organization, event type, unavailability type, fuel and status. The service is live since 2026-12-31 and holds notices published from that day on. See the [Dâhilî Bilgi Platformu](https://tideseed.github.io/eptr2/latest/user-guide/dbp/) guide.
 
@@ -393,7 +393,7 @@ Rust için hazır bir istemci var: [crates.io'da `eptr2`](https://crates.io/crat
 
 ### 2027 Şeffaflık listesi ve yerel arşiv
 
-EPDK'nın 14968 ve 14967 sayılı kararlarıyla EPİAŞ'ın Şeffaflık Platformu'nda yayımlaması gereken veri listesi 1 Ocak 2027'de değişiyor. Organizasyon bazlı GÖP, İA ve GİP verileri (`org_id` ile `dam-clearing`, `idm-qty`, `bi-long`, `bi-short`), arıza ve bakım bildirimleri ve bazı başka veriler yayımlanmayabilir. eptr2 etkilenen çağrılarda bir kez `eptr2.TransparencyListWarning` uyarısı verir; `transparency_warnings=False` ya da `EPTR2_TRANSPARENCY_WARNINGS=0` ile kapatılabilir.
+EPİAŞ 1 Ocak 2027'de 28 servisi kaldırdı (`mms`, kesintiler, barajlar ve diğerleri). `dam-clearing`, `idm-qty`, `bi-long` ve `bi-short` çağrılarında ise `org_id` artık dikkate alınmıyor: geçmiş tarihler dâhil tüm piyasanın değerleri dönüyor. eptr2 1.5.0 bu istekleri `eptr2.TransparencyDiscontinuedError` ile durdurur; `allow_discontinued=True` ya da `EPTR2_ALLOW_DISCONTINUED=1` ile yine de gönderilebilir. Yerel arşivde o günden önce saklanan yanıtlar kullanılmaya devam eder. **Önceki eptr2 sürümleri piyasa toplamını hata vermeden döndürür.**
 
 İhtiyacınız olan verileri bu tarihten önce yedekleyin. Deneysel yerel arşiv (varsayılan olarak kapalı) çekilen ve kesinleşmiş yanıtları bir SQLite dosyasında saklar; bir tarih aralığını aylık ya da günlük isteklerle doldurmak için:
 

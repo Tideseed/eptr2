@@ -4,6 +4,21 @@ All notable changes to eptr2 are documented here.
 
 ## Version 1.5.0 (unreleased)
 
+**Per-organization data: do not use earlier versions.** Since 2027-01-01 EPİAŞ ignores `org_id` in `dam-clearing`,
+`idm-qty`, `bi-long` and `bi-short` and answers with the whole market's figures, also for past dates. eptr2 1.4.5 and
+earlier return them as if they were the organization's.
+
+### Breaking
+- Requests EPİAŞ stopped serving on 2027-01-01 raise `TransparencyDiscontinuedError` before login: the four calls above
+  with `org_id`, and 28 removed calls (HTTP 404; list in AGENTS.md). `get_dabi_idm_data` with `org_id` and
+  `get_org_estimated_activity` are affected. `allow_discontinued=True` per call or client,
+  `eptr2.set_allow_discontinued(True)` or `EPTR2_ALLOW_DISCONTINUED=1` sends them anyway.
+- The local archive still returns responses fetched before 2027-01-01 for these requests, ignores ones fetched later and
+  does not store forced ones. `fill_archive` stops at the first missing one.
+
+### Added
+- `describe_call`, the CLI, the MCP server and the schema show a `discontinued` entry for these calls.
+
 ### Fixed
 - From 2027-01-01 the ceiling surcharge (x1.05 on the negative imbalance price) applies only when PTF is at its ceiling
   of 7,500, as in the amended DUY Art. 110/1 (RG 31/12/2026 No. 33477, 5th repeated issue). 1.4.5 also applied it with
@@ -14,7 +29,8 @@ All notable changes to eptr2 are documented here.
 ### Changed
 - `epdbp`: EPİAŞ opened the Dâhilî Bilgi Platformu on 2026-12-31. `EPDBP()` works on the production service with the
   usual login (it already did in 1.4.3 to 1.4.5); the documentation, the epdbp schema and the connection error no longer
-  point to the test environment. The platform holds notices published from 2026-12-31 on; use `mms` for earlier ones.
+  point to the test environment. The platform holds notices published from 2026-12-31 on.
+  EPİAŞ no longer serves earlier ones (`mms`).
 
 ## Version 1.4.5 (2026-12-30)
 

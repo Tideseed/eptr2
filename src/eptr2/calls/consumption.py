@@ -62,6 +62,9 @@ def get_elig_profile_groups(period: str, district_name: str | None = None, provi
         İl ilçe st adedi sayfası için profil abone grubu listesi döner
 
     Reference: https://seffaflik.epias.com.tr/electricity-service/technical/tr/index.html#_profile-subscription-group-list
+
+    Note:
+        EPİAŞ removed 'elig-profile-groups' from the Transparency Platform on 2027-01-01 (HTTP 404).
     """
     if eptr is None:
         eptr = EPTR2()
@@ -98,6 +101,10 @@ def get_eligible_consumer_count_detail(period: str, eptr: EPTR2 | None = None, *
         Sayaç kullanım tipi serbest tüketici olan sayaçların ilçe ve profil abone grubu bazındaki sayısıdır.
 
     Reference: https://seffaflik.epias.com.tr/electricity/electricity-consumption/eligible-consumer/city-district-eligible-customer-number
+
+    Note:
+        EPİAŞ removed 'eligible-consumer-count-detail' from the Transparency Platform on 2027-01-01 (HTTP
+        404). Instead: eligible-consumer-count gives the counts EPİAŞ still publishes.
     """
     if eptr is None:
         eptr = EPTR2()
@@ -134,6 +141,9 @@ def get_get_distribution_companies(eptr: EPTR2 | None = None, **kwargs):
         Dağıtım Şirketlerinin Alındığı Servis
 
     Reference: https://seffaflik.epias.com.tr/electricity-service/technical/tr/index.html#_distribution-company-data
+
+    Note:
+        EPİAŞ removed 'get-distribution-companies' from the Transparency Platform on 2027-01-01 (HTTP 404).
     """
     if eptr is None:
         eptr = EPTR2()
@@ -172,10 +182,8 @@ def get_long_term_demand_forecast(dist_org_id: str | int | None = None, eptr: EP
     Reference: https://seffaflik.epias.com.tr/electricity/electricity-consumption/forecast/demand-forecast
 
     Note:
-        'long-term-demand-forecast' is not on the Transparency Platform data list from 2027-01-01 (EPDK
-        Decision 14968, RG 20/10/2026 No. 33406); publishing it is no longer required and EPİAŞ may stop
-        serving it. Instead: the day-ahead load plan (load-plan, row 71) stays. eptr2 keeps the call while
-        EPİAŞ serves it.
+        EPİAŞ removed 'long-term-demand-forecast' from the Transparency Platform on 2027-01-01 (HTTP 404).
+        Instead: the day-ahead load plan (load-plan).
     """
     if eptr is None:
         eptr = EPTR2()
@@ -194,6 +202,9 @@ def get_main_tariff_group_list(eptr: EPTR2 | None = None, **kwargs):
         Ana Tarife gruplarını dönen servis
 
     Reference: https://seffaflik.epias.com.tr/electricity-service/technical/tr/index.html#_main-tariff-group-list
+
+    Note:
+        EPİAŞ removed 'main-tariff-group-list' from the Transparency Platform on 2027-01-01 (HTTP 404).
     """
     if eptr is None:
         eptr = EPTR2()
@@ -286,9 +297,7 @@ def get_monthly_index(start_date: str, end_date: str, tariff_group_id: str | int
     Reference: https://seffaflik.epias.com.tr/electricity/electricity-consumption/supply-price-index/monthly-index
 
     Note:
-        'monthly-index' is not on the Transparency Platform data list from 2027-01-01 (EPDK Decision 14968,
-        RG 20/10/2026 No. 33406); publishing it is no longer required and EPİAŞ may stop serving it. eptr2
-        keeps the call while EPİAŞ serves it.
+        EPİAŞ removed 'monthly-index' from the Transparency Platform on 2027-01-01 (HTTP 404).
     """
     if eptr is None:
         eptr = EPTR2()
@@ -345,9 +354,7 @@ def get_percentage_consumption_info(period: str, province_id: str | int, eptr: E
     Reference: https://seffaflik.epias.com.tr/electricity/electricity-consumption/ex-post-consumption/percentage-of-consumption-information
 
     Note:
-        'percentage-consumption-info' is not on the Transparency Platform data list from 2027-01-01 (EPDK
-        Decision 14968, RG 20/10/2026 No. 33406); publishing it is no longer required and EPİAŞ may stop
-        serving it. eptr2 keeps the call while EPİAŞ serves it.
+        EPİAŞ removed 'percentage-consumption-info' from the Transparency Platform on 2027-01-01 (HTTP 404).
     """
     if eptr is None:
         eptr = EPTR2()
@@ -368,9 +375,7 @@ def get_planned_outages(period: str, province_id: str | int | None = None, dist_
     Reference: https://seffaflik.epias.com.tr/electricity/electricity-consumption/failure-information/planned-failure-information
 
     Note:
-        'planned-outages' is not on the Transparency Platform data list from 2027-01-01 (EPDK Decision
-        14968, RG 20/10/2026 No. 33406); publishing it is no longer required and EPİAŞ may stop serving it.
-        eptr2 keeps the call while EPİAŞ serves it.
+        EPİAŞ removed 'planned-outages' from the Transparency Platform on 2027-01-01 (HTTP 404).
     """
     if eptr is None:
         eptr = EPTR2()
@@ -469,9 +474,7 @@ def get_unplanned_outages(period: str, province_id: str | int | None = None, dis
     Reference: https://seffaflik.epias.com.tr/electricity/electricity-consumption/failure-information/unplanned-failure-information
 
     Note:
-        'unplanned-outages' is not on the Transparency Platform data list from 2027-01-01 (EPDK Decision
-        14968, RG 20/10/2026 No. 33406); publishing it is no longer required and EPİAŞ may stop serving it.
-        eptr2 keeps the call while EPİAŞ serves it.
+        EPİAŞ removed 'unplanned-outages' from the Transparency Platform on 2027-01-01 (HTTP 404).
     """
     if eptr is None:
         eptr = EPTR2()

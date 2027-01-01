@@ -3,7 +3,13 @@ import difflib
 import hashlib
 import logging
 import warnings
-from eptr2.mapping.publication import warn_publication_change
+from eptr2.mapping.publication import (
+    DISCONTINUED_SINCE,
+    TransparencyDiscontinuedError,
+    discontinued_allowed,
+    discontinued_notice,
+    warn_publication_change,
+)
 import urllib3
 import re
 import os
@@ -59,6 +65,9 @@ class EPTR2:
         ### Warnings for data leaving the Transparency Platform list on 2027-01-01.
         ### None follows eptr2.set_transparency_warnings / EPTR2_TRANSPARENCY_WARNINGS.
         self.transparency_warnings = kwargs.get("transparency_warnings", None)
+        ### Send requests for data EPİAŞ no longer serves (eptr2.mapping.publication.DISCONTINUED);
+        ### None follows eptr2.set_allow_discontinued / EPTR2_ALLOW_DISCONTINUED (off by default).
+        self.allow_discontinued = kwargs.get("allow_discontinued", None)
         ### Experimental local SQLite archive of responses (eptr2.archive); None
         ### follows eptr2.set_archive / the EPTR2_ARCHIVE* environment variables (off by default).
         for _name in ("archive", "archive_path", "archive_overwrite", "archive_settle_days"):
@@ -478,16 +487,27 @@ class EPTR2:
                 stacklevel=2,
             )
 
+        ## Data EPİAŞ stopped serving on 2027-01-01. Such a request is stopped below,
+        ## after the archive lookup (older archived responses stay valid).
+        discontinued = (
+            None if self.__dict__.get("is_test") else discontinued_notice(key, call_body_raw)
+        )
+        allow_discontinued = kwargs.get("allow_discontinued")
+        if allow_discontinued is None:
+            allow_discontinued = self.__dict__.get("allow_discontinued")
+        blocked = discontinued is not None and not discontinued_allowed(allow_discontinued)
+
         ## Data leaving the mandatory Transparency Platform list on 2027-01-01
         ## (EPDK Decisions 14968 / 14967): warn once per key and process.
-        warn_publication_change(
-            key,
-            call_body_raw,
-            stacklevel=3,
-            enabled=kwargs.get(
-                "transparency_warnings", self.__dict__.get("transparency_warnings")
-            ),
-        )
+        if not blocked:
+            warn_publication_change(
+                key,
+                call_body_raw,
+                stacklevel=3,
+                enabled=kwargs.get(
+                    "transparency_warnings", self.__dict__.get("transparency_warnings")
+                ),
+            )
 
         ## Generated wrappers forward unset optional parameters as None; an
         ## optional None means "not given" (a None date would crash preprocessing)
@@ -538,7 +558,9 @@ class EPTR2:
         )
 
         ## Experimental local archive: look up before any network or login
-        archive_ctx = self._archive_context(key, call_method, call_path, call_body, params_pre, kwargs)
+        archive_ctx = self._archive_context(
+            key, call_method, call_path, call_body, params_pre, kwargs, discontinued=discontinued
+        )
         if kwargs.get("_archive_probe"):
             ## Used by eptr2.archive.fill_archive: the request's archive context
             ## (key, settle date, archived row), without fetching or logging in
@@ -546,6 +568,11 @@ class EPTR2:
         if archive_ctx is not None and archive_ctx["hit"] is not None:
             return self._finish_response(
                 json.loads(archive_ctx["hit"].decode("utf-8")), key, kwargs
+            )
+
+        if blocked and not kwargs.get("just_call_phrase"):
+            raise TransparencyDiscontinuedError(
+                discontinued + " The request was not sent; allow_discontinued=True (per call or on EPTR2) sends it anyway."
             )
 
         ## Validation above runs before login, so a bad request fails without one
@@ -567,12 +594,14 @@ class EPTR2:
         if kwargs.get("get_raw_response", self.get_raw_response):
             return res
 
-        if archive_ctx is not None:
+        if archive_ctx is not None and discontinued is None:
             self._archive_store(archive_ctx, res)
 
         return self._finish_response(json.loads(res.data.decode("utf-8")), key, kwargs)
 
-    def _archive_context(self, key, call_method, call_path, call_body, params_pre, kwargs):
+    def _archive_context(
+        self, key, call_method, call_path, call_body, params_pre, kwargs, discontinued=None
+    ):
         """Archive settings and lookup result of one call, or None if the archive does not apply."""
         from eptr2 import archive as _archive
         from eptr2.mapping import settle
@@ -621,6 +650,7 @@ class EPTR2:
             "archive_key": archive_key,
             "settled": settled,
             "hit": None,
+            "discontinued": discontinued,
         }
         if settings.overwrite:
             return ctx
@@ -630,6 +660,12 @@ class EPTR2:
         ## A row stored under a shorter window (e.g. archive_settle_days=0) is not
         ## served to a caller whose window it was fetched inside.
         if _archive.fetched_day_istanbul(row["fetched_at"]) < settled:
+            return ctx
+        ## Fetched after EPİAŞ stopped serving the data: the whole market's figures
+        ## under an organization's request
+        if discontinued is not None and _archive.fetched_day_istanbul(
+            row["fetched_at"]
+        ) >= datetime.fromisoformat(DISCONTINUED_SINCE).date():
             return ctx
         ctx["hit"] = row["response"]
         return ctx
@@ -786,6 +822,7 @@ RESERVED_CALL_OPTIONS = frozenset(
         "tgt_path",
         "tgt_profile",
         "transparency_warnings",
+        "allow_discontinued",
         "archive",
         "archive_path",
         "archive_overwrite",
@@ -905,6 +942,7 @@ _DOTENV_KEYS = (
     "EPTR_USERNAME",
     "EPTR_PASSWORD",
     "EPTR2_TRANSPARENCY_WARNINGS",
+    "EPTR2_ALLOW_DISCONTINUED",
     "EPTR2_ARCHIVE",
     "EPTR2_ARCHIVE_PATH",
     "EPTR2_ARCHIVE_OVERWRITE",
@@ -923,7 +961,7 @@ def build_call_url(call_path: str, root_phrase: str, query_parameters: dict | No
 
 def load_eptr_credentials_from_dotenv(env_file_path: str = ".env") -> None:
     """
-    Load (only) EPTR credentials and the eptr2 switches (EPTR2_TRANSPARENCY_WARNINGS, EPTR2_ARCHIVE*) from a .env file and set them as environment variables.
+    Load (only) EPTR credentials and the eptr2 switches (EPTR2_TRANSPARENCY_WARNINGS, EPTR2_ALLOW_DISCONTINUED, EPTR2_ARCHIVE*) from a .env file and set them as environment variables.
     """
 
     check_d = {"EPTR_USERNAME": False, "EPTR_PASSWORD": False}
@@ -949,7 +987,7 @@ def load_eptr_credentials_from_dotenv(env_file_path: str = ".env") -> None:
             if key in ["EPTR_USERNAME", "EPTR_PASSWORD"]:
                 os.environ[key] = value
                 check_d[key] = True
-            ## and the eptr2 switches (EPTR2_TRANSPARENCY_WARNINGS, EPTR2_ARCHIVE*);
+            ## and the eptr2 switches (EPTR2_TRANSPARENCY_WARNINGS, EPTR2_ALLOW_DISCONTINUED, EPTR2_ARCHIVE*);
             ## a variable already set in the environment wins
             else:
                 os.environ.setdefault(key, value)

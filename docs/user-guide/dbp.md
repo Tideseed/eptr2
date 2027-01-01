@@ -10,7 +10,7 @@ needs an EKYS user and is not part of epdbp.
 
 !!! note "Live since 2026-12-31"
     `EPDBP()` reads the production service (`dahilibilgi.epias.com.tr`) with your usual login. It holds notices
-    published from 2026-12-31 on; for earlier ones use `eptr.call("mms", ...)`. epdbp is still experimental: names
+    published from 2026-12-31 on; EPİAŞ no longer serves the earlier ones (`mms`). epdbp is still experimental: names
     and columns may change.
 
     `EPDBP(is_test=True)` reads EPİAŞ's test environment (`dahilibilgi-prp.epias.com.tr`) instead:
