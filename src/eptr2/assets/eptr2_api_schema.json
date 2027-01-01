@@ -1960,6 +1960,17 @@
         "tr": "Verilen günün ayındaki en düşük ve en yüksek PTF ve SMF değerleri, günü (GG/AA/YYYY) ve saatleri (TL/MWh)."
       },
       "optional_params": [],
+      "quirks": [
+        {
+          "eptr2": "returned as sent",
+          "fields": [
+            "tarih",
+            "saat"
+          ],
+          "id": "first_day_only",
+          "note": "when several days share the lowest or highest price, only the first one is named"
+        }
+      ],
       "request": {
         "fields": {
           "date": "date"
@@ -2008,6 +2019,17 @@
         "tr": "Verilen günün yılındaki en düşük ve en yüksek PTF ve SMF değerleri, günü (GG/AA/YYYY) ve saatleri (TL/MWh)."
       },
       "optional_params": [],
+      "quirks": [
+        {
+          "eptr2": "returned as sent",
+          "fields": [
+            "tarih",
+            "saat"
+          ],
+          "id": "first_day_only",
+          "note": "when several days share the lowest or highest price, only the first one is named"
+        }
+      ],
       "request": {
         "fields": {
           "date": "date"
@@ -4592,7 +4614,7 @@
             "sayacArtisOrani"
           ],
           "id": "misleading_field_name",
-          "note": "the name says meter growth rate, but it is the share of eligible consumers in withdrawal (%): equal to stCekisOran of market-volume-monthly in all 71 months on 2027-01-01. The growth rate is in meter-count-growth"
+          "note": "the name says meter growth rate, but it is the share of eligible consumers in withdrawal (%): equal to stCekisOran of market-volume-monthly in all 71 months on 2027-01-01. The growth rate is in eligible-meter-count-growth"
         }
       ],
       "request": {
@@ -4625,6 +4647,48 @@
       "title": {
         "en": "Eligible Consumer Meter Count",
         "tr": "Serbest Tüketici Sayaç Adedi"
+      },
+      "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html"
+    },
+    "eligible-meter-count-growth": {
+      "call_method": "GET",
+      "call_path": "reporting-service/v1/data/eligible-consumer-and-meter-increases",
+      "category": "Elektrik Piyasası Raporları",
+      "desc": {
+        "en": "Monthly meter count since December 2009 with its growth rate over the previous month (%). No parameters.",
+        "tr": "Aralık 2009'dan itibaren aylık sayaç adedi ve önceki aya göre artış oranı (%). Parametre almaz."
+      },
+      "optional_params": [],
+      "request": {
+        "fields": {}
+      },
+      "required_params": [],
+      "response": {
+        "record": {
+          "fields": {
+            "artisOrani": {
+              "desc": "Growth over the previous month (%)",
+              "format": "double",
+              "type": "number"
+            },
+            "period": {
+              "desc": "Month",
+              "format": "date-time",
+              "type": "string"
+            },
+            "sayacAdedi": {
+              "desc": "Meter Quantity",
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "type": "object"
+        },
+        "records": "items"
+      },
+      "title": {
+        "en": "Eligible Consumer Meter Count and Growth",
+        "tr": "Serbest Tüketici Sayaç Adedi ve Artış Oranı"
       },
       "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html"
     },
@@ -7677,11 +7741,16 @@
         "start": "start_date"
       },
       "desc": {
-        "en": "Quarterly, half-year and yearly simple averages of the MCP (PTF) (TL/MWh); periodType names the period. At most 3 years per request. Returns every calendar year the range touches in full.",
-        "tr": "PTF çeyrek, yarıyıl ve yıl aritmetik ortalamaları (TL/MWh); periodType alanı dönemi belirtir. Tek istekte en çok 3 yıl. Aralığın değdiği takvim yıllarının tamamı döner."
+        "en": "Quarterly, half-year and yearly simple averages of the MCP (PTF) (TL/MWh); periodType names the period. Use the quarterly rows only: EPİAŞ's half-year and year rows repeat the value of their first quarter. At most 3 years per request. Returns every calendar year the range touches in full.",
+        "tr": "PTF çeyrek, yarıyıl ve yıl aritmetik ortalamaları (TL/MWh); periodType alanı dönemi belirtir. Yalnızca çeyrek satırlarını kullanın: EPİAŞ'ın yarıyıl ve yıl satırları ilk çeyreklerinin değerini tekrarlar. Tek istekte en çok 3 yıl. Aralığın değdiği takvim yıllarının tamamı döner."
       },
       "optional_params": [],
       "quirks": [
+        {
+          "eptr2": "returned as sent; compute longer averages from mcp, smp or wap",
+          "id": "wrong_half_year_and_year",
+          "note": "use the QUARTERLY rows only: HALF_YEAR and YEARLY rows repeat the value of the first quarter they return. For 2025 the YEARLY MCP is 2387.37, the value of Q1; the average of the year's hours is 2619.81"
+        },
         {
           "eptr2": "returned as sent",
           "id": "more_than_requested",
@@ -7929,13 +7998,65 @@
       },
       "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html"
     },
-    "mcp-smp-avg-daytime": {
+    "mcp-smp-avg-monthly": {
+      "call_method": "POST",
+      "call_path": "reporting-service/v1/data/periodic-price-averages",
+      "category": "Elektrik Piyasası Raporları",
+      "desc": {
+        "en": "Monthly average MCP and SMP since January 2021 (TL/MWh): weighted (ptfOrtalama, smfOrtalama) and simple (ortPtf, ortSmf). No parameters.",
+        "tr": "Ocak 2021'den bugüne aylık PTF ve SMF ortalamaları (TL/MWh): ağırlıklı (ptfOrtalama, smfOrtalama) ve aritmetik (ortPtf, ortSmf). Parametre almaz."
+      },
+      "optional_params": [],
+      "request": {
+        "fields": {}
+      },
+      "required_params": [],
+      "response": {
+        "record": {
+          "fields": {
+            "ortPtf": {
+              "desc": "MCP Arithmetic Average",
+              "format": "double",
+              "type": "number"
+            },
+            "ortSmf": {
+              "desc": "SMP Arithmetic Average",
+              "format": "double",
+              "type": "number"
+            },
+            "period": {
+              "desc": "Month",
+              "format": "date-time",
+              "type": "string"
+            },
+            "ptfOrtalama": {
+              "desc": "MCP Weighted Average",
+              "format": "double",
+              "type": "number"
+            },
+            "smfOrtalama": {
+              "desc": "SMP Weighted Average",
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "type": "object"
+        },
+        "records": "items"
+      },
+      "title": {
+        "en": "Monthly Averages of MCP and SMP",
+        "tr": "PTF ve SMF Aylık Ortalamaları"
+      },
+      "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html"
+    },
+    "mcp-smp-avg-monthly-bands": {
       "call_method": "POST",
       "call_path": "reporting-service/v1/data/smp-mcp-multiple-daytime-avg",
       "category": "Elektrik Piyasası Raporları",
       "desc": {
-        "en": "Monthly day (gündüz), peak (puant) and night (gece) average MCP and SMP since January 2021 (TL/MWh). No parameters.",
-        "tr": "Ocak 2021'den bugüne aylık gündüz, puant ve gece PTF ve SMF ortalamaları (TL/MWh). Parametre almaz."
+        "en": "Monthly weighted average MCP and SMP of the day (gündüz, 06-17), peak (puant, 17-22) and night (gece, 22-06) hours since January 2021 (TL/MWh). No parameters.",
+        "tr": "Ocak 2021'den bugüne aylık gündüz (06-17), puant (17-22) ve gece (22-06) ağırlıklı ortalama PTF ve SMF (TL/MWh). Parametre almaz."
       },
       "optional_params": [],
       "request": {
@@ -7986,60 +8107,8 @@
         "records": "items"
       },
       "title": {
-        "en": "Day, Peak and Night Averages of MCP and SMP",
-        "tr": "PTF ve SMF 3 Zamanlı Ortalamaları"
-      },
-      "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html"
-    },
-    "mcp-smp-avg-monthly": {
-      "call_method": "POST",
-      "call_path": "reporting-service/v1/data/periodic-price-averages",
-      "category": "Elektrik Piyasası Raporları",
-      "desc": {
-        "en": "Monthly average MCP and SMP since January 2021 (TL/MWh): weighted (ptfOrtalama, smfOrtalama) and simple (ortPtf, ortSmf). No parameters.",
-        "tr": "Ocak 2021'den bugüne aylık PTF ve SMF ortalamaları (TL/MWh): ağırlıklı (ptfOrtalama, smfOrtalama) ve aritmetik (ortPtf, ortSmf). Parametre almaz."
-      },
-      "optional_params": [],
-      "request": {
-        "fields": {}
-      },
-      "required_params": [],
-      "response": {
-        "record": {
-          "fields": {
-            "ortPtf": {
-              "desc": "MCP Arithmetic Average",
-              "format": "double",
-              "type": "number"
-            },
-            "ortSmf": {
-              "desc": "SMP Arithmetic Average",
-              "format": "double",
-              "type": "number"
-            },
-            "period": {
-              "desc": "Month",
-              "format": "date-time",
-              "type": "string"
-            },
-            "ptfOrtalama": {
-              "desc": "MCP Weighted Average",
-              "format": "double",
-              "type": "number"
-            },
-            "smfOrtalama": {
-              "desc": "SMP Weighted Average",
-              "format": "double",
-              "type": "number"
-            }
-          },
-          "type": "object"
-        },
-        "records": "items"
-      },
-      "title": {
-        "en": "Monthly Averages of MCP and SMP",
-        "tr": "PTF ve SMF Aylık Ortalamaları"
+        "en": "Monthly Day, Peak and Night Averages of MCP and SMP",
+        "tr": "PTF ve SMF Aylık 3 Zamanlı Ortalamaları"
       },
       "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html"
     },
@@ -8278,48 +8347,6 @@
         "tr": "Sayaç Adedi"
       },
       "url": "https://seffaflik.epias.com.tr/electricity-service/technical/tr/index.html#_meter-count"
-    },
-    "meter-count-growth": {
-      "call_method": "GET",
-      "call_path": "reporting-service/v1/data/eligible-consumer-and-meter-increases",
-      "category": "Elektrik Piyasası Raporları",
-      "desc": {
-        "en": "Monthly meter count since December 2009 with its growth rate over the previous month (%). No parameters.",
-        "tr": "Aralık 2009'dan itibaren aylık sayaç adedi ve önceki aya göre artış oranı (%). Parametre almaz."
-      },
-      "optional_params": [],
-      "request": {
-        "fields": {}
-      },
-      "required_params": [],
-      "response": {
-        "record": {
-          "fields": {
-            "artisOrani": {
-              "desc": "Growth over the previous month (%)",
-              "format": "double",
-              "type": "number"
-            },
-            "period": {
-              "desc": "Month",
-              "format": "date-time",
-              "type": "string"
-            },
-            "sayacAdedi": {
-              "desc": "Meter Quantity",
-              "format": "double",
-              "type": "number"
-            }
-          },
-          "type": "object"
-        },
-        "records": "items"
-      },
-      "title": {
-        "en": "Eligible Consumer Meter Count and Growth",
-        "tr": "Serbest Tüketici Sayaç Adedi ve Artış Oranı"
-      },
-      "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html"
     },
     "mf-distribution": {
       "call_method": "POST",
@@ -15929,8 +15956,8 @@
         "start": "start_date"
       },
       "desc": {
-        "en": "Daily simple average of the SMP (SMF) (TL/MWh). At most 1 month per request. Returns every month the range touches in full. EPİAŞ names the SMP field averageMcp.",
-        "tr": "SMF günlük aritmetik ortalaması (TL/MWh). Tek istekte en çok 1 ay. Aralığın değdiği ayların tamamı döner. SMF değeri averageMcp alanındadır."
+        "en": "Daily simple average of the SMP (SMF) (TL/MWh). At most 1 month per request. Returns only the months whose 1st day is inside the range, in full; any other range is empty. EPİAŞ names the SMP field averageMcp.",
+        "tr": "SMF günlük aritmetik ortalaması (TL/MWh). Tek istekte en çok 1 ay. Yalnızca 1. günü aralıkta olan aylar (tamamı) döner; diğer aralıklarda sonuç boştur. SMF değeri averageMcp alanındadır."
       },
       "optional_params": [],
       "quirks": [
@@ -15943,9 +15970,9 @@
           "note": "averageMcp holds the average SMP (SMF), not the MCP"
         },
         {
-          "eptr2": "returned as sent",
-          "id": "more_than_requested",
-          "note": "returns every month the date range touches in full, also days outside the range"
+          "eptr2": "returned as sent: an empty DataFrame does not mean that there are no data",
+          "id": "empty_without_first_of_month",
+          "note": "returns whole months, but only those whose 1st day is inside the date range: 2026-05-01 to 2026-05-05 gives all of May, 2026-05-10 to 2026-05-20 gives nothing (HTTP 200)"
         },
         {
           "eptr2": "the DataFrame has the records only; postprocess=False returns both",
@@ -16149,11 +16176,16 @@
         "start": "start_date"
       },
       "desc": {
-        "en": "Quarterly, half-year and yearly simple averages of the SMP (SMF) (TL/MWh); periodType names the period. At most 3 years per request. Returns only the years whose 1 January is inside the range; any other range is empty. EPİAŞ names the SMP field averageMcp.",
-        "tr": "SMF çeyrek, yarıyıl ve yıl aritmetik ortalamaları (TL/MWh); periodType alanı dönemi belirtir. Tek istekte en çok 3 yıl. Yalnızca 1 Ocak'ı aralıkta olan yıllar döner; diğer aralıklarda sonuç boştur. SMF değeri averageMcp alanındadır."
+        "en": "Quarterly, half-year and yearly simple averages of the SMP (SMF) (TL/MWh); periodType names the period. Use the quarterly rows only: EPİAŞ's half-year and year rows repeat the value of their first quarter. At most 3 years per request. Returns only the years whose 1 January is inside the range; any other range is empty. EPİAŞ names the SMP field averageMcp.",
+        "tr": "SMF çeyrek, yarıyıl ve yıl aritmetik ortalamaları (TL/MWh); periodType alanı dönemi belirtir. Yalnızca çeyrek satırlarını kullanın: EPİAŞ'ın yarıyıl ve yıl satırları ilk çeyreklerinin değerini tekrarlar. Tek istekte en çok 3 yıl. Yalnızca 1 Ocak'ı aralıkta olan yıllar döner; diğer aralıklarda sonuç boştur. SMF değeri averageMcp alanındadır."
       },
       "optional_params": [],
       "quirks": [
+        {
+          "eptr2": "returned as sent; compute longer averages from mcp, smp or wap",
+          "id": "wrong_half_year_and_year",
+          "note": "use the QUARTERLY rows only: HALF_YEAR and YEARLY rows repeat the value of the first quarter they return. For 2025 the YEARLY MCP is 2387.37, the value of Q1; the average of the year's hours is 2619.81"
+        },
         {
           "eptr2": "returned as sent",
           "fields": [
@@ -18401,10 +18433,22 @@
         "start": "start_date"
       },
       "desc": {
-        "en": "Quarterly, half-year and yearly simple averages of the Intraday WAP (GİP AOF) (TL/MWh); periodType names the period. At most 3 years per request.",
-        "tr": "GİP AOF çeyrek, yarıyıl ve yıl aritmetik ortalamaları (TL/MWh); periodType alanı dönemi belirtir. Tek istekte en çok 3 yıl."
+        "en": "Quarterly, half-year and yearly simple averages of the Intraday WAP (GİP AOF) (TL/MWh); periodType names the period. Use the quarterly rows only: EPİAŞ's half-year and year rows repeat the value of their first quarter. At most 3 years per request.",
+        "tr": "GİP AOF çeyrek, yarıyıl ve yıl aritmetik ortalamaları (TL/MWh); periodType alanı dönemi belirtir. Yalnızca çeyrek satırlarını kullanın: EPİAŞ'ın yarıyıl ve yıl satırları ilk çeyreklerinin değerini tekrarlar. Tek istekte en çok 3 yıl."
       },
       "optional_params": [],
+      "quirks": [
+        {
+          "eptr2": "returned as sent; compute longer averages from mcp, smp or wap",
+          "id": "wrong_half_year_and_year",
+          "note": "use the QUARTERLY rows only: HALF_YEAR and YEARLY rows repeat the value of the first quarter they return. For 2025 the YEARLY MCP is 2387.37, the value of Q1; the average of the year's hours is 2619.81"
+        },
+        {
+          "eptr2": "returned as sent",
+          "id": "more_than_requested",
+          "note": "returns every quarter the date range touches in full; the half-year and year rows change with the range"
+        }
+      ],
       "request": {
         "fields": {
           "end_date": "endDate",

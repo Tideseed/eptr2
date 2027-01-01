@@ -64,6 +64,12 @@ def test_hours_count_each_hour_once_and_skip_missing_prices():
     assert df.iloc[0]["hours"] == 24
 
 
+def test_timestamps_with_a_time_zone_count_as_dates():
+    client = Client({})
+    get_mcp_monthly_averages("2026-10-15T00:00:00+03:00", "2026-11-02", eptr=client)
+    assert client.requests == [("2026-10-15", "2026-10-31"), ("2026-11-01", "2026-11-02")]
+
+
 def test_end_before_start():
     with pytest.raises(ValueError):
         get_mcp_monthly_averages("2026-11-01", "2026-10-01", eptr=Client({}))

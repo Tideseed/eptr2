@@ -18,7 +18,7 @@ AVERAGES = [f"{p}-avg-{g}" for p in ("mcp", "smp", "wap") for g in ("daily", "we
         ("mcp-avg-periods", "POST", "mcp-average/data/default", ["start_date", "end_date"]),
         ("wap-avg-daily", "POST", "aof-average/data/daily", ["start_date", "end_date"]),
         ("mcp-smp-avg-monthly", "POST", "data/periodic-price-averages", []),
-        ("meter-count-growth", "GET", "data/eligible-consumer-and-meter-increases", []),
+        ("eligible-meter-count-growth", "GET", "data/eligible-consumer-and-meter-increases", []),
         ("daily-prices-minmax", "POST", "data/daily-prices-min-max", ["date"]),
         ("aoptf", "POST", "market/data/avg-mcp-and-renewables-unit-cost", ["start_date", "end_date"]),
         ("ren-unit-cost-v1", "POST", "renewables/data/renewables-unit-cost", ["start_date", "end_date"]),
@@ -51,6 +51,15 @@ def test_answers_beyond_the_requested_dates_are_not_archived(key):
 def test_smp_averages_say_when_they_are_empty():
     for key in ("smp-avg-monthly", "smp-avg-periods"):
         assert {"misleading_field_name", "empty_without_january_1"} <= {q["id"] for q in quirks(key)}
+
+
+def test_daily_smp_average_says_when_it_is_empty():
+    assert "empty_without_first_of_month" in {q["id"] for q in quirks("smp-avg-daily")}
+
+
+@pytest.mark.parametrize("price", ["mcp", "smp", "wap"])
+def test_wrong_half_year_and_year_rows_are_named(price):
+    assert "wrong_half_year_and_year" in {q["id"] for q in quirks(f"{price}-avg-periods")}
 
 
 def test_field_descriptions_reach_the_schema():

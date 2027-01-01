@@ -286,16 +286,19 @@ EPİAŞ's own averages (TL/MWh) and report tables, from its reporting service:
 | Call | Data |
 |---|---|
 | `mcp-smp-avg-daily`, `mcp-smp-avg-range` | Average MCP and SMP per day (simple and weighted); simple average of the whole range |
-| `mcp-smp-avg-monthly`, `mcp-smp-avg-daytime` | Per month since 2021: simple and weighted; day, peak and night. No parameters |
-| `mcp-avg-*`, `smp-avg-*`, `wap-avg-*` | Simple averages; `*` is `daily`, `weekly`, `monthly` or `periods` (quarter, half-year, year) |
+| `mcp-smp-avg-monthly`, `mcp-smp-avg-monthly-bands` | Per month since 2021: simple and weighted; weighted for day, peak and night hours. No parameters |
+| `mcp-avg-*`, `smp-avg-*`, `wap-avg-*` | Simple averages; `*` is `daily`, `weekly`, `monthly` or `periods` (quarterly rows only, see traps) |
 | `aoptf`, `ren-unit-cost-v1`, `ren-unit-cost-mcp` | Monthly weighted average MCP with the YEKDEM unit cost; first versions and MCP of `ren-unit-cost` |
 | `daily-report` | Hourly load plan, bilateral, MCP, SMP, matched DAM quantity, KGÜP, YAL/YAT |
 | `daily-prices`, `daily-prices-avg`, `daily-prices-minmax` (`-monthly`, `-yearly`) | One day (`date`): prices, averages, lowest and highest |
-| `market-volume-monthly`, `eligible-meter-count`, `meter-count-growth` | Monthly volumes and eligible consumer meters. No parameters |
+| `market-volume-monthly`, `eligible-meter-count`, `eligible-meter-count-growth` | Monthly volumes and eligible consumer meters. No parameters |
 
-**Traps:** `smp-avg-monthly` and `smp-avg-periods` return only years whose 1 January is in the date range, otherwise an
-empty result; `mcp-avg-monthly` / `-periods` return whole years and most other `*-avg-*` calls whole months, so filter by
-`date`; the SMP averages are in a field named `averageMcp`. See `quirks` in `describe_call`.
+**Traps:** in `*-avg-periods` the `HALF_YEAR` and `YEARLY` rows are wrong (EPİAŞ repeats the first quarter: 2025 MCP
+2387.37 instead of 2619.81), so use the `QUARTERLY` rows only. `smp-avg-daily` returns only months whose 1st day is in the
+date range, `smp-avg-monthly` and `smp-avg-periods` only years whose 1 January is in it; otherwise the result is empty
+although there are data. `mcp-avg-monthly` / `-periods` return whole years, the weekly calls, `wap-avg-daily` and
+`wap-avg-monthly` whole months: filter by `date`. The SMP averages are in a field named `averageMcp`.
+See `quirks` in `describe_call`.
 
 ## Data EPİAŞ Stopped Serving on 2027-01-01
 

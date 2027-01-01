@@ -15,6 +15,7 @@ __all__ = [
     "get_daily_report",
     "get_electricity_market_quantity",
     "get_eligible_meter_count",
+    "get_eligible_meter_count_growth",
     "get_idm_contract_list",
     "get_idm_order_history",
     "get_idm_summary",
@@ -24,11 +25,10 @@ __all__ = [
     "get_mcp_avg_periods",
     "get_mcp_avg_weekly",
     "get_mcp_smp_avg_daily",
-    "get_mcp_smp_avg_daytime",
     "get_mcp_smp_avg_monthly",
+    "get_mcp_smp_avg_monthly_bands",
     "get_mcp_smp_avg_range",
     "get_mcp_smp_imb",
-    "get_meter_count_growth",
     "get_ren_unit_cost_mcp",
     "get_ren_unit_cost_v1",
     "get_smp_avg_daily",
@@ -239,6 +239,24 @@ def get_eligible_meter_count(eptr: EPTR2 | None = None, **kwargs):
     return eptr.call("eligible-meter-count", **kwargs)
 
 
+def get_eligible_meter_count_growth(eptr: EPTR2 | None = None, **kwargs):
+    """Eligible Consumer Meter Count and Growth / Serbest Tüketici Sayaç Adedi ve Artış Oranı
+
+    Category: Elektrik Piyasası Raporları
+
+    EN (Eligible Consumer Meter Count and Growth):
+        Monthly meter count since December 2009 with its growth rate over the previous month (%). No parameters.
+
+    TR (Serbest Tüketici Sayaç Adedi ve Artış Oranı):
+        Aralık 2009'dan itibaren aylık sayaç adedi ve önceki aya göre artış oranı (%). Parametre almaz.
+
+    Reference: https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html
+    """
+    if eptr is None:
+        eptr = EPTR2()
+    return eptr.call("eligible-meter-count-growth", **kwargs)
+
+
 def get_idm_contract_list(se_date: str, eptr: EPTR2 | None = None, **kwargs):
     """IDM Contract List / GİP Kontrat Listesi
 
@@ -353,10 +371,10 @@ def get_mcp_avg_periods(start_date: str, end_date: str, eptr: EPTR2 | None = Non
     Category: Elektrik Piyasası Raporları
 
     EN (Quarterly, Half-Year and Yearly Average MCP (PTF)):
-        Quarterly, half-year and yearly simple averages of the MCP (PTF) (TL/MWh); periodType names the period. At most 3 years per request. Returns every calendar year the range touches in full.
+        Quarterly, half-year and yearly simple averages of the MCP (PTF) (TL/MWh); periodType names the period. Use the quarterly rows only: EPİAŞ's half-year and year rows repeat the value of their first quarter. At most 3 years per request. Returns every calendar year the range touches in full.
 
     TR (Çeyrek, Yarıyıl ve Yıl Ortalama PTF):
-        PTF çeyrek, yarıyıl ve yıl aritmetik ortalamaları (TL/MWh); periodType alanı dönemi belirtir. Tek istekte en çok 3 yıl. Aralığın değdiği takvim yıllarının tamamı döner.
+        PTF çeyrek, yarıyıl ve yıl aritmetik ortalamaları (TL/MWh); periodType alanı dönemi belirtir. Yalnızca çeyrek satırlarını kullanın: EPİAŞ'ın yarıyıl ve yıl satırları ilk çeyreklerinin değerini tekrarlar. Tek istekte en çok 3 yıl. Aralığın değdiği takvim yıllarının tamamı döner.
 
     Reference: https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html
     """
@@ -401,24 +419,6 @@ def get_mcp_smp_avg_daily(start_date: str, end_date: str, eptr: EPTR2 | None = N
     return eptr.call("mcp-smp-avg-daily", start_date=start_date, end_date=end_date, **kwargs)
 
 
-def get_mcp_smp_avg_daytime(eptr: EPTR2 | None = None, **kwargs):
-    """Day, Peak and Night Averages of MCP and SMP / PTF ve SMF 3 Zamanlı Ortalamaları
-
-    Category: Elektrik Piyasası Raporları
-
-    EN (Day, Peak and Night Averages of MCP and SMP):
-        Monthly day (gündüz), peak (puant) and night (gece) average MCP and SMP since January 2021 (TL/MWh). No parameters.
-
-    TR (PTF ve SMF 3 Zamanlı Ortalamaları):
-        Ocak 2021'den bugüne aylık gündüz, puant ve gece PTF ve SMF ortalamaları (TL/MWh). Parametre almaz.
-
-    Reference: https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html
-    """
-    if eptr is None:
-        eptr = EPTR2()
-    return eptr.call("mcp-smp-avg-daytime", **kwargs)
-
-
 def get_mcp_smp_avg_monthly(eptr: EPTR2 | None = None, **kwargs):
     """Monthly Averages of MCP and SMP / PTF ve SMF Aylık Ortalamaları
 
@@ -435,6 +435,24 @@ def get_mcp_smp_avg_monthly(eptr: EPTR2 | None = None, **kwargs):
     if eptr is None:
         eptr = EPTR2()
     return eptr.call("mcp-smp-avg-monthly", **kwargs)
+
+
+def get_mcp_smp_avg_monthly_bands(eptr: EPTR2 | None = None, **kwargs):
+    """Monthly Day, Peak and Night Averages of MCP and SMP / PTF ve SMF Aylık 3 Zamanlı Ortalamaları
+
+    Category: Elektrik Piyasası Raporları
+
+    EN (Monthly Day, Peak and Night Averages of MCP and SMP):
+        Monthly weighted average MCP and SMP of the day (gündüz, 06-17), peak (puant, 17-22) and night (gece, 22-06) hours since January 2021 (TL/MWh). No parameters.
+
+    TR (PTF ve SMF Aylık 3 Zamanlı Ortalamaları):
+        Ocak 2021'den bugüne aylık gündüz (06-17), puant (17-22) ve gece (22-06) ağırlıklı ortalama PTF ve SMF (TL/MWh). Parametre almaz.
+
+    Reference: https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html
+    """
+    if eptr is None:
+        eptr = EPTR2()
+    return eptr.call("mcp-smp-avg-monthly-bands", **kwargs)
 
 
 def get_mcp_smp_avg_range(start_date: str, end_date: str, eptr: EPTR2 | None = None, **kwargs):
@@ -471,24 +489,6 @@ def get_mcp_smp_imb(start_date: str, end_date: str, eptr: EPTR2 | None = None, *
     if eptr is None:
         eptr = EPTR2()
     return eptr.call("mcp-smp-imb", start_date=start_date, end_date=end_date, **kwargs)
-
-
-def get_meter_count_growth(eptr: EPTR2 | None = None, **kwargs):
-    """Eligible Consumer Meter Count and Growth / Serbest Tüketici Sayaç Adedi ve Artış Oranı
-
-    Category: Elektrik Piyasası Raporları
-
-    EN (Eligible Consumer Meter Count and Growth):
-        Monthly meter count since December 2009 with its growth rate over the previous month (%). No parameters.
-
-    TR (Serbest Tüketici Sayaç Adedi ve Artış Oranı):
-        Aralık 2009'dan itibaren aylık sayaç adedi ve önceki aya göre artış oranı (%). Parametre almaz.
-
-    Reference: https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html
-    """
-    if eptr is None:
-        eptr = EPTR2()
-    return eptr.call("meter-count-growth", **kwargs)
 
 
 def get_ren_unit_cost_mcp(start_date: str, end_date: str, eptr: EPTR2 | None = None, **kwargs):
@@ -533,10 +533,10 @@ def get_smp_avg_daily(start_date: str, end_date: str, eptr: EPTR2 | None = None,
     Category: Elektrik Piyasası Raporları
 
     EN (Daily Average SMP (SMF)):
-        Daily simple average of the SMP (SMF) (TL/MWh). At most 1 month per request. Returns every month the range touches in full. EPİAŞ names the SMP field averageMcp.
+        Daily simple average of the SMP (SMF) (TL/MWh). At most 1 month per request. Returns only the months whose 1st day is inside the range, in full; any other range is empty. EPİAŞ names the SMP field averageMcp.
 
     TR (Günlük Ortalama SMF):
-        SMF günlük aritmetik ortalaması (TL/MWh). Tek istekte en çok 1 ay. Aralığın değdiği ayların tamamı döner. SMF değeri averageMcp alanındadır.
+        SMF günlük aritmetik ortalaması (TL/MWh). Tek istekte en çok 1 ay. Yalnızca 1. günü aralıkta olan aylar (tamamı) döner; diğer aralıklarda sonuç boştur. SMF değeri averageMcp alanındadır.
 
     Reference: https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html
     """
@@ -569,10 +569,10 @@ def get_smp_avg_periods(start_date: str, end_date: str, eptr: EPTR2 | None = Non
     Category: Elektrik Piyasası Raporları
 
     EN (Quarterly, Half-Year and Yearly Average SMP (SMF)):
-        Quarterly, half-year and yearly simple averages of the SMP (SMF) (TL/MWh); periodType names the period. At most 3 years per request. Returns only the years whose 1 January is inside the range; any other range is empty. EPİAŞ names the SMP field averageMcp.
+        Quarterly, half-year and yearly simple averages of the SMP (SMF) (TL/MWh); periodType names the period. Use the quarterly rows only: EPİAŞ's half-year and year rows repeat the value of their first quarter. At most 3 years per request. Returns only the years whose 1 January is inside the range; any other range is empty. EPİAŞ names the SMP field averageMcp.
 
     TR (Çeyrek, Yarıyıl ve Yıl Ortalama SMF):
-        SMF çeyrek, yarıyıl ve yıl aritmetik ortalamaları (TL/MWh); periodType alanı dönemi belirtir. Tek istekte en çok 3 yıl. Yalnızca 1 Ocak'ı aralıkta olan yıllar döner; diğer aralıklarda sonuç boştur. SMF değeri averageMcp alanındadır.
+        SMF çeyrek, yarıyıl ve yıl aritmetik ortalamaları (TL/MWh); periodType alanı dönemi belirtir. Yalnızca çeyrek satırlarını kullanın: EPİAŞ'ın yarıyıl ve yıl satırları ilk çeyreklerinin değerini tekrarlar. Tek istekte en çok 3 yıl. Yalnızca 1 Ocak'ı aralıkta olan yıllar döner; diğer aralıklarda sonuç boştur. SMF değeri averageMcp alanındadır.
 
     Reference: https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html
     """
@@ -641,10 +641,10 @@ def get_wap_avg_periods(start_date: str, end_date: str, eptr: EPTR2 | None = Non
     Category: Elektrik Piyasası Raporları
 
     EN (Quarterly, Half-Year and Yearly Average Intraday WAP (GİP AOF)):
-        Quarterly, half-year and yearly simple averages of the Intraday WAP (GİP AOF) (TL/MWh); periodType names the period. At most 3 years per request.
+        Quarterly, half-year and yearly simple averages of the Intraday WAP (GİP AOF) (TL/MWh); periodType names the period. Use the quarterly rows only: EPİAŞ's half-year and year rows repeat the value of their first quarter. At most 3 years per request.
 
     TR (Çeyrek, Yarıyıl ve Yıl Ortalama GİP AOF):
-        GİP AOF çeyrek, yarıyıl ve yıl aritmetik ortalamaları (TL/MWh); periodType alanı dönemi belirtir. Tek istekte en çok 3 yıl.
+        GİP AOF çeyrek, yarıyıl ve yıl aritmetik ortalamaları (TL/MWh); periodType alanı dönemi belirtir. Yalnızca çeyrek satırlarını kullanın: EPİAŞ'ın yarıyıl ve yıl satırları ilk çeyreklerinin değerini tekrarlar. Tek istekte en çok 3 yıl.
 
     Reference: https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html
     """

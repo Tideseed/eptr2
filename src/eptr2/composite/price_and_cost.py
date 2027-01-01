@@ -338,7 +338,7 @@ def get_mcp_monthly_averages(
     """
     Monthly simple and weighted averages of MCP (PTF) in TL, USD and EUR, as EPİAŞ calculates them (the `statistic` part of the `mcp` response, which the DataFrame of `mcp` leaves out). One request per month.
 
-    The weight is the matched quantity of the day-ahead market (GÖP) in the hour (`matchedBids` of `dam-clearing`). It is not an average weighted by consumption, generation or intraday volume, and not the average of `ren-unit-cost`.
+    The weight is the matched quantity of the day-ahead market (GÖP) in the hour. It is not an average weighted by consumption, generation or intraday volume, and not the average of `ren-unit-cost`.
 
     Only days between start_date and end_date (both inclusive) count: for whole months give the first and the last day of a month. Months without published prices have no row.
 
@@ -351,7 +351,8 @@ def get_mcp_monthly_averages(
     - mcp_weighted, mcp_weighted_usd, mcp_weighted_eur: Average weighted by the matched quantity
     """
 
-    start, end = pd.Timestamp(start_date), pd.Timestamp(end_date)
+    ## dates only: the time and the time zone of a timestamp are dropped
+    start, end = (pd.Timestamp(pd.Timestamp(d).date()) for d in (start_date, end_date))
     if end < start:
         raise ValueError("end_date must not be before start_date.")
 

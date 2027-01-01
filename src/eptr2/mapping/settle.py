@@ -30,6 +30,7 @@ SETTLE_RULES: dict[str, tuple[str, int]] = {
     "kgtp": ("days", 9),
     "eak": ("days", 9),
     "dpp-bulk": ("days", 9),
+    "daily-report": ("days", 9),  ## has KGÜP in it
     "kudup": ("days", 9),
     ## Per-organization matchings (settled after ~6 days) and late arrivals.
     "dam-clearing": ("days", 6),
@@ -48,13 +49,12 @@ SETTLE_RULES: dict[str, tuple[str, int]] = {
     "bpm-down": ("days", 5),
     "bpm-orders": ("days", 5),
     "bpm-orders-w-avg": ("days", 5),
-    ## Reports with SMP or DGP instructions in them; the daily report also has bilateral quantities.
+    ## Reports with SMP or DGP instructions in them.
     "mcp-smp-avg-daily": ("days", 5),
     "daily-prices": ("days", 5),
     "daily-prices-avg": ("days", 5),
     "daily-prices-minmax": ("days", 5),
     "daily-prices-minmax-monthly": ("month", 5),
-    "daily-report": ("days", 6),
     "wap-avg-monthly": ("month", 5),
     ## Bilateral monthly totals are published late.
     "bi-euas": ("days", 120),

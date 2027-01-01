@@ -6,14 +6,15 @@ All notable changes to eptr2 are documented here.
 
 ### Added
 - 28 calls for the data services of EPİAŞ's reporting service that eptr2 did not have yet (274 in total):
-    - averages: `mcp-avg-*`, `smp-avg-*` and `wap-avg-*` (each `daily`, `weekly`, `monthly`, `periods`: quarter, half-year
-      and year), `mcp-smp-avg-daily` (simple and weighted), `mcp-smp-avg-range`, `mcp-smp-avg-monthly` and
-      `mcp-smp-avg-daytime` (day, peak, night);
+    - averages: `mcp-avg-*`, `smp-avg-*` and `wap-avg-*` (each `daily`, `weekly`, `monthly`, `periods`:
+      quarters; EPİAŞ's half-year and year rows are wrong), `mcp-smp-avg-daily` (simple and weighted), `mcp-smp-avg-range`, `mcp-smp-avg-monthly` and
+      `mcp-smp-avg-monthly-bands` (weighted, for day, peak and night hours);
     - reports: `daily-report`, `daily-prices`, `daily-prices-avg`, `daily-prices-minmax` (also `-monthly`, `-yearly`),
-      `market-volume-monthly`, `eligible-meter-count`, `meter-count-growth`;
+      `market-volume-monthly`, `eligible-meter-count`, `eligible-meter-count-growth`;
     - YEKDEM: `aoptf` (monthly weighted average MCP with the unit cost), `ren-unit-cost-v1`, `ren-unit-cost-mcp`.
-- Known traps of these calls are in their `quirks` (`eptr2 describe KEY`). The important ones: `smp-avg-monthly` and
-  `smp-avg-periods` are empty unless 1 January of the year is in the date range; several calls return whole months or
+- Known traps of these calls are in their `quirks` (`eptr2 describe KEY`). The important ones: the half-year
+  and year rows of `*-avg-periods` repeat the first quarter; `smp-avg-daily` is empty unless the 1st of a month is in the
+  date range, `smp-avg-monthly` and `smp-avg-periods` unless 1 January is; several calls return whole months or
   years; the SMP averages are in a field named `averageMcp`.
 - `get_mcp_monthly_averages` (composite): EPİAŞ's monthly simple and weighted average MCP (PTF) in TL, USD and EUR per
   MWh, one row per month. The weight is the matched quantity of the day-ahead market (GÖP). These figures come with the

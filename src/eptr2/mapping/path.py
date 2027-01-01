@@ -356,7 +356,7 @@ def get_path_map(just_call_keys: bool = False):
                 "label": "data/periodic-price-averages",
             },
             ## PTF ve SMF 3 Zamanlı Ortalamaları
-            "mcp-smp-avg-daytime": {
+            "mcp-smp-avg-monthly-bands": {
                 "prev": "reporting-service",
                 "label": "data/smp-mcp-multiple-daytime-avg",
             },
@@ -371,7 +371,7 @@ def get_path_map(just_call_keys: bool = False):
                 "label": "data/stsa",
             },
             ## Serbest Tüketici Sayaç Adedi ve Artış Oranı
-            "meter-count-growth": {
+            "eligible-meter-count-growth": {
                 "prev": "reporting-service",
                 "label": "data/eligible-consumer-and-meter-increases",
             },
@@ -1384,7 +1384,7 @@ def get_call_method(key):
         "basin-list",
         "dams-active-water",
         "dams-water-energy",
-        "meter-count-growth",
+        "eligible-meter-count-growth",
         "distribution-region-list",
         "province-list",
         "profile-group-list",

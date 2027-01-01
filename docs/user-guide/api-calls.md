@@ -47,8 +47,8 @@ Averages as EPİAŞ publishes them (TL/MWh), from version 1.5.1:
 | `mcp-smp-avg-daily` | Simple and weighted average MCP and SMP per day |
 | `mcp-smp-avg-range` | Simple average MCP and SMP of the whole date range, one row |
 | `mcp-smp-avg-monthly` | Simple and weighted average MCP and SMP per month since January 2021 (no parameters) |
-| `mcp-smp-avg-daytime` | Day (06-17), peak (17-22) and night (22-06) averages per month since January 2021 (no parameters) |
-| `mcp-avg-daily`, `-weekly`, `-monthly`, `-periods` | Simple average MCP; `periods` are quarters, half-years and years |
+| `mcp-smp-avg-monthly-bands` | Averages of the day (06-17), peak (17-22) and night (22-06) hours per month, weighted by volume, since January 2021 (no parameters) |
+| `mcp-avg-daily`, `-weekly`, `-monthly`, `-periods` | Simple average MCP; `periods`: use the quarterly rows only, see below |
 | `smp-avg-daily`, `-weekly`, `-monthly`, `-periods` | The same for SMP, in a field EPİAŞ names `averageMcp` |
 | `wap-avg-daily`, `-weekly`, `-monthly`, `-periods` | The same for the intraday weighted average price (AOF) |
 | `aoptf` | Monthly weighted average MCP (AOPTF) and the YEKDEM unit cost as first published |
@@ -57,18 +57,25 @@ Averages as EPİAŞ publishes them (TL/MWh), from version 1.5.1:
 | `daily-prices`, `daily-prices-avg` | Prices of one day (`date`), and their averages by part of the day |
 | `daily-prices-minmax`, `-monthly`, `-yearly` | Lowest and highest MCP and SMP of the day, its month or its year (`date`) |
 | `market-volume-monthly` | Monthly bilateral contracts, UEVM, UEÇM and market shares since January 2021 (no parameters) |
-| `eligible-meter-count`, `meter-count-growth` | Eligible consumer meters per month (no parameters) |
+| `eligible-meter-count`, `eligible-meter-count-growth` | Eligible consumer meters per month (no parameters) |
 
 ```python
 daily = eptr.call("mcp-smp-avg-daily", start_date="2026-12-01", end_date="2026-12-31")
 monthly = eptr.call("mcp-smp-avg-monthly")
 ```
 
+!!! warning "Half-year and year rows of `mcp-avg-periods`, `smp-avg-periods` and `wap-avg-periods` are wrong"
+    EPİAŞ repeats the value of the first quarter in them. For 2025 the `YEARLY` MCP is 2,387.37, the same as Q1, while
+    the average of the year is 2,619.81 TL/MWh. Use the rows with `periodType` `QUARTERLY`, and compute longer averages
+    from `mcp`, `smp` or `wap`.
+
 !!! warning "Some of these return more, or less, than the dates you give"
+    - `smp-avg-daily` returns only the months whose 1st day is inside the date range, and is empty otherwise.
     - `smp-avg-monthly` and `smp-avg-periods` return only the years whose 1 January is inside the date range. Any other
       range gives an empty result although there are data.
     - `mcp-avg-monthly` and `mcp-avg-periods` return every calendar year the range touches.
-    - The weekly calls, `smp-avg-daily`, `wap-avg-daily` and `wap-avg-monthly` return every month the range touches.
+    - The weekly calls, `wap-avg-daily` and `wap-avg-monthly` return every month the range touches.
+    - `mcp-avg-daily` returns exactly the dates you give.
 
     Filter by the `date` column. `eptr2 describe KEY` lists these traps under `quirks`. For monthly averages
     `mcp-smp-avg-monthly` is the simplest choice; for USD and EUR use

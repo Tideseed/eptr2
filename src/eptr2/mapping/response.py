@@ -59,7 +59,7 @@ FIELD_DESCRIPTIONS: dict[str, dict[str, str]] = {
     "market-volume-monthly": {"period": "Month"},
     "mcp-smp-avg-monthly": {"period": "Month"},
     "mcp-smp-avg-range": {"tarih": "Time of the request"},
-    "meter-count-growth": {"period": "Month", "artisOrani": "Growth over the previous month (%)"},
+    "eligible-meter-count-growth": {"period": "Month", "artisOrani": "Growth over the previous month (%)"},
     "eligible-meter-count": {
         "period": "Month",
         "sayacAdedi": "Number of eligible consumer meters",
@@ -114,6 +114,29 @@ _SMP_YEARS = {
     "eptr2": "returned as sent: an empty DataFrame does not mean that there are no data",
 }
 
+_SMP_MONTHS = {
+    "id": "empty_without_first_of_month",
+    "note": (
+        "returns whole months, but only those whose 1st day is inside the date range: 2026-05-01 to 2026-05-05 gives "
+        "all of May, 2026-05-10 to 2026-05-20 gives nothing (HTTP 200)"
+    ),
+    "eptr2": "returned as sent: an empty DataFrame does not mean that there are no data",
+}
+_WRONG_LONG_PERIODS = {
+    "id": "wrong_half_year_and_year",
+    "note": (
+        "use the QUARTERLY rows only: HALF_YEAR and YEARLY rows repeat the value of the first quarter they return. "
+        "For 2025 the YEARLY MCP is 2387.37, the value of Q1; the average of the year's hours is 2619.81"
+    ),
+    "eptr2": "returned as sent; compute longer averages from mcp, smp or wap",
+}
+_FIRST_DAY_OF_TIE = {
+    "id": "first_day_only",
+    "fields": ["tarih", "saat"],
+    "note": "when several days share the lowest or highest price, only the first one is named",
+    "eptr2": "returned as sent",
+}
+
 
 ## Known traps in EPİAŞ's data. `eptr2`: what the Python library does about it
 QUIRKS: dict[str, list[dict]] = {
@@ -164,14 +187,24 @@ QUIRKS: dict[str, list[dict]] = {
     "mcp-avg-daily": [_STATISTICS],
     "mcp-avg-weekly": [_WHOLE_MONTHS, _STATISTICS],
     "mcp-avg-monthly": [_WHOLE_YEARS, _STATISTICS],
-    "mcp-avg-periods": [_WHOLE_YEARS],
-    "smp-avg-daily": [_SMP_FIELD, _WHOLE_MONTHS, _STATISTICS],
+    "mcp-avg-periods": [_WRONG_LONG_PERIODS, _WHOLE_YEARS],
+    "smp-avg-daily": [_SMP_FIELD, _SMP_MONTHS, _STATISTICS],
     "smp-avg-weekly": [_SMP_FIELD, _WHOLE_MONTHS, _STATISTICS],
     "smp-avg-monthly": [_SMP_FIELD, _SMP_YEARS, _STATISTICS],
-    "smp-avg-periods": [_SMP_FIELD, _SMP_YEARS],
+    "smp-avg-periods": [_WRONG_LONG_PERIODS, _SMP_FIELD, _SMP_YEARS],
     "wap-avg-daily": [_WHOLE_MONTHS, _STATISTICS],
     "wap-avg-weekly": [_WHOLE_MONTHS, _STATISTICS],
     "wap-avg-monthly": [_WHOLE_MONTHS, _STATISTICS],
+    "wap-avg-periods": [
+        _WRONG_LONG_PERIODS,
+        {
+            "id": "more_than_requested",
+            "note": "returns every quarter the date range touches in full; the half-year and year rows change with the range",
+            "eptr2": "returned as sent",
+        },
+    ],
+    "daily-prices-minmax-monthly": [_FIRST_DAY_OF_TIE],
+    "daily-prices-minmax-yearly": [_FIRST_DAY_OF_TIE],
     "eligible-meter-count": [
         {
             "id": "misleading_field_name",
@@ -179,7 +212,7 @@ QUIRKS: dict[str, list[dict]] = {
             "note": (
                 "the name says meter growth rate, but it is the share of eligible consumers in withdrawal (%): equal "
                 "to stCekisOran of market-volume-monthly in all 71 months on 2027-01-01. The growth rate is in "
-                "meter-count-growth"
+                "eligible-meter-count-growth"
             ),
             "eptr2": "returned as sent",
         }
