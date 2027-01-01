@@ -276,8 +276,7 @@ Note: composite functions take `start_date`/`end_date` first and the client as t
 | `dams-active-water`, `dams-water-energy` | Latest active water and its energy equivalent, Türkiye total; no parameters |
 | `ng-domestic-consumption` | Domestic natural gas consumption (Sm³) |
 
-On 2027-01-01 `dams-active-water`, `dams-water-energy` and `ng-domestic-consumption` had no data yet: they return an
-empty DataFrame.
+On 2027-01-01 `ng-domestic-consumption` had no data yet: it returns an empty DataFrame.
 
 ## Data EPİAŞ Stopped Serving on 2027-01-01
 

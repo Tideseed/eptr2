@@ -163,7 +163,7 @@ orgs = eptr.call("market-participants")
 | `dams-water-energy` | Latest energy equivalent of the water, Türkiye total (no parameters) |
 | `ng-domestic-consumption` | Domestic natural gas consumption (Sm³) |
 
-On 2027-01-01 the two dam calls and `ng-domestic-consumption` had no data yet; they return an empty DataFrame.
+On 2027-01-01 `ng-domestic-consumption` had no data yet; it returns an empty DataFrame.
 
 ## Calls EPİAŞ Stopped Serving { #calls-epias-stopped-serving }
 

@@ -17434,7 +17434,7 @@
       "url": "https://seffaflik.epias.com.tr/electricity/electricity-transmission/zero-balance-adjustment/monthly-zero-balance-adjustment"
     }
   },
-  "eptr2_version": "1.5.0.dev2",
+  "eptr2_version": "1.5.0",
   "parameters": {
     "basin_name": {
       "label": "basinName",

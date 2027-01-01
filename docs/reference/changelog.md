@@ -2,7 +2,7 @@
 
 All notable changes to eptr2 are documented here.
 
-## Version 1.5.0 (unreleased)
+## Version 1.5.0 (2027-01-01)
 
 **Per-organization data: do not use earlier versions.** Since 2027-01-01 EPİAŞ ignores `org_id` in `dam-clearing`,
 `idm-qty`, `bi-long` and `bi-short` and answers with the whole market's figures, also for past dates. eptr2 1.4.5 and
@@ -20,8 +20,8 @@ earlier return them as if they were the organization's.
 - Ten calls for services EPİAŞ added on 2027-01-01 (246 in total): `kgtp` (daily consumption plan, KGTP, from May 2025),
   `bi-public-private` (replaces `bi-euas`), `installed-capacity`, `hydro-installed-capacity` and its plant list
   `hydro-installed-capacity-pp-list`, `storage-capacity` and `storage-org-list` (electricity storage),
-  `dams-active-water`, `dams-water-energy` (Türkiye totals) and `ng-domestic-consumption`. The last three had no data
-  yet on that day.
+  `dams-active-water`, `dams-water-energy` (Türkiye totals) and `ng-domestic-consumption`, which had no data yet on
+  that day.
 - `describe_call`, the CLI, the MCP server and the schema show a `discontinued` entry for the calls that stopped.
 
 ### Fixed
@@ -33,6 +33,9 @@ earlier return them as if they were the organization's.
 
 ### Changed
 - An answer without content (HTTP 204) gives an empty DataFrame, or `{}` with `postprocess=False`, instead of an error.
+- The deprecated cost helpers announced for removal in 1.5.0 (`calculate_imbalance_cost_list`,
+  `calculate_diff_costs_list`, `calculate_kupst_cost_list`, the `*_pre_2026` and `temp_*` helpers,
+  `calculate_imbalance_price_and_costs_2026`) stay until 1.6.0, so that updating to this version does not break code.
 - `get_all_important_ids` leaves out `dam_clearing_org_list` with a logged warning, because EPİAŞ removed that list.
 - EPİAŞ no longer returns the figures of consumers who do not use their eligible consumer right in
   `eligible-consumer-count` and `eligible-consumer-quantity`.
