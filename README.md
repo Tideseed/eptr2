@@ -7,7 +7,7 @@
 
 # eptr2
 
-`eptr2` (**EP**IAS **Tr**ansparency **2**.0) is a Python client for the [EPIAS Transparency Platform v2.0](https://seffaflik.epias.com.tr/home) API, covering **246 services** of the Turkish electricity and natural gas markets — prices (PTF/SMF), consumption, generation, production plans, market operations and imbalance costs.
+`eptr2` (**EP**IAS **Tr**ansparency **2**.0) is a Python client for the [EPIAS Transparency Platform v2.0](https://seffaflik.epias.com.tr/home) API, covering **274 services** of the Turkish electricity and natural gas markets — prices (PTF/SMF), consumption, generation, production plans, market operations and imbalance costs.
 
 eptr2 powers many energy professionals' infrastructure, including [Robokami P1](https://p1.robokami.com).
 
@@ -64,7 +64,7 @@ eptr2 call mcp --start-date 2026-07-01 --end-date 2026-07-01 --format csv
 
 ## Usage
 
-### One call pattern for all 246 services
+### One call pattern for all 274 services
 
 Every service is reached with the same `call` method and an endpoint key:
 
@@ -83,7 +83,7 @@ Turkish aliases work too: `ptf` → `mcp`, `smf` → `smp`.
 You do **not** need credentials to explore the API:
 
 ```bash
-eptr2 list                     # all 246 keys grouped by category
+eptr2 list                     # all 274 keys grouped by category
 eptr2 search dengesizlik       # keyword search, Turkish or English
 eptr2 describe mcp             # parameters, method, path, description
 ```
@@ -200,7 +200,7 @@ Paste the printed snippet into your client's MCP configuration, fill in your cre
 Point the agent at **[AGENTS.md](AGENTS.md)**, the canonical agent guide (VS Code and Claude Code read it automatically inside this repo). Away from the repo, the agent can learn the whole API on its own, without credentials:
 
 ```bash
-eptr2 schema --stdout        # machine-readable description of all 246 endpoints
+eptr2 schema --stdout        # machine-readable description of all 274 endpoints
 eptr2 describe rt-gen        # exact parameters for one endpoint
 eptr2 search üretim          # find endpoints by keyword
 ```
@@ -243,7 +243,7 @@ Steps and a minimal JavaScript client: [Build a client in another language](http
 
 | Topic | Documentation |
 |-------|---------------|
-| All 246 API calls, categories and parameters | [Available API Calls](https://tideseed.github.io/eptr2/latest/user-guide/api-calls/) |
+| All 274 API calls, categories and parameters | [Available API Calls](https://tideseed.github.io/eptr2/latest/user-guide/api-calls/) |
 | Typed `get_*` wrapper functions (`eptr2.calls`) | [Convenience Wrappers](https://tideseed.github.io/eptr2/latest/user-guide/convenience-wrappers/) |
 | Aliases, bulk calls, DataFrames | [Basic Usage](https://tideseed.github.io/eptr2/latest/user-guide/basic-usage/) · [DataFrames](https://tideseed.github.io/eptr2/latest/user-guide/dataframes/) |
 | Composite functions | [Composite Functions](https://tideseed.github.io/eptr2/latest/user-guide/composite-functions/) |
@@ -264,7 +264,7 @@ Pin a released version with `eptr2==1.3.8` if you need to stay off dev builds.
 
 ## Türkçe
 
-`eptr2` (**EP**İAŞ **Tr**ansparency **2**.0), [EPİAŞ Şeffaflık Platformu 2.0](https://seffaflik.epias.com.tr/home) API'si üzerine geliştirilmiş bir Python paketidir. Türkiye elektrik ve doğal gaz piyasalarına ait **246 veri servisine** tek bir yapıyla erişim sağlar: PTF/SMF fiyatları, tüketim, üretim, üretim planları (KGÜP/KUDÜP), piyasa işlemleri (GÖP, GİP, DGP, İA) ve dengesizlik maliyetleri.
+`eptr2` (**EP**İAŞ **Tr**ansparency **2**.0), [EPİAŞ Şeffaflık Platformu 2.0](https://seffaflik.epias.com.tr/home) API'si üzerine geliştirilmiş bir Python paketidir. Türkiye elektrik ve doğal gaz piyasalarına ait **274 veri servisine** tek bir yapıyla erişim sağlar: PTF/SMF fiyatları, tüketim, üretim, üretim planları (KGÜP/KUDÜP), piyasa işlemleri (GÖP, GİP, DGP, İA) ve dengesizlik maliyetleri.
 
 eptr2, [Robokami P1](https://p1.robokami.com) dahil pek çok enerji profesyonelinin altyapısına güç veriyor.
 
@@ -318,7 +318,7 @@ eptr.call("mcp-smp-imb", start_date="2026-07-01", end_date="2026-07-01")  # Deng
 Hangi servisin ne olduğunu **kimlik bilgisi gerekmeden** keşfedebilirsiniz:
 
 ```bash
-eptr2 list                 # 246 servisin tamamı, kategorilere göre
+eptr2 list                 # 274 servisin tamamı, kategorilere göre
 eptr2 search dengesizlik   # Türkçe veya İngilizce anahtar kelime araması
 eptr2 describe uevm        # parametreler, yöntem, açıklama
 ```
@@ -366,7 +366,7 @@ calculate_unit_price_and_costs_by_contract(
 - **MCP sunucusu** — VS Code, Claude, Cursor gibi istemcilere 20 araç kazandırır. Yapılandırma çıktısı için: `eptr2 mcp-config --client vscode`
 - **Ajan becerileri (skills)** — fiyat analizi, tüketim, üretim, dengesizlik maliyetleri, piyasa işlemleri, API keşfi ve başka dillerde istemci yazımı için 8 hazır beceri: `eptr2 install-skills`
 - **[AGENTS.md](AGENTS.md)** — kod yazan ajanlar için başvuru rehberi
-- **Makine tarafından okunabilir şema** — 246 servisin tamamı parametreleriyle: `eptr2 schema --stdout`
+- **Makine tarafından okunabilir şema** — 274 servisin tamamı parametreleriyle: `eptr2 schema --stdout`
 
 Böylece bir yapay zeka asistanına doğrudan "geçen ayın PTF ortalamasını hesapla" ya da "rüzgar santralim için dengesizlik maliyetini çıkar" diyebilir, ajanın sizin için doğru çağrıları yazmasını sağlayabilirsiniz.
 

@@ -1,6 +1,6 @@
 # eptr2
 
-> Python client, CLI and MCP server for the EPİAŞ Transparency Platform 2.0: Turkish electricity and natural gas market data (246 calls). The API is also described as data, so a client can be built in any language.
+> Python client, CLI and MCP server for the EPİAŞ Transparency Platform 2.0: Turkish electricity and natural gas market data (274 calls). The API is also described as data, so a client can be built in any language.
 
 Discovery needs no credentials. Data calls need a free Transparency Platform account (EPTR_USERNAME, EPTR_PASSWORD). Dates are YYYY-MM-DD in Europe/Istanbul. The schema is over 500 KB: load it in code and look at single entries.
 

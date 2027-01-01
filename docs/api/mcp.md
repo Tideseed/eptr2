@@ -203,7 +203,7 @@ Fetches comprehensive price and cost data.
 
 #### get_available_eptr2_calls
 
-Lists all 246 available API endpoints.
+Lists all 274 available API endpoints.
 
 ```json
 {

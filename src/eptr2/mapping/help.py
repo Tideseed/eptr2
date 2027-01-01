@@ -503,6 +503,342 @@ def get_help_d(key=None):
             },
             "url": "https://seffaflik.epias.com.tr/electricity/electricity-market-reports/electricity-market-volume-physically",
         },
+        "mcp-avg-daily": {
+            "category": "Elektrik Piyasası Raporları",
+            "title": {
+                "tr": "Günlük Ortalama PTF",
+                "en": "Daily Average MCP (PTF)",
+            },
+            "desc": {
+                "tr": "PTF günlük aritmetik ortalaması (TL/MWh). Tek istekte en çok 1 ay.",
+                "en": "Daily simple average of the MCP (PTF) (TL/MWh). At most 1 month per request.",
+            },
+            "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html",
+        },
+        "mcp-avg-weekly": {
+            "category": "Elektrik Piyasası Raporları",
+            "title": {
+                "tr": "Haftalık Ortalama PTF",
+                "en": "Weekly Average MCP (PTF)",
+            },
+            "desc": {
+                "tr": "PTF haftalık aritmetik ortalaması (TL/MWh). Tek istekte en çok 3 ay. Aralığın değdiği ayların haftaları döner.",
+                "en": "Weekly simple average of the MCP (PTF) (TL/MWh). At most 3 months per request. Returns the weeks of every month the range touches.",
+            },
+            "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html",
+        },
+        "mcp-avg-monthly": {
+            "category": "Elektrik Piyasası Raporları",
+            "title": {
+                "tr": "Aylık Ortalama PTF",
+                "en": "Monthly Average MCP (PTF)",
+            },
+            "desc": {
+                "tr": "PTF aylık aritmetik ortalaması (TL/MWh). Tek istekte en çok 3 ay. Aralığın değdiği takvim yıllarının tamamı döner.",
+                "en": "Monthly simple average of the MCP (PTF) (TL/MWh). At most 3 months per request. Returns every calendar year the range touches in full.",
+            },
+            "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html",
+        },
+        "mcp-avg-periods": {
+            "category": "Elektrik Piyasası Raporları",
+            "title": {
+                "tr": "Çeyrek, Yarıyıl ve Yıl Ortalama PTF",
+                "en": "Quarterly, Half-Year and Yearly Average MCP (PTF)",
+            },
+            "desc": {
+                "tr": "PTF çeyrek, yarıyıl ve yıl aritmetik ortalamaları (TL/MWh); periodType alanı dönemi belirtir. Tek istekte en çok 3 yıl. Aralığın değdiği takvim yıllarının tamamı döner.",
+                "en": "Quarterly, half-year and yearly simple averages of the MCP (PTF) (TL/MWh); periodType names the period. At most 3 years per request. Returns every calendar year the range touches in full.",
+            },
+            "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html",
+        },
+        "smp-avg-daily": {
+            "category": "Elektrik Piyasası Raporları",
+            "title": {
+                "tr": "Günlük Ortalama SMF",
+                "en": "Daily Average SMP (SMF)",
+            },
+            "desc": {
+                "tr": "SMF günlük aritmetik ortalaması (TL/MWh). Tek istekte en çok 1 ay. Aralığın değdiği ayların tamamı döner. SMF değeri averageMcp alanındadır.",
+                "en": "Daily simple average of the SMP (SMF) (TL/MWh). At most 1 month per request. Returns every month the range touches in full. EPİAŞ names the SMP field averageMcp.",
+            },
+            "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html",
+        },
+        "smp-avg-weekly": {
+            "category": "Elektrik Piyasası Raporları",
+            "title": {
+                "tr": "Haftalık Ortalama SMF",
+                "en": "Weekly Average SMP (SMF)",
+            },
+            "desc": {
+                "tr": "SMF haftalık aritmetik ortalaması (TL/MWh). Tek istekte en çok 3 ay. Aralığın değdiği ayların haftaları döner. SMF değeri averageMcp alanındadır.",
+                "en": "Weekly simple average of the SMP (SMF) (TL/MWh). At most 3 months per request. Returns the weeks of every month the range touches. EPİAŞ names the SMP field averageMcp.",
+            },
+            "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html",
+        },
+        "smp-avg-monthly": {
+            "category": "Elektrik Piyasası Raporları",
+            "title": {
+                "tr": "Aylık Ortalama SMF",
+                "en": "Monthly Average SMP (SMF)",
+            },
+            "desc": {
+                "tr": "SMF aylık aritmetik ortalaması (TL/MWh). Tek istekte en çok 3 ay. Yalnızca 1 Ocak'ı aralıkta olan yıllar döner; diğer aralıklarda sonuç boştur. SMF değeri averageMcp alanındadır.",
+                "en": "Monthly simple average of the SMP (SMF) (TL/MWh). At most 3 months per request. Returns only the years whose 1 January is inside the range; any other range is empty. EPİAŞ names the SMP field averageMcp.",
+            },
+            "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html",
+        },
+        "smp-avg-periods": {
+            "category": "Elektrik Piyasası Raporları",
+            "title": {
+                "tr": "Çeyrek, Yarıyıl ve Yıl Ortalama SMF",
+                "en": "Quarterly, Half-Year and Yearly Average SMP (SMF)",
+            },
+            "desc": {
+                "tr": "SMF çeyrek, yarıyıl ve yıl aritmetik ortalamaları (TL/MWh); periodType alanı dönemi belirtir. Tek istekte en çok 3 yıl. Yalnızca 1 Ocak'ı aralıkta olan yıllar döner; diğer aralıklarda sonuç boştur. SMF değeri averageMcp alanındadır.",
+                "en": "Quarterly, half-year and yearly simple averages of the SMP (SMF) (TL/MWh); periodType names the period. At most 3 years per request. Returns only the years whose 1 January is inside the range; any other range is empty. EPİAŞ names the SMP field averageMcp.",
+            },
+            "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html",
+        },
+        "wap-avg-daily": {
+            "category": "Elektrik Piyasası Raporları",
+            "title": {
+                "tr": "Günlük Ortalama GİP AOF",
+                "en": "Daily Average Intraday WAP (GİP AOF)",
+            },
+            "desc": {
+                "tr": "GİP AOF günlük aritmetik ortalaması (TL/MWh). Tek istekte en çok 1 ay. Aralığın değdiği ayların tamamı döner.",
+                "en": "Daily simple average of the Intraday WAP (GİP AOF) (TL/MWh). At most 1 month per request. Returns every month the range touches in full.",
+            },
+            "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html",
+        },
+        "wap-avg-weekly": {
+            "category": "Elektrik Piyasası Raporları",
+            "title": {
+                "tr": "Haftalık Ortalama GİP AOF",
+                "en": "Weekly Average Intraday WAP (GİP AOF)",
+            },
+            "desc": {
+                "tr": "GİP AOF haftalık aritmetik ortalaması (TL/MWh). Tek istekte en çok 3 ay. Aralığın değdiği ayların haftaları döner.",
+                "en": "Weekly simple average of the Intraday WAP (GİP AOF) (TL/MWh). At most 3 months per request. Returns the weeks of every month the range touches.",
+            },
+            "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html",
+        },
+        "wap-avg-monthly": {
+            "category": "Elektrik Piyasası Raporları",
+            "title": {
+                "tr": "Aylık Ortalama GİP AOF",
+                "en": "Monthly Average Intraday WAP (GİP AOF)",
+            },
+            "desc": {
+                "tr": "GİP AOF aylık aritmetik ortalaması (TL/MWh). Tek istekte en çok 3 ay.",
+                "en": "Monthly simple average of the Intraday WAP (GİP AOF) (TL/MWh). At most 3 months per request.",
+            },
+            "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html",
+        },
+        "wap-avg-periods": {
+            "category": "Elektrik Piyasası Raporları",
+            "title": {
+                "tr": "Çeyrek, Yarıyıl ve Yıl Ortalama GİP AOF",
+                "en": "Quarterly, Half-Year and Yearly Average Intraday WAP (GİP AOF)",
+            },
+            "desc": {
+                "tr": "GİP AOF çeyrek, yarıyıl ve yıl aritmetik ortalamaları (TL/MWh); periodType alanı dönemi belirtir. Tek istekte en çok 3 yıl.",
+                "en": "Quarterly, half-year and yearly simple averages of the Intraday WAP (GİP AOF) (TL/MWh); periodType names the period. At most 3 years per request.",
+            },
+            "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html",
+        },
+        "mcp-smp-avg-daily": {
+            "category": "Elektrik Piyasası Raporları",
+            "title": {
+                "tr": "PTF ve SMF Günlük Ortalamaları",
+                "en": "Daily Averages of MCP and SMP",
+            },
+            "desc": {
+                "tr": "Gün bazında PTF ve SMF ortalamaları (TL/MWh): ağırlıklı (ptfOrtalama, smfOrtalama) ve aritmetik.",
+                "en": "Average MCP and SMP per day (TL/MWh): weighted (ptfOrtalama, smfOrtalama) and simple (ptfAritmetikOrtalama, smfAritmetikOrtalama).",
+            },
+            "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html",
+        },
+        "mcp-smp-avg-range": {
+            "category": "Elektrik Piyasası Raporları",
+            "title": {
+                "tr": "PTF ve SMF Aralık Ortalaması",
+                "en": "Average MCP and SMP of a Date Range",
+            },
+            "desc": {
+                "tr": "Verilen tarih aralığının tamamı için PTF ve SMF aritmetik ortalaması (TL/MWh), tek satır. tarih alanı isteğin zamanıdır.",
+                "en": "Simple average MCP and SMP of the whole date range (TL/MWh), one row. The field tarih is the time of the request.",
+            },
+            "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html",
+        },
+        "mcp-smp-avg-monthly": {
+            "category": "Elektrik Piyasası Raporları",
+            "title": {
+                "tr": "PTF ve SMF Aylık Ortalamaları",
+                "en": "Monthly Averages of MCP and SMP",
+            },
+            "desc": {
+                "tr": "Ocak 2021'den bugüne aylık PTF ve SMF ortalamaları (TL/MWh): ağırlıklı (ptfOrtalama, smfOrtalama) ve aritmetik (ortPtf, ortSmf). Parametre almaz.",
+                "en": "Monthly average MCP and SMP since January 2021 (TL/MWh): weighted (ptfOrtalama, smfOrtalama) and simple (ortPtf, ortSmf). No parameters.",
+            },
+            "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html",
+        },
+        "mcp-smp-avg-daytime": {
+            "category": "Elektrik Piyasası Raporları",
+            "title": {
+                "tr": "PTF ve SMF 3 Zamanlı Ortalamaları",
+                "en": "Day, Peak and Night Averages of MCP and SMP",
+            },
+            "desc": {
+                "tr": "Ocak 2021'den bugüne aylık gündüz, puant ve gece PTF ve SMF ortalamaları (TL/MWh). Parametre almaz.",
+                "en": "Monthly day (gündüz), peak (puant) and night (gece) average MCP and SMP since January 2021 (TL/MWh). No parameters.",
+            },
+            "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html",
+        },
+        "market-volume-monthly": {
+            "category": "Elektrik Piyasası Raporları",
+            "title": {
+                "tr": "Dönemlik Piyasa Hacimleri",
+                "en": "Monthly Market Volumes",
+            },
+            "desc": {
+                "tr": "Ocak 2021'den itibaren aylık ikili anlaşma (toplam, kamu, özel), UEVM ve UEÇM (MWh), sıfır bakiye düzeltme tutarı (TL) ve piyasaların payları (%). Parametre almaz.",
+                "en": "Monthly bilateral contracts (total, public, private), UEVM and UEÇM (MWh), zero balance adjustment (TL) and the shares of the markets (%) since January 2021. No parameters.",
+            },
+            "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html",
+        },
+        "eligible-meter-count": {
+            "category": "Elektrik Piyasası Raporları",
+            "title": {
+                "tr": "Serbest Tüketici Sayaç Adedi",
+                "en": "Eligible Consumer Meter Count",
+            },
+            "desc": {
+                "tr": "Ocak 2021'den itibaren aylık serbest tüketici sayaç adedi ve serbest tüketicilerin çekiş payı (%). Parametre almaz.",
+                "en": "Monthly number of eligible consumer meters since January 2021, with the share of eligible consumers in withdrawal (%). No parameters.",
+            },
+            "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html",
+        },
+        "meter-count-growth": {
+            "category": "Elektrik Piyasası Raporları",
+            "title": {
+                "tr": "Serbest Tüketici Sayaç Adedi ve Artış Oranı",
+                "en": "Eligible Consumer Meter Count and Growth",
+            },
+            "desc": {
+                "tr": "Aralık 2009'dan itibaren aylık sayaç adedi ve önceki aya göre artış oranı (%). Parametre almaz.",
+                "en": "Monthly meter count since December 2009 with its growth rate over the previous month (%). No parameters.",
+            },
+            "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html",
+        },
+        "daily-prices": {
+            "category": "Elektrik Piyasası Raporları",
+            "title": {
+                "tr": "Günlük Fiyatlar",
+                "en": "Daily Prices",
+            },
+            "desc": {
+                "tr": "Bir günün saatlik PTF, SMF ve sistem yönü ile bir ay önceki PTF ve SMF değerleri (TL/MWh).",
+                "en": "Hourly MCP, SMP and system direction of one day, with the MCP and SMP of one month earlier (TL/MWh).",
+            },
+            "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html",
+        },
+        "daily-prices-avg": {
+            "category": "Elektrik Piyasası Raporları",
+            "title": {
+                "tr": "Günlük Fiyatlar Ortalama",
+                "en": "Daily Prices: Averages",
+            },
+            "desc": {
+                "tr": "Bir günün tüm gün, gündüz (06-17), puant (17-22) ve gece (22-06) PTF ve SMF ortalamaları, aritmetik ve ağırlıklı (TL/MWh).",
+                "en": "Simple and weighted average MCP and SMP of one day for the whole day, day (06-17), peak (17-22) and night (22-06) hours (TL/MWh).",
+            },
+            "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html",
+        },
+        "daily-prices-minmax": {
+            "category": "Elektrik Piyasası Raporları",
+            "title": {
+                "tr": "Günlük Fiyatlar En Düşük ve En Yüksek",
+                "en": "Daily Prices: Minimum and Maximum",
+            },
+            "desc": {
+                "tr": "Bir günün en düşük ve en yüksek PTF ve SMF değerleri ile saatleri (TL/MWh).",
+                "en": "Lowest and highest MCP and SMP of one day with their hours (TL/MWh).",
+            },
+            "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html",
+        },
+        "daily-prices-minmax-monthly": {
+            "category": "Elektrik Piyasası Raporları",
+            "title": {
+                "tr": "Aylık En Düşük ve En Yüksek Fiyatlar",
+                "en": "Minimum and Maximum Prices of the Month",
+            },
+            "desc": {
+                "tr": "Verilen günün ayındaki en düşük ve en yüksek PTF ve SMF değerleri, günü (GG/AA/YYYY) ve saatleri (TL/MWh).",
+                "en": "Lowest and highest MCP and SMP of the month of the given day, with the day (DD/MM/YYYY) and the hours (TL/MWh).",
+            },
+            "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html",
+        },
+        "daily-prices-minmax-yearly": {
+            "category": "Elektrik Piyasası Raporları",
+            "title": {
+                "tr": "Yıllık En Düşük ve En Yüksek Fiyatlar",
+                "en": "Minimum and Maximum Prices of the Year",
+            },
+            "desc": {
+                "tr": "Verilen günün yılındaki en düşük ve en yüksek PTF ve SMF değerleri, günü (GG/AA/YYYY) ve saatleri (TL/MWh).",
+                "en": "Lowest and highest MCP and SMP of the year of the given day, with the day (DD/MM/YYYY) and the hours (TL/MWh).",
+            },
+            "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html",
+        },
+        "daily-report": {
+            "category": "Elektrik Piyasası Raporları",
+            "title": {
+                "tr": "Günlük Rapor",
+                "en": "Daily Report",
+            },
+            "desc": {
+                "tr": "Saatlik özet: yük tahmin planı, ikili anlaşma, PTF, SMF, KGÜP, GÖP eşleşen alış ve satış miktarı (sam, ssm), YAL ve YAT talimatları (kod 0, 1, 2 ve teslim edilmeyen).",
+                "en": "Hourly summary: load plan, bilateral contracts, MCP, SMP, KGÜP, matched DAM purchases and sales (sam, ssm), and YAL (up) and YAT (down) instructions (codes 0, 1, 2 and not delivered).",
+            },
+            "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html",
+        },
+        "aoptf": {
+            "category": "Elektrik Piyasası Raporları",
+            "title": {
+                "tr": "AOPTF ve YEKDEM Birim Maliyeti",
+                "en": "Weighted Average MCP (AOPTF) and YEKDEM Unit Cost",
+            },
+            "desc": {
+                "tr": "Aylık ağırlıklı ortalama PTF (AOPTF) ve ilk yayımlanan YEKDEM birim maliyeti (TL/MWh); maliyet yayımlanana kadar boştur. Tek istekte en çok 3 yıl.",
+                "en": "Monthly weighted average MCP (AOPTF) and the YEKDEM unit cost as first published (TL/MWh); the cost is empty until it is published. At most 3 years per request.",
+            },
+            "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html",
+        },
+        "ren-unit-cost-v1": {
+            "category": "YEKDEM",
+            "title": {
+                "tr": "YEKDEM Birim Maliyeti (İlk Versiyon)",
+                "en": "YEKDEM Unit Cost (First Version)",
+            },
+            "desc": {
+                "tr": "Her ayın ilk yayımlanan YEKDEM birim maliyeti (TL/MWh). Sonraki versiyonlar ren-unit-cost çağrısındadır.",
+                "en": "YEKDEM unit cost of each month as first published (TL/MWh). Later versions are in ren-unit-cost.",
+            },
+            "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html",
+        },
+        "ren-unit-cost-mcp": {
+            "category": "YEKDEM",
+            "title": {
+                "tr": "YEKDEM Birim Maliyeti PTF",
+                "en": "MCP Used for the YEKDEM Unit Cost",
+            },
+            "desc": {
+                "tr": "YEKDEM birim maliyeti ile yayımlanan aylık PTF (TL/MWh); ren-unit-cost çağrısındaki ptf değeridir, birim maliyet yayımlanmadan önce de gelir. AOPTF değildir.",
+                "en": "Monthly MCP published with the YEKDEM unit cost (TL/MWh): the ptf of ren-unit-cost, available before the unit cost is. It is not the AOPTF.",
+            },
+            "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html",
+        },
         "bpm-orders-w-avg": {
             "category": "Elektrik Piyasası Raporları",
             "title": {

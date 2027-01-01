@@ -87,8 +87,8 @@ def test_date_ranges(schema):
 def test_every_ranged_call_was_checked(schema):
     """The 1 year default is a measurement, not a guess: a new call must be asked first (see limits.py)."""
     ranged = {k for k, ep in schema["endpoints"].items() if "date_range" in ep}
-    assert len(ranged) == 154
-    assert len(ranged - set(limits.MAX_RANGE)) == 126
+    assert len(ranged) == 172
+    assert len(ranged - set(limits.MAX_RANGE)) == 131
 
 
 def test_describe_call_shows_limits_and_quirks():

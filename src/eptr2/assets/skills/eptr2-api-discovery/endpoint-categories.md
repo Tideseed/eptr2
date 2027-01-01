@@ -8,6 +8,8 @@ The installed catalog is the authoritative list; use `eptr2 categories` and `ept
 | Balancing / SMF price | `smp` (alias `smf`) |
 | Intraday weighted price | `wap` |
 | Imbalance prices and system direction | `mcp-smp-imb` |
+| Average prices (day, month, quarter, year; day/peak/night) | `mcp-smp-avg-daily`, `mcp-smp-avg-monthly`, `mcp-smp-avg-daytime`, `mcp-avg-*`, `smp-avg-*`, `wap-avg-*`, `aoptf` |
+| Hourly market summary in one call | `daily-report` |
 | Consumption versus demand forecast | `rt-cons`, `load-plan`, `uecm` |
 | Actual generation | `rt-gen`, `rt-gen-bulk` |
 | Generation plans | `kgup`, `kgup-v1`, `kudup`, `dpp-bulk` |

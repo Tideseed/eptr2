@@ -48,6 +48,14 @@ SETTLE_RULES: dict[str, tuple[str, int]] = {
     "bpm-down": ("days", 5),
     "bpm-orders": ("days", 5),
     "bpm-orders-w-avg": ("days", 5),
+    ## Reports with SMP or DGP instructions in them; the daily report also has bilateral quantities.
+    "mcp-smp-avg-daily": ("days", 5),
+    "daily-prices": ("days", 5),
+    "daily-prices-avg": ("days", 5),
+    "daily-prices-minmax": ("days", 5),
+    "daily-prices-minmax-monthly": ("month", 5),
+    "daily-report": ("days", 6),
+    "wap-avg-monthly": ("month", 5),
     ## Bilateral monthly totals are published late.
     "bi-euas": ("days", 120),
     ## Settlement-month data: month M appears ~15th-17th of M+1 and is revised for
@@ -80,6 +88,9 @@ SETTLE_RULES: dict[str, tuple[str, int]] = {
     "ren-lic-cost": ("month", 45),
     "ren-total-cost": ("month", 45),
     "ren-unit-cost": ("month", 45),
+    "ren-unit-cost-v1": ("month", 45),
+    "ren-unit-cost-mcp": ("month", 45),
+    "aoptf": ("month", 45),
     "ra-meter-volumes-period": ("month", 45),
     "ra-meter-volumes-version": ("month", 45),
     "ra-meters": ("month", 45),
@@ -137,6 +148,21 @@ NEVER_ARCHIVE = frozenset(
         "ng-latest-settlement-date",
         "ng-vgp-order-book",
         "menu",
+        ## These return whole months or years around the requested dates, so an answer can
+        ## hold periods after its end date that are not finished (or, for SMP, be empty).
+        "mcp-avg-weekly",
+        "mcp-avg-monthly",
+        "mcp-avg-periods",
+        "smp-avg-daily",
+        "smp-avg-weekly",
+        "smp-avg-monthly",
+        "smp-avg-periods",
+        "wap-avg-daily",
+        "wap-avg-weekly",
+        "wap-avg-periods",
+        "daily-prices-minmax-yearly",
+        ## One row stamped with the time of the request.
+        "mcp-smp-avg-range",
     }
 )
 

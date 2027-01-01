@@ -2,7 +2,7 @@
 
 This document is the canonical quick reference for AI agents and assistants working with the eptr2 library. It is provider-agnostic: everything here works with any agent runtime (MCP clients, shell-driven agents, SKILL.md-compatible assistants).
 
-eptr2 is a Python client for Turkish electricity and natural gas market data from the EPIAS Transparency Platform v2.0, with 246 API endpoints.
+eptr2 is a Python client for Turkish electricity and natural gas market data from the EPIAS Transparency Platform v2.0, with 274 API endpoints.
 
 ## How to Learn This Library (Recommended Path)
 
@@ -136,7 +136,7 @@ Guide: `docs/user-guide/dbp.md`.
 The `eptr2` CLI is designed for shell-driven agents: data goes to stdout, diagnostics to stderr, nonzero exit codes on error.
 
 ```bash
-eptr2 list                          # All 246 call keys, grouped by category
+eptr2 list                          # All 274 call keys, grouped by category
 eptr2 list --category GÖP           # One category
 eptr2 categories                    # Categories with endpoint counts
 eptr2 search imbalance              # Keyword search (English and Turkish)
@@ -191,7 +191,7 @@ eptr2 install-plugin --dest ~/.your-agent/plugins/eptr2
 
 ## Machine-Readable API Schema
 
-`eptr2_api_schema.json` (repo root; also shipped in the package under `eptr2/assets/`) describes all 246 endpoints — categories, bilingual titles/descriptions, HTTP method, path, required and optional parameters — plus composite functions and cost utilities. It is generated from the library's own metadata with `eptr2 schema`, and checked for freshness against the code in tests.
+`eptr2_api_schema.json` (repo root; also shipped in the package under `eptr2/assets/`) describes all 274 endpoints — categories, bilingual titles/descriptions, HTTP method, path, required and optional parameters — plus composite functions and cost utilities. It is generated from the library's own metadata with `eptr2 schema`, and checked for freshness against the code in tests.
 
 From format 2.1 the schema also says how to send each request, for clients in other languages: `api` (base URLs, TGT
 login, headers, date format sent), `parameters` (EPİAŞ field name, type, default, enum per eptr2 parameter) and, per
@@ -278,6 +278,24 @@ Note: composite functions take `start_date`/`end_date` first and the client as t
 | `ng-domestic-consumption` | Domestic natural gas consumption (Sm³) |
 
 On 2027-01-01 `ng-domestic-consumption` had no data yet: it returns an empty DataFrame.
+
+## Averages and Reports (from 1.5.1)
+
+EPİAŞ's own averages (TL/MWh) and report tables, from its reporting service:
+
+| Call | Data |
+|---|---|
+| `mcp-smp-avg-daily`, `mcp-smp-avg-range` | Average MCP and SMP per day (simple and weighted); simple average of the whole range |
+| `mcp-smp-avg-monthly`, `mcp-smp-avg-daytime` | Per month since 2021: simple and weighted; day, peak and night. No parameters |
+| `mcp-avg-*`, `smp-avg-*`, `wap-avg-*` | Simple averages; `*` is `daily`, `weekly`, `monthly` or `periods` (quarter, half-year, year) |
+| `aoptf`, `ren-unit-cost-v1`, `ren-unit-cost-mcp` | Monthly weighted average MCP with the YEKDEM unit cost; first versions and MCP of `ren-unit-cost` |
+| `daily-report` | Hourly load plan, bilateral, MCP, SMP, matched DAM quantity, KGÜP, YAL/YAT |
+| `daily-prices`, `daily-prices-avg`, `daily-prices-minmax` (`-monthly`, `-yearly`) | One day (`date`): prices, averages, lowest and highest |
+| `market-volume-monthly`, `eligible-meter-count`, `meter-count-growth` | Monthly volumes and eligible consumer meters. No parameters |
+
+**Traps:** `smp-avg-monthly` and `smp-avg-periods` return only years whose 1 January is in the date range, otherwise an
+empty result; `mcp-avg-monthly` / `-periods` return whole years and most other `*-avg-*` calls whole months, so filter by
+`date`; the SMP averages are in a field named `averageMcp`. See `quirks` in `describe_call`.
 
 ## Data EPİAŞ Stopped Serving on 2027-01-01
 
@@ -416,7 +434,7 @@ except Exception as e:
 
 ## Key Features
 
-- 246 API endpoints for Turkish electricity and natural gas markets
+- 274 API endpoints for Turkish electricity and natural gas markets
 - Automatic TGT (Ticket Granting Ticket) management
 - Credential management via .env files
 - Composite functions for common data analysis

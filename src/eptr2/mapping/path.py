@@ -280,6 +280,146 @@ def get_path_map(just_call_keys: bool = False):
                 "prev": "reporting-service",
                 "label": "dgp-talimat",
             },
+            ## Günlük Ortalama PTF
+            "mcp-avg-daily": {
+                "prev": "reporting-service",
+                "label": "mcp-average/data/daily",
+            },
+            ## Haftalık Ortalama PTF
+            "mcp-avg-weekly": {
+                "prev": "reporting-service",
+                "label": "mcp-average/data/weekly",
+            },
+            ## Aylık Ortalama PTF
+            "mcp-avg-monthly": {
+                "prev": "reporting-service",
+                "label": "mcp-average/data/monthly",
+            },
+            ## Çeyrek, Yarıyıl ve Yıl Ortalama PTF
+            "mcp-avg-periods": {
+                "prev": "reporting-service",
+                "label": "mcp-average/data/default",
+            },
+            ## Günlük Ortalama SMF
+            "smp-avg-daily": {
+                "prev": "reporting-service",
+                "label": "smp-average/data/daily",
+            },
+            ## Haftalık Ortalama SMF
+            "smp-avg-weekly": {
+                "prev": "reporting-service",
+                "label": "smp-average/data/weekly",
+            },
+            ## Aylık Ortalama SMF
+            "smp-avg-monthly": {
+                "prev": "reporting-service",
+                "label": "smp-average/data/monthly",
+            },
+            ## Çeyrek, Yarıyıl ve Yıl Ortalama SMF
+            "smp-avg-periods": {
+                "prev": "reporting-service",
+                "label": "smp-average/data/default",
+            },
+            ## Günlük Ortalama GİP AOF
+            "wap-avg-daily": {
+                "prev": "reporting-service",
+                "label": "aof-average/data/daily",
+            },
+            ## Haftalık Ortalama GİP AOF
+            "wap-avg-weekly": {
+                "prev": "reporting-service",
+                "label": "aof-average/data/weekly",
+            },
+            ## Aylık Ortalama GİP AOF
+            "wap-avg-monthly": {
+                "prev": "reporting-service",
+                "label": "aof-average/data/monthly",
+            },
+            ## Çeyrek, Yarıyıl ve Yıl Ortalama GİP AOF
+            "wap-avg-periods": {
+                "prev": "reporting-service",
+                "label": "aof-average/data/default",
+            },
+            ## PTF ve SMF Günlük Ortalamaları
+            "mcp-smp-avg-daily": {
+                "prev": "reporting-service",
+                "label": "data/mcp-smp-averages",
+            },
+            ## PTF ve SMF Aralık Ortalaması
+            "mcp-smp-avg-range": {
+                "prev": "reporting-service",
+                "label": "data/mcp-smp-arithmetic-averages",
+            },
+            ## PTF ve SMF Aylık Ortalamaları
+            "mcp-smp-avg-monthly": {
+                "prev": "reporting-service",
+                "label": "data/periodic-price-averages",
+            },
+            ## PTF ve SMF 3 Zamanlı Ortalamaları
+            "mcp-smp-avg-daytime": {
+                "prev": "reporting-service",
+                "label": "data/smp-mcp-multiple-daytime-avg",
+            },
+            ## Dönemlik Piyasa Hacimleri
+            "market-volume-monthly": {
+                "prev": "reporting-service",
+                "label": "data/periodic-price-volume",
+            },
+            ## Serbest Tüketici Sayaç Adedi
+            "eligible-meter-count": {
+                "prev": "reporting-service",
+                "label": "data/stsa",
+            },
+            ## Serbest Tüketici Sayaç Adedi ve Artış Oranı
+            "meter-count-growth": {
+                "prev": "reporting-service",
+                "label": "data/eligible-consumer-and-meter-increases",
+            },
+            ## Günlük Fiyatlar
+            "daily-prices": {
+                "prev": "reporting-service",
+                "label": "data/daily-prices",
+            },
+            ## Günlük Fiyatlar Ortalama
+            "daily-prices-avg": {
+                "prev": "reporting-service",
+                "label": "data/daily-prices-average",
+            },
+            ## Günlük Fiyatlar En Düşük ve En Yüksek
+            "daily-prices-minmax": {
+                "prev": "reporting-service",
+                "label": "data/daily-prices-min-max",
+            },
+            ## Aylık En Düşük ve En Yüksek Fiyatlar
+            "daily-prices-minmax-monthly": {
+                "prev": "reporting-service",
+                "label": "data/daily-prices-min-max-monthly",
+            },
+            ## Yıllık En Düşük ve En Yüksek Fiyatlar
+            "daily-prices-minmax-yearly": {
+                "prev": "reporting-service",
+                "label": "data/daily-prices-min-max-yearly",
+            },
+            ## Günlük Rapor
+            "daily-report": {
+                "prev": "reporting-service",
+                "label": "data/daily-report",
+            },
+            ## AOPTF ve YEKDEM Birim Maliyeti
+            "aoptf": {
+                "prev": "reporting-service",
+                "label": "market/data/avg-mcp-and-renewables-unit-cost",
+            },
+            ## YEKDEM Birim Maliyeti (İlk Versiyon)
+            "ren-unit-cost-v1": {
+                "prev": "reporting-service",
+                "label": "renewables/data/renewables-unit-cost",
+            },
+            ## YEKDEM Birim Maliyeti PTF
+            "ren-unit-cost-mcp": {
+                "prev": "reporting-service",
+                "label": "renewables/data/renewables-unit-cost-mcp",
+            },
             ## KGÜP
             "kgup": {
                 "prefix": "data",
@@ -1244,6 +1384,7 @@ def get_call_method(key):
         "basin-list",
         "dams-active-water",
         "dams-water-energy",
+        "meter-count-growth",
         "distribution-region-list",
         "province-list",
         "profile-group-list",

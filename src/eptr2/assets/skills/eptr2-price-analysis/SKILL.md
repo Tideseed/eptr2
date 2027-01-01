@@ -5,7 +5,7 @@ description: Retrieve and compare Turkish electricity MCP/PTF, SMP/SMF, intraday
 
 # Electricity prices
 
-Prefer `mcp-smp-imb` when comparing MCP, SMP, imbalance prices, and system direction: the fields already share an hourly timestamp. Use `mcp` for currency variants and `wap` for intraday weighted prices. For a month's simple or weighted average MCP (GÖP volume, TL/USD/EUR), use `eptr2.composite.get_mcp_monthly_averages`.
+Prefer `mcp-smp-imb` when comparing MCP, SMP, imbalance prices, and system direction: the fields already share an hourly timestamp. Use `mcp` for currency variants and `wap` for intraday weighted prices. For a month's simple or weighted average MCP (GÖP volume, TL/USD/EUR), use `eptr2.composite.get_mcp_monthly_averages`. EPİAŞ also publishes averages: `mcp-smp-avg-daily` (simple and weighted, per day), `mcp-smp-avg-monthly` (since 2021, no parameters), `mcp-smp-avg-daytime` (day, peak, night) and, per price, `mcp-avg-*`, `smp-avg-*`, `wap-avg-*` (`daily`, `weekly`, `monthly`, `periods`). Read `eptr2 describe KEY` first: some return more months or years than asked, and `smp-avg-monthly` / `smp-avg-periods` are empty unless 1 January is in the range.
 
 ```python
 from eptr2 import EPTR2

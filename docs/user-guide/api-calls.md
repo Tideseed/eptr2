@@ -1,6 +1,6 @@
 # Available API Calls
 
-eptr2 provides access to 246 API endpoints for Turkish electricity market data. This page lists the most commonly used calls organized by category.
+eptr2 provides access to 274 API endpoints for Turkish electricity market data. This page lists the most commonly used calls organized by category.
 
 !!! tip "Prefer typed wrappers?"
     Every endpoint listed below is also available as a typed top-level function
@@ -37,6 +37,42 @@ imbalance = eptr.call("mcp-smp-imb", start_date="2024-07-29", end_date="2024-07-
 | `wap` | Intraday market weighted average price |
 | `idm-volume` | Intraday market volume |
 | `idm-summary` | Intraday market summary |
+
+## Average Prices and Reports
+
+Averages as EPİAŞ publishes them (TL/MWh), from version 1.5.1:
+
+| Call Key | Description |
+|----------|-------------|
+| `mcp-smp-avg-daily` | Simple and weighted average MCP and SMP per day |
+| `mcp-smp-avg-range` | Simple average MCP and SMP of the whole date range, one row |
+| `mcp-smp-avg-monthly` | Simple and weighted average MCP and SMP per month since January 2021 (no parameters) |
+| `mcp-smp-avg-daytime` | Day (06-17), peak (17-22) and night (22-06) averages per month since January 2021 (no parameters) |
+| `mcp-avg-daily`, `-weekly`, `-monthly`, `-periods` | Simple average MCP; `periods` are quarters, half-years and years |
+| `smp-avg-daily`, `-weekly`, `-monthly`, `-periods` | The same for SMP, in a field EPİAŞ names `averageMcp` |
+| `wap-avg-daily`, `-weekly`, `-monthly`, `-periods` | The same for the intraday weighted average price (AOF) |
+| `aoptf` | Monthly weighted average MCP (AOPTF) and the YEKDEM unit cost as first published |
+| `ren-unit-cost-v1`, `ren-unit-cost-mcp` | First versions and the MCP of `ren-unit-cost`; the MCP is available before the unit cost |
+| `daily-report` | Hourly load plan, bilateral contracts, MCP, SMP, matched DAM quantity, KGÜP, YAL and YAT |
+| `daily-prices`, `daily-prices-avg` | Prices of one day (`date`), and their averages by part of the day |
+| `daily-prices-minmax`, `-monthly`, `-yearly` | Lowest and highest MCP and SMP of the day, its month or its year (`date`) |
+| `market-volume-monthly` | Monthly bilateral contracts, UEVM, UEÇM and market shares since January 2021 (no parameters) |
+| `eligible-meter-count`, `meter-count-growth` | Eligible consumer meters per month (no parameters) |
+
+```python
+daily = eptr.call("mcp-smp-avg-daily", start_date="2026-12-01", end_date="2026-12-31")
+monthly = eptr.call("mcp-smp-avg-monthly")
+```
+
+!!! warning "Some of these return more, or less, than the dates you give"
+    - `smp-avg-monthly` and `smp-avg-periods` return only the years whose 1 January is inside the date range. Any other
+      range gives an empty result although there are data.
+    - `mcp-avg-monthly` and `mcp-avg-periods` return every calendar year the range touches.
+    - The weekly calls, `smp-avg-daily`, `wap-avg-daily` and `wap-avg-monthly` return every month the range touches.
+
+    Filter by the `date` column. `eptr2 describe KEY` lists these traps under `quirks`. For monthly averages
+    `mcp-smp-avg-monthly` is the simplest choice; for USD and EUR use
+    [`get_mcp_monthly_averages`](composite-functions.md).
 
 ## Consumption Data
 

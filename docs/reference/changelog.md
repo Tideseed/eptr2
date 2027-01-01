@@ -2,9 +2,19 @@
 
 All notable changes to eptr2 are documented here.
 
-## Unreleased
+## Version 1.5.1 (unreleased)
 
 ### Added
+- 28 calls for the data services of EPİAŞ's reporting service that eptr2 did not have yet (274 in total):
+    - averages: `mcp-avg-*`, `smp-avg-*` and `wap-avg-*` (each `daily`, `weekly`, `monthly`, `periods`: quarter, half-year
+      and year), `mcp-smp-avg-daily` (simple and weighted), `mcp-smp-avg-range`, `mcp-smp-avg-monthly` and
+      `mcp-smp-avg-daytime` (day, peak, night);
+    - reports: `daily-report`, `daily-prices`, `daily-prices-avg`, `daily-prices-minmax` (also `-monthly`, `-yearly`),
+      `market-volume-monthly`, `eligible-meter-count`, `meter-count-growth`;
+    - YEKDEM: `aoptf` (monthly weighted average MCP with the unit cost), `ren-unit-cost-v1`, `ren-unit-cost-mcp`.
+- Known traps of these calls are in their `quirks` (`eptr2 describe KEY`). The important ones: `smp-avg-monthly` and
+  `smp-avg-periods` are empty unless 1 January of the year is in the date range; several calls return whole months or
+  years; the SMP averages are in a field named `averageMcp`.
 - `get_mcp_monthly_averages` (composite): EPİAŞ's monthly simple and weighted average MCP (PTF) in TL, USD and EUR per
   MWh, one row per month. The weight is the matched quantity of the day-ahead market (GÖP). These figures come with the
   raw `mcp` response; the DataFrame of `mcp` is unchanged.

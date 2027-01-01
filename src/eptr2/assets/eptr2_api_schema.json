@@ -373,7 +373,7 @@
   },
   "date_format": "YYYY-MM-DD (ISO 8601); market timezone is Europe/Istanbul",
   "description": "Machine-readable schema of the eptr2 Python client for the EPIAS Transparency Platform (Turkish electricity and natural gas markets). Generated with `eptr2 schema`; do not edit by hand.",
-  "endpoint_count": 246,
+  "endpoint_count": 274,
   "endpoints": {
     "anc-pf-qty": {
       "call_method": "POST",
@@ -638,6 +638,61 @@
         "tr": "Sekonder Frekans Kontrolü (SFK) Fiyat"
       },
       "url": "https://seffaflik.epias.com.tr/electricity/electricity-markets/ancillary-services/secondary-frequency-capacity-price-sfcp"
+    },
+    "aoptf": {
+      "call_method": "POST",
+      "call_path": "reporting-service/v1/market/data/avg-mcp-and-renewables-unit-cost",
+      "category": "Elektrik Piyasası Raporları",
+      "date_range": {
+        "checked": "2027-01-01",
+        "end": "end_date",
+        "max": {
+          "count": 3,
+          "unit": "year"
+        },
+        "start": "start_date"
+      },
+      "desc": {
+        "en": "Monthly weighted average MCP (AOPTF) and the YEKDEM unit cost as first published (TL/MWh); the cost is empty until it is published. At most 3 years per request.",
+        "tr": "Aylık ağırlıklı ortalama PTF (AOPTF) ve ilk yayımlanan YEKDEM birim maliyeti (TL/MWh); maliyet yayımlanana kadar boştur. Tek istekte en çok 3 yıl."
+      },
+      "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
+      "required_params": [
+        "start_date",
+        "end_date"
+      ],
+      "response": {
+        "record": {
+          "fields": {
+            "aoptf": {
+              "desc": "MCP weighted by day-ahead (GÖP) volume (TL/MWh)",
+              "type": "number"
+            },
+            "date": {
+              "desc": "Month",
+              "format": "date-time",
+              "type": "string"
+            },
+            "yekdemUnitCost": {
+              "desc": "YEKDEM unit cost, first version (TL/MWh); null until published",
+              "type": "number"
+            }
+          },
+          "type": "object"
+        },
+        "records": "items"
+      },
+      "title": {
+        "en": "Weighted Average MCP (AOPTF) and YEKDEM Unit Cost",
+        "tr": "AOPTF ve YEKDEM Birim Maliyeti"
+      },
+      "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html"
     },
     "basin-list": {
       "call_method": "GET",
@@ -1732,6 +1787,377 @@
         "tr": ""
       },
       "url": null
+    },
+    "daily-prices": {
+      "call_method": "POST",
+      "call_path": "reporting-service/v1/data/daily-prices",
+      "category": "Elektrik Piyasası Raporları",
+      "desc": {
+        "en": "Hourly MCP, SMP and system direction of one day, with the MCP and SMP of one month earlier (TL/MWh).",
+        "tr": "Bir günün saatlik PTF, SMF ve sistem yönü ile bir ay önceki PTF ve SMF değerleri (TL/MWh)."
+      },
+      "optional_params": [],
+      "request": {
+        "fields": {
+          "date": "date"
+        }
+      },
+      "required_params": [
+        "date"
+      ],
+      "response": {
+        "record": {
+          "fields": {
+            "birAyOncekiPtf": {
+              "desc": "MCP (Last Month)",
+              "format": "double",
+              "type": "number"
+            },
+            "birAyOncekiSmf": {
+              "desc": "SMP (Last Month)",
+              "format": "double",
+              "type": "number"
+            },
+            "ptf": {
+              "desc": "MCP",
+              "format": "double",
+              "type": "number"
+            },
+            "sistemYon": {
+              "desc": "SMP Direction",
+              "type": "string"
+            },
+            "sistemYonId": {
+              "format": "int32",
+              "type": "integer"
+            },
+            "smf": {
+              "desc": "SMP",
+              "format": "double",
+              "type": "number"
+            },
+            "time": {
+              "desc": "Date value formatted as `2023-01-01T00:00:00+03:00`",
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "records": "items"
+      },
+      "title": {
+        "en": "Daily Prices",
+        "tr": "Günlük Fiyatlar"
+      },
+      "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html"
+    },
+    "daily-prices-avg": {
+      "call_method": "POST",
+      "call_path": "reporting-service/v1/data/daily-prices-average",
+      "category": "Elektrik Piyasası Raporları",
+      "desc": {
+        "en": "Simple and weighted average MCP and SMP of one day for the whole day, day (06-17), peak (17-22) and night (22-06) hours (TL/MWh).",
+        "tr": "Bir günün tüm gün, gündüz (06-17), puant (17-22) ve gece (22-06) PTF ve SMF ortalamaları, aritmetik ve ağırlıklı (TL/MWh)."
+      },
+      "optional_params": [],
+      "request": {
+        "fields": {
+          "date": "date"
+        }
+      },
+      "required_params": [
+        "date"
+      ],
+      "response": {
+        "record": {
+          "fields": {
+            "baslik": {
+              "desc": "Title",
+              "type": "string"
+            },
+            "ptfAgirlikliOrtalama": {
+              "desc": "MCP Weighted Average",
+              "format": "double",
+              "type": "number"
+            },
+            "ptfAritmetikOrtalama": {
+              "desc": "MCP Arithmetic Average",
+              "format": "double",
+              "type": "number"
+            },
+            "smfAgirlikliOrtalama": {
+              "desc": "SMP Weighted Average",
+              "format": "double",
+              "type": "number"
+            },
+            "smfAritmetikOrtalama": {
+              "desc": "SMP Arithmetic Average",
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "type": "object"
+        },
+        "records": "items"
+      },
+      "title": {
+        "en": "Daily Prices: Averages",
+        "tr": "Günlük Fiyatlar Ortalama"
+      },
+      "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html"
+    },
+    "daily-prices-minmax": {
+      "call_method": "POST",
+      "call_path": "reporting-service/v1/data/daily-prices-min-max",
+      "category": "Elektrik Piyasası Raporları",
+      "desc": {
+        "en": "Lowest and highest MCP and SMP of one day with their hours (TL/MWh).",
+        "tr": "Bir günün en düşük ve en yüksek PTF ve SMF değerleri ile saatleri (TL/MWh)."
+      },
+      "optional_params": [],
+      "request": {
+        "fields": {
+          "date": "date"
+        }
+      },
+      "required_params": [
+        "date"
+      ],
+      "response": {
+        "record": {
+          "fields": {
+            "baslik": {
+              "desc": "Title",
+              "type": "string"
+            },
+            "fiyat": {
+              "desc": "Price",
+              "format": "double",
+              "type": "number"
+            },
+            "saat": {
+              "desc": "Hour",
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "records": "items"
+      },
+      "title": {
+        "en": "Daily Prices: Minimum and Maximum",
+        "tr": "Günlük Fiyatlar En Düşük ve En Yüksek"
+      },
+      "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html"
+    },
+    "daily-prices-minmax-monthly": {
+      "call_method": "POST",
+      "call_path": "reporting-service/v1/data/daily-prices-min-max-monthly",
+      "category": "Elektrik Piyasası Raporları",
+      "desc": {
+        "en": "Lowest and highest MCP and SMP of the month of the given day, with the day (DD/MM/YYYY) and the hours (TL/MWh).",
+        "tr": "Verilen günün ayındaki en düşük ve en yüksek PTF ve SMF değerleri, günü (GG/AA/YYYY) ve saatleri (TL/MWh)."
+      },
+      "optional_params": [],
+      "request": {
+        "fields": {
+          "date": "date"
+        }
+      },
+      "required_params": [
+        "date"
+      ],
+      "response": {
+        "record": {
+          "fields": {
+            "baslik": {
+              "desc": "Title",
+              "type": "string"
+            },
+            "fiyat": {
+              "desc": "Price",
+              "format": "double",
+              "type": "number"
+            },
+            "saat": {
+              "desc": "Hour",
+              "type": "string"
+            },
+            "tarih": {
+              "desc": "Date",
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "records": "items"
+      },
+      "title": {
+        "en": "Minimum and Maximum Prices of the Month",
+        "tr": "Aylık En Düşük ve En Yüksek Fiyatlar"
+      },
+      "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html"
+    },
+    "daily-prices-minmax-yearly": {
+      "call_method": "POST",
+      "call_path": "reporting-service/v1/data/daily-prices-min-max-yearly",
+      "category": "Elektrik Piyasası Raporları",
+      "desc": {
+        "en": "Lowest and highest MCP and SMP of the year of the given day, with the day (DD/MM/YYYY) and the hours (TL/MWh).",
+        "tr": "Verilen günün yılındaki en düşük ve en yüksek PTF ve SMF değerleri, günü (GG/AA/YYYY) ve saatleri (TL/MWh)."
+      },
+      "optional_params": [],
+      "request": {
+        "fields": {
+          "date": "date"
+        }
+      },
+      "required_params": [
+        "date"
+      ],
+      "response": {
+        "record": {
+          "fields": {
+            "baslik": {
+              "desc": "Title",
+              "type": "string"
+            },
+            "fiyat": {
+              "desc": "Price",
+              "format": "double",
+              "type": "number"
+            },
+            "saat": {
+              "desc": "Hour",
+              "type": "string"
+            },
+            "tarih": {
+              "desc": "Date",
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "records": "items"
+      },
+      "title": {
+        "en": "Minimum and Maximum Prices of the Year",
+        "tr": "Yıllık En Düşük ve En Yüksek Fiyatlar"
+      },
+      "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html"
+    },
+    "daily-report": {
+      "call_method": "POST",
+      "call_path": "reporting-service/v1/data/daily-report",
+      "category": "Elektrik Piyasası Raporları",
+      "date_range": {
+        "checked": "2027-01-01",
+        "end": "end_date",
+        "max": {
+          "count": 1,
+          "unit": "year"
+        },
+        "start": "start_date"
+      },
+      "desc": {
+        "en": "Hourly summary: load plan, bilateral contracts, MCP, SMP, KGÜP, matched DAM purchases and sales (sam, ssm), and YAL (up) and YAT (down) instructions (codes 0, 1, 2 and not delivered).",
+        "tr": "Saatlik özet: yük tahmin planı, ikili anlaşma, PTF, SMF, KGÜP, GÖP eşleşen alış ve satış miktarı (sam, ssm), YAL ve YAT talimatları (kod 0, 1, 2 ve teslim edilmeyen)."
+      },
+      "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
+      "required_params": [
+        "start_date",
+        "end_date"
+      ],
+      "response": {
+        "record": {
+          "fields": {
+            "date": {
+              "desc": "Start of the hour",
+              "format": "date-time",
+              "type": "string"
+            },
+            "ikiliAnlasma": {
+              "desc": "Bilateral contract quantity (MWh), as bi-long",
+              "type": "number"
+            },
+            "kgup": {
+              "desc": "Final daily production plan, total (MWh), as kgup",
+              "type": "number"
+            },
+            "ptf": {
+              "desc": "MCP (TL/MWh)",
+              "type": "number"
+            },
+            "sam": {
+              "desc": "Matched day-ahead purchases (MWh), as dam-clearing",
+              "type": "number"
+            },
+            "smf": {
+              "desc": "SMP (TL/MWh)",
+              "type": "number"
+            },
+            "ssm": {
+              "desc": "Matched day-ahead sales (MWh), as dam-clearing",
+              "type": "number"
+            },
+            "time": {
+              "desc": "Start of the hour",
+              "format": "date-time",
+              "type": "string"
+            },
+            "yal0": {
+              "desc": "Up instructions, code 0 (MWh), as bpm-up",
+              "type": "number"
+            },
+            "yal1": {
+              "desc": "Up instructions, code 1 (MWh), as bpm-up",
+              "type": "number"
+            },
+            "yal2": {
+              "desc": "Up instructions, code 2 (MWh), as bpm-up",
+              "type": "number"
+            },
+            "yalTeslimEdilmeyen": {
+              "desc": "Up instructions not delivered (MWh)",
+              "type": "number"
+            },
+            "yat0": {
+              "desc": "Down instructions, code 0 (MWh), as bpm-down",
+              "type": "number"
+            },
+            "yat1": {
+              "desc": "Down instructions, code 1 (MWh), as bpm-down",
+              "type": "number"
+            },
+            "yat2": {
+              "desc": "Down instructions, code 2 (MWh), as bpm-down",
+              "type": "number"
+            },
+            "yatTeslimEdilmeyen": {
+              "desc": "Down instructions not delivered (MWh)",
+              "type": "number"
+            },
+            "yukTahminPlani": {
+              "desc": "Load plan (MWh), as load-plan",
+              "type": "number"
+            }
+          },
+          "type": "object"
+        },
+        "records": "items"
+      },
+      "title": {
+        "en": "Daily Report",
+        "tr": "Günlük Rapor"
+      },
+      "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html"
     },
     "dam-bid": {
       "call_method": "POST",
@@ -4149,6 +4575,58 @@
         "tr": "Serbest Tüketici Tüketim Miktarı"
       },
       "url": "https://seffaflik.epias.com.tr/electricity/electricity-consumption/eligible-consumer/eligible-customer-quantity"
+    },
+    "eligible-meter-count": {
+      "call_method": "POST",
+      "call_path": "reporting-service/v1/data/stsa",
+      "category": "Elektrik Piyasası Raporları",
+      "desc": {
+        "en": "Monthly number of eligible consumer meters since January 2021, with the share of eligible consumers in withdrawal (%). No parameters.",
+        "tr": "Ocak 2021'den itibaren aylık serbest tüketici sayaç adedi ve serbest tüketicilerin çekiş payı (%). Parametre almaz."
+      },
+      "optional_params": [],
+      "quirks": [
+        {
+          "eptr2": "returned as sent",
+          "fields": [
+            "sayacArtisOrani"
+          ],
+          "id": "misleading_field_name",
+          "note": "the name says meter growth rate, but it is the share of eligible consumers in withdrawal (%): equal to stCekisOran of market-volume-monthly in all 71 months on 2027-01-01. The growth rate is in meter-count-growth"
+        }
+      ],
+      "request": {
+        "fields": {}
+      },
+      "required_params": [],
+      "response": {
+        "record": {
+          "fields": {
+            "period": {
+              "desc": "Month",
+              "format": "date-time",
+              "type": "string"
+            },
+            "sayacAdedi": {
+              "desc": "Number of eligible consumer meters",
+              "format": "double",
+              "type": "number"
+            },
+            "sayacArtisOrani": {
+              "desc": "Share of eligible consumers in withdrawal (%)",
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "type": "object"
+        },
+        "records": "items"
+      },
+      "title": {
+        "en": "Eligible Consumer Meter Count",
+        "tr": "Serbest Tüketici Sayaç Adedi"
+      },
+      "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html"
     },
     "gen-org": {
       "call_method": "POST",
@@ -6784,6 +7262,93 @@
       },
       "url": "https://seffaflik.epias.com.tr/electricity/electricity-markets/general-data/market-participants"
     },
+    "market-volume-monthly": {
+      "call_method": "POST",
+      "call_path": "reporting-service/v1/data/periodic-price-volume",
+      "category": "Elektrik Piyasası Raporları",
+      "desc": {
+        "en": "Monthly bilateral contracts (total, public, private), UEVM and UEÇM (MWh), zero balance adjustment (TL) and the shares of the markets (%) since January 2021. No parameters.",
+        "tr": "Ocak 2021'den itibaren aylık ikili anlaşma (toplam, kamu, özel), UEVM ve UEÇM (MWh), sıfır bakiye düzeltme tutarı (TL) ve piyasaların payları (%). Parametre almaz."
+      },
+      "optional_params": [],
+      "request": {
+        "fields": {}
+      },
+      "required_params": [],
+      "response": {
+        "record": {
+          "fields": {
+            "dgpOran": {
+              "desc": "DGP Oran (%)",
+              "format": "double",
+              "type": "number"
+            },
+            "edmOran": {
+              "desc": "EDM Oran (%)",
+              "format": "double",
+              "type": "number"
+            },
+            "gopOran": {
+              "desc": "GÖP Oran (%)",
+              "format": "double",
+              "type": "number"
+            },
+            "iaKamu": {
+              "desc": "I.A. Kamu",
+              "format": "double",
+              "type": "number"
+            },
+            "iaMiktar": {
+              "desc": "I.A. Miktarı",
+              "format": "double",
+              "type": "number"
+            },
+            "iaOzel": {
+              "desc": "I.A. Özel",
+              "format": "double",
+              "type": "number"
+            },
+            "oedmOran": {
+              "desc": "OEDM Oran (%)",
+              "format": "double",
+              "type": "number"
+            },
+            "period": {
+              "desc": "Month",
+              "format": "date-time",
+              "type": "string"
+            },
+            "sbdt": {
+              "desc": "Sıfır Bakiye Düzeltme Tutarı (TL)",
+              "format": "double",
+              "type": "number"
+            },
+            "stCekisOran": {
+              "desc": "Serbest Tüketici Çekiş Oran (%)",
+              "format": "double",
+              "type": "number"
+            },
+            "uecm": {
+              "desc": "UECM (MWh)",
+              "format": "double",
+              "type": "number"
+            },
+            "uevm": {
+              "desc": "UEVM (MWh)",
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "type": "object"
+        },
+        "records": "items"
+      },
+      "title": {
+        "en": "Monthly Market Volumes",
+        "tr": "Dönemlik Piyasa Hacimleri"
+      },
+      "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html"
+    },
     "mcp": {
       "call_method": "POST",
       "call_path": "electricity-service/v1/markets/dam/data/mcp",
@@ -6898,6 +7463,652 @@
         "tr": "Piyasa Takas Fiyatı (PTF)"
       },
       "url": "https://seffaflik.epias.com.tr/electricity/electricity-markets/day-ahead-market-dam/market-clearing-price-mcp"
+    },
+    "mcp-avg-daily": {
+      "call_method": "POST",
+      "call_path": "reporting-service/v1/mcp-average/data/daily",
+      "category": "Elektrik Piyasası Raporları",
+      "date_range": {
+        "checked": "2027-01-01",
+        "end": "end_date",
+        "max": {
+          "count": 1,
+          "unit": "month"
+        },
+        "start": "start_date"
+      },
+      "desc": {
+        "en": "Daily simple average of the MCP (PTF) (TL/MWh). At most 1 month per request.",
+        "tr": "PTF günlük aritmetik ortalaması (TL/MWh). Tek istekte en çok 1 ay."
+      },
+      "optional_params": [],
+      "quirks": [
+        {
+          "eptr2": "the DataFrame has the records only; postprocess=False returns both",
+          "id": "statistics_next_to_records",
+          "note": "minimum, maximum, simple and (MCP and SMP only) weighted average of the answer are in `statistics`, next to the records"
+        }
+      ],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
+      "required_params": [
+        "start_date",
+        "end_date"
+      ],
+      "response": {
+        "other": {
+          "statistics": {
+            "desc": "Aritmetk ortalaması hesaplanmış PTF listesi",
+            "items": {
+              "fields": {
+                "average": {
+                  "type": "number"
+                },
+                "date": {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                "max": {
+                  "type": "number"
+                },
+                "min": {
+                  "type": "number"
+                },
+                "summary": {
+                  "type": "number"
+                },
+                "weightedAverage": {
+                  "type": "number"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "record": {
+          "fields": {
+            "averageMcp": {
+              "desc": "Aritmetk Ortalama PTF",
+              "type": "number"
+            },
+            "date": {
+              "desc": "İlgili fiyatın geçerli olduğu tarih bilgisi.",
+              "format": "date-time",
+              "type": "string"
+            },
+            "period": {
+              "desc": "Aritmetik ortalamanın ait olduğu ilgili dönem bilgisi.(İlgili Gün,Ay,vb.)",
+              "format": "int64",
+              "type": "integer"
+            },
+            "periodType": {
+              "desc": "Dönem Tipi Bilgisi(Daily, Weekly, Monthly, Yearly)",
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "records": "items"
+      },
+      "title": {
+        "en": "Daily Average MCP (PTF)",
+        "tr": "Günlük Ortalama PTF"
+      },
+      "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html"
+    },
+    "mcp-avg-monthly": {
+      "call_method": "POST",
+      "call_path": "reporting-service/v1/mcp-average/data/monthly",
+      "category": "Elektrik Piyasası Raporları",
+      "date_range": {
+        "checked": "2027-01-01",
+        "end": "end_date",
+        "max": {
+          "count": 3,
+          "unit": "month"
+        },
+        "start": "start_date"
+      },
+      "desc": {
+        "en": "Monthly simple average of the MCP (PTF) (TL/MWh). At most 3 months per request. Returns every calendar year the range touches in full.",
+        "tr": "PTF aylık aritmetik ortalaması (TL/MWh). Tek istekte en çok 3 ay. Aralığın değdiği takvim yıllarının tamamı döner."
+      },
+      "optional_params": [],
+      "quirks": [
+        {
+          "eptr2": "returned as sent",
+          "id": "more_than_requested",
+          "note": "returns every calendar year the date range touches in full, also periods outside the range"
+        },
+        {
+          "eptr2": "the DataFrame has the records only; postprocess=False returns both",
+          "id": "statistics_next_to_records",
+          "note": "minimum, maximum, simple and (MCP and SMP only) weighted average of the answer are in `statistics`, next to the records"
+        }
+      ],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
+      "required_params": [
+        "start_date",
+        "end_date"
+      ],
+      "response": {
+        "other": {
+          "statistics": {
+            "desc": "Aritmetk ortalaması hesaplanmış PTF listesi",
+            "items": {
+              "fields": {
+                "average": {
+                  "type": "number"
+                },
+                "date": {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                "max": {
+                  "type": "number"
+                },
+                "min": {
+                  "type": "number"
+                },
+                "summary": {
+                  "type": "number"
+                },
+                "weightedAverage": {
+                  "type": "number"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "record": {
+          "fields": {
+            "averageMcp": {
+              "desc": "Aritmetk Ortalama PTF",
+              "type": "number"
+            },
+            "date": {
+              "desc": "İlgili fiyatın geçerli olduğu tarih bilgisi.",
+              "format": "date-time",
+              "type": "string"
+            },
+            "period": {
+              "desc": "Aritmetik ortalamanın ait olduğu ilgili dönem bilgisi.(İlgili Gün,Ay,vb.)",
+              "format": "int64",
+              "type": "integer"
+            },
+            "periodType": {
+              "desc": "Dönem Tipi Bilgisi(Daily, Weekly, Monthly, Yearly)",
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "records": "items"
+      },
+      "title": {
+        "en": "Monthly Average MCP (PTF)",
+        "tr": "Aylık Ortalama PTF"
+      },
+      "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html"
+    },
+    "mcp-avg-periods": {
+      "call_method": "POST",
+      "call_path": "reporting-service/v1/mcp-average/data/default",
+      "category": "Elektrik Piyasası Raporları",
+      "date_range": {
+        "checked": "2027-01-01",
+        "end": "end_date",
+        "max": {
+          "count": 3,
+          "unit": "year"
+        },
+        "start": "start_date"
+      },
+      "desc": {
+        "en": "Quarterly, half-year and yearly simple averages of the MCP (PTF) (TL/MWh); periodType names the period. At most 3 years per request. Returns every calendar year the range touches in full.",
+        "tr": "PTF çeyrek, yarıyıl ve yıl aritmetik ortalamaları (TL/MWh); periodType alanı dönemi belirtir. Tek istekte en çok 3 yıl. Aralığın değdiği takvim yıllarının tamamı döner."
+      },
+      "optional_params": [],
+      "quirks": [
+        {
+          "eptr2": "returned as sent",
+          "id": "more_than_requested",
+          "note": "returns every calendar year the date range touches in full, also periods outside the range"
+        }
+      ],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
+      "required_params": [
+        "start_date",
+        "end_date"
+      ],
+      "response": {
+        "other": {
+          "statistics": {
+            "desc": "Aritmetk ortalaması hesaplanmış PTF listesi",
+            "items": {
+              "fields": {
+                "average": {
+                  "type": "number"
+                },
+                "date": {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                "max": {
+                  "type": "number"
+                },
+                "min": {
+                  "type": "number"
+                },
+                "summary": {
+                  "type": "number"
+                },
+                "weightedAverage": {
+                  "type": "number"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "record": {
+          "fields": {
+            "averageMcp": {
+              "desc": "Aritmetk Ortalama PTF",
+              "type": "number"
+            },
+            "date": {
+              "desc": "İlgili fiyatın geçerli olduğu tarih bilgisi.",
+              "format": "date-time",
+              "type": "string"
+            },
+            "period": {
+              "desc": "Aritmetik ortalamanın ait olduğu ilgili dönem bilgisi.(İlgili Gün,Ay,vb.)",
+              "format": "int64",
+              "type": "integer"
+            },
+            "periodType": {
+              "desc": "Dönem Tipi Bilgisi(Daily, Weekly, Monthly, Yearly)",
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "records": "items"
+      },
+      "title": {
+        "en": "Quarterly, Half-Year and Yearly Average MCP (PTF)",
+        "tr": "Çeyrek, Yarıyıl ve Yıl Ortalama PTF"
+      },
+      "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html"
+    },
+    "mcp-avg-weekly": {
+      "call_method": "POST",
+      "call_path": "reporting-service/v1/mcp-average/data/weekly",
+      "category": "Elektrik Piyasası Raporları",
+      "date_range": {
+        "checked": "2027-01-01",
+        "end": "end_date",
+        "max": {
+          "count": 3,
+          "unit": "month"
+        },
+        "start": "start_date"
+      },
+      "desc": {
+        "en": "Weekly simple average of the MCP (PTF) (TL/MWh). At most 3 months per request. Returns the weeks of every month the range touches.",
+        "tr": "PTF haftalık aritmetik ortalaması (TL/MWh). Tek istekte en çok 3 ay. Aralığın değdiği ayların haftaları döner."
+      },
+      "optional_params": [],
+      "quirks": [
+        {
+          "eptr2": "returned as sent",
+          "id": "more_than_requested",
+          "note": "returns every month the date range touches in full, also days outside the range"
+        },
+        {
+          "eptr2": "the DataFrame has the records only; postprocess=False returns both",
+          "id": "statistics_next_to_records",
+          "note": "minimum, maximum, simple and (MCP and SMP only) weighted average of the answer are in `statistics`, next to the records"
+        }
+      ],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
+      "required_params": [
+        "start_date",
+        "end_date"
+      ],
+      "response": {
+        "other": {
+          "statistics": {
+            "desc": "Aritmetk ortalaması hesaplanmış PTF listesi",
+            "items": {
+              "fields": {
+                "average": {
+                  "type": "number"
+                },
+                "date": {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                "max": {
+                  "type": "number"
+                },
+                "min": {
+                  "type": "number"
+                },
+                "summary": {
+                  "type": "number"
+                },
+                "weightedAverage": {
+                  "type": "number"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "record": {
+          "fields": {
+            "averageMcp": {
+              "desc": "Aritmetk Ortalama PTF",
+              "type": "number"
+            },
+            "date": {
+              "desc": "İlgili fiyatın geçerli olduğu tarih bilgisi.",
+              "format": "date-time",
+              "type": "string"
+            },
+            "period": {
+              "desc": "Aritmetik ortalamanın ait olduğu ilgili dönem bilgisi.(İlgili Gün,Ay,vb.)",
+              "format": "int64",
+              "type": "integer"
+            },
+            "periodType": {
+              "desc": "Dönem Tipi Bilgisi(Daily, Weekly, Monthly, Yearly)",
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "records": "items"
+      },
+      "title": {
+        "en": "Weekly Average MCP (PTF)",
+        "tr": "Haftalık Ortalama PTF"
+      },
+      "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html"
+    },
+    "mcp-smp-avg-daily": {
+      "call_method": "POST",
+      "call_path": "reporting-service/v1/data/mcp-smp-averages",
+      "category": "Elektrik Piyasası Raporları",
+      "date_range": {
+        "checked": "2027-01-01",
+        "end": "end_date",
+        "max": {
+          "count": 1,
+          "unit": "year"
+        },
+        "start": "start_date"
+      },
+      "desc": {
+        "en": "Average MCP and SMP per day (TL/MWh): weighted (ptfOrtalama, smfOrtalama) and simple (ptfAritmetikOrtalama, smfAritmetikOrtalama).",
+        "tr": "Gün bazında PTF ve SMF ortalamaları (TL/MWh): ağırlıklı (ptfOrtalama, smfOrtalama) ve aritmetik."
+      },
+      "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
+      "required_params": [
+        "start_date",
+        "end_date"
+      ],
+      "response": {
+        "record": {
+          "fields": {
+            "ptfAritmetikOrtalama": {
+              "desc": "MCP Arithmetic Average",
+              "format": "double",
+              "type": "number"
+            },
+            "ptfOrtalama": {
+              "desc": "MCP Weighted Average",
+              "format": "double",
+              "type": "number"
+            },
+            "smfAritmetikOrtalama": {
+              "desc": "SMP Arithmetic Average",
+              "format": "double",
+              "type": "number"
+            },
+            "smfOrtalama": {
+              "desc": "SMP Weighted Average",
+              "format": "double",
+              "type": "number"
+            },
+            "tarih": {
+              "desc": "Period",
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "records": "items"
+      },
+      "title": {
+        "en": "Daily Averages of MCP and SMP",
+        "tr": "PTF ve SMF Günlük Ortalamaları"
+      },
+      "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html"
+    },
+    "mcp-smp-avg-daytime": {
+      "call_method": "POST",
+      "call_path": "reporting-service/v1/data/smp-mcp-multiple-daytime-avg",
+      "category": "Elektrik Piyasası Raporları",
+      "desc": {
+        "en": "Monthly day (gündüz), peak (puant) and night (gece) average MCP and SMP since January 2021 (TL/MWh). No parameters.",
+        "tr": "Ocak 2021'den bugüne aylık gündüz, puant ve gece PTF ve SMF ortalamaları (TL/MWh). Parametre almaz."
+      },
+      "optional_params": [],
+      "request": {
+        "fields": {}
+      },
+      "required_params": [],
+      "response": {
+        "record": {
+          "fields": {
+            "donem": {
+              "desc": "Period",
+              "format": "date-time",
+              "type": "string"
+            },
+            "ptfGeceOrtalama": {
+              "desc": "MCP Night-time Average",
+              "format": "double",
+              "type": "number"
+            },
+            "ptfGunduzOrtalama": {
+              "desc": "MCP Day-time Average",
+              "format": "double",
+              "type": "number"
+            },
+            "ptfPuantOrtalama": {
+              "desc": "MCP Peak Time Average",
+              "format": "double",
+              "type": "number"
+            },
+            "smfGeceOrtalama": {
+              "desc": "SMP Night-time Average",
+              "format": "double",
+              "type": "number"
+            },
+            "smfGunduzOrtalama": {
+              "desc": "SMP Day-time Average",
+              "format": "double",
+              "type": "number"
+            },
+            "smfPuantOrtalama": {
+              "desc": "SMP Peak Time Average",
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "type": "object"
+        },
+        "records": "items"
+      },
+      "title": {
+        "en": "Day, Peak and Night Averages of MCP and SMP",
+        "tr": "PTF ve SMF 3 Zamanlı Ortalamaları"
+      },
+      "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html"
+    },
+    "mcp-smp-avg-monthly": {
+      "call_method": "POST",
+      "call_path": "reporting-service/v1/data/periodic-price-averages",
+      "category": "Elektrik Piyasası Raporları",
+      "desc": {
+        "en": "Monthly average MCP and SMP since January 2021 (TL/MWh): weighted (ptfOrtalama, smfOrtalama) and simple (ortPtf, ortSmf). No parameters.",
+        "tr": "Ocak 2021'den bugüne aylık PTF ve SMF ortalamaları (TL/MWh): ağırlıklı (ptfOrtalama, smfOrtalama) ve aritmetik (ortPtf, ortSmf). Parametre almaz."
+      },
+      "optional_params": [],
+      "request": {
+        "fields": {}
+      },
+      "required_params": [],
+      "response": {
+        "record": {
+          "fields": {
+            "ortPtf": {
+              "desc": "MCP Arithmetic Average",
+              "format": "double",
+              "type": "number"
+            },
+            "ortSmf": {
+              "desc": "SMP Arithmetic Average",
+              "format": "double",
+              "type": "number"
+            },
+            "period": {
+              "desc": "Month",
+              "format": "date-time",
+              "type": "string"
+            },
+            "ptfOrtalama": {
+              "desc": "MCP Weighted Average",
+              "format": "double",
+              "type": "number"
+            },
+            "smfOrtalama": {
+              "desc": "SMP Weighted Average",
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "type": "object"
+        },
+        "records": "items"
+      },
+      "title": {
+        "en": "Monthly Averages of MCP and SMP",
+        "tr": "PTF ve SMF Aylık Ortalamaları"
+      },
+      "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html"
+    },
+    "mcp-smp-avg-range": {
+      "call_method": "POST",
+      "call_path": "reporting-service/v1/data/mcp-smp-arithmetic-averages",
+      "category": "Elektrik Piyasası Raporları",
+      "date_range": {
+        "checked": "2027-01-01",
+        "end": "end_date",
+        "max": {
+          "count": 1,
+          "unit": "year"
+        },
+        "start": "start_date"
+      },
+      "desc": {
+        "en": "Simple average MCP and SMP of the whole date range (TL/MWh), one row. The field tarih is the time of the request.",
+        "tr": "Verilen tarih aralığının tamamı için PTF ve SMF aritmetik ortalaması (TL/MWh), tek satır. tarih alanı isteğin zamanıdır."
+      },
+      "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
+      "required_params": [
+        "start_date",
+        "end_date"
+      ],
+      "response": {
+        "record": {
+          "fields": {
+            "maksimumTarih": {
+              "desc": "Minimum Date",
+              "format": "date-time",
+              "type": "string"
+            },
+            "minimumTarih": {
+              "desc": "Maximum Date",
+              "format": "date-time",
+              "type": "string"
+            },
+            "ptfOrtalama": {
+              "desc": "MCP Arithmetic Average",
+              "format": "double",
+              "type": "number"
+            },
+            "smfOrtalama": {
+              "desc": "SMP Arithmetic Average",
+              "format": "double",
+              "type": "number"
+            },
+            "tarih": {
+              "desc": "Time of the request",
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "records": "items"
+      },
+      "title": {
+        "en": "Average MCP and SMP of a Date Range",
+        "tr": "PTF ve SMF Aralık Ortalaması"
+      },
+      "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html"
     },
     "mcp-smp-imb": {
       "call_method": "POST",
@@ -7067,6 +8278,48 @@
         "tr": "Sayaç Adedi"
       },
       "url": "https://seffaflik.epias.com.tr/electricity-service/technical/tr/index.html#_meter-count"
+    },
+    "meter-count-growth": {
+      "call_method": "GET",
+      "call_path": "reporting-service/v1/data/eligible-consumer-and-meter-increases",
+      "category": "Elektrik Piyasası Raporları",
+      "desc": {
+        "en": "Monthly meter count since December 2009 with its growth rate over the previous month (%). No parameters.",
+        "tr": "Aralık 2009'dan itibaren aylık sayaç adedi ve önceki aya göre artış oranı (%). Parametre almaz."
+      },
+      "optional_params": [],
+      "request": {
+        "fields": {}
+      },
+      "required_params": [],
+      "response": {
+        "record": {
+          "fields": {
+            "artisOrani": {
+              "desc": "Growth over the previous month (%)",
+              "format": "double",
+              "type": "number"
+            },
+            "period": {
+              "desc": "Month",
+              "format": "date-time",
+              "type": "string"
+            },
+            "sayacAdedi": {
+              "desc": "Meter Quantity",
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "type": "object"
+        },
+        "records": "items"
+      },
+      "title": {
+        "en": "Eligible Consumer Meter Count and Growth",
+        "tr": "Serbest Tüketici Sayaç Adedi ve Artış Oranı"
+      },
+      "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html"
     },
     "mf-distribution": {
       "call_method": "POST",
@@ -14108,6 +15361,120 @@
       },
       "url": "https://seffaflik.epias.com.tr/electricity/renewables-support-mechanism/unit-cost"
     },
+    "ren-unit-cost-mcp": {
+      "call_method": "POST",
+      "call_path": "reporting-service/v1/renewables/data/renewables-unit-cost-mcp",
+      "category": "YEKDEM",
+      "date_range": {
+        "checked": "2027-01-01",
+        "end": "end_date",
+        "max": {
+          "count": 1,
+          "unit": "year"
+        },
+        "start": "start_date"
+      },
+      "desc": {
+        "en": "Monthly MCP published with the YEKDEM unit cost (TL/MWh): the ptf of ren-unit-cost, available before the unit cost is. It is not the AOPTF.",
+        "tr": "YEKDEM birim maliyeti ile yayımlanan aylık PTF (TL/MWh); ren-unit-cost çağrısındaki ptf değeridir, birim maliyet yayımlanmadan önce de gelir. AOPTF değildir."
+      },
+      "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
+      "required_params": [
+        "start_date",
+        "end_date"
+      ],
+      "response": {
+        "record": {
+          "fields": {
+            "period": {
+              "desc": "Date value formatted as `2023-01-01T00:00:00+03:00`",
+              "format": "date-time",
+              "type": "string"
+            },
+            "unitCostMcp": {
+              "desc": "Yekdem Birim Maliyeti PTF",
+              "type": "number"
+            }
+          },
+          "type": "object"
+        },
+        "records": "items"
+      },
+      "title": {
+        "en": "MCP Used for the YEKDEM Unit Cost",
+        "tr": "YEKDEM Birim Maliyeti PTF"
+      },
+      "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html"
+    },
+    "ren-unit-cost-v1": {
+      "call_method": "POST",
+      "call_path": "reporting-service/v1/renewables/data/renewables-unit-cost",
+      "category": "YEKDEM",
+      "date_range": {
+        "checked": "2027-01-01",
+        "end": "end_date",
+        "max": {
+          "count": 1,
+          "unit": "year"
+        },
+        "start": "start_date"
+      },
+      "desc": {
+        "en": "YEKDEM unit cost of each month as first published (TL/MWh). Later versions are in ren-unit-cost.",
+        "tr": "Her ayın ilk yayımlanan YEKDEM birim maliyeti (TL/MWh). Sonraki versiyonlar ren-unit-cost çağrısındadır."
+      },
+      "optional_params": [],
+      "quirks": [
+        {
+          "eptr2": "returned as sent",
+          "id": "subset_of_another_call",
+          "note": "the first version of each month in ren-unit-cost, which also has the later ones"
+        }
+      ],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
+      "required_params": [
+        "start_date",
+        "end_date"
+      ],
+      "response": {
+        "record": {
+          "fields": {
+            "period": {
+              "desc": "Date value formatted as `2023-01-01T00:00:00+03:00`",
+              "format": "date-time",
+              "type": "string"
+            },
+            "unitCost": {
+              "desc": "Yekdem Birim Maliyeti",
+              "type": "number"
+            },
+            "version": {
+              "desc": "Date value formatted as `2023-01-01T00:00:00+03:00`",
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "records": "items"
+      },
+      "title": {
+        "en": "YEKDEM Unit Cost (First Version)",
+        "tr": "YEKDEM Birim Maliyeti (İlk Versiyon)"
+      },
+      "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html"
+    },
     "rt-cons": {
       "call_method": "POST",
       "call_path": "electricity-service/v1/consumption/data/realtime-consumption",
@@ -14547,6 +15914,441 @@
         "tr": "Sistem Marjinal Fiyatı"
       },
       "url": "https://seffaflik.epias.com.tr/electricity/electricity-markets/balancing-power-market-bpm/system-marginal-price"
+    },
+    "smp-avg-daily": {
+      "call_method": "POST",
+      "call_path": "reporting-service/v1/smp-average/data/daily",
+      "category": "Elektrik Piyasası Raporları",
+      "date_range": {
+        "checked": "2027-01-01",
+        "end": "end_date",
+        "max": {
+          "count": 1,
+          "unit": "month"
+        },
+        "start": "start_date"
+      },
+      "desc": {
+        "en": "Daily simple average of the SMP (SMF) (TL/MWh). At most 1 month per request. Returns every month the range touches in full. EPİAŞ names the SMP field averageMcp.",
+        "tr": "SMF günlük aritmetik ortalaması (TL/MWh). Tek istekte en çok 1 ay. Aralığın değdiği ayların tamamı döner. SMF değeri averageMcp alanındadır."
+      },
+      "optional_params": [],
+      "quirks": [
+        {
+          "eptr2": "returned as sent",
+          "fields": [
+            "averageMcp"
+          ],
+          "id": "misleading_field_name",
+          "note": "averageMcp holds the average SMP (SMF), not the MCP"
+        },
+        {
+          "eptr2": "returned as sent",
+          "id": "more_than_requested",
+          "note": "returns every month the date range touches in full, also days outside the range"
+        },
+        {
+          "eptr2": "the DataFrame has the records only; postprocess=False returns both",
+          "id": "statistics_next_to_records",
+          "note": "minimum, maximum, simple and (MCP and SMP only) weighted average of the answer are in `statistics`, next to the records"
+        }
+      ],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
+      "required_params": [
+        "start_date",
+        "end_date"
+      ],
+      "response": {
+        "other": {
+          "statistics": {
+            "desc": "Aritmetk ortalaması hesaplanmış PTF listesi",
+            "items": {
+              "fields": {
+                "average": {
+                  "type": "number"
+                },
+                "date": {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                "max": {
+                  "type": "number"
+                },
+                "min": {
+                  "type": "number"
+                },
+                "summary": {
+                  "type": "number"
+                },
+                "weightedAverage": {
+                  "type": "number"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "record": {
+          "fields": {
+            "averageMcp": {
+              "desc": "Average SMP (TL/MWh)",
+              "type": "number"
+            },
+            "date": {
+              "desc": "Aritmetk ortalaması hesaplanmış SMF listesi",
+              "format": "date-time",
+              "type": "string"
+            },
+            "period": {
+              "desc": "Aritmetik ortalamanın ait olduğu ilgili dönem bilgisi.(İlgili Gün,Ay,vb.)",
+              "format": "int64",
+              "type": "integer"
+            },
+            "periodType": {
+              "desc": "Dönem Tipi Bilgisi(Daily, Weekly, Monthly, Yearly)",
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "records": "items"
+      },
+      "title": {
+        "en": "Daily Average SMP (SMF)",
+        "tr": "Günlük Ortalama SMF"
+      },
+      "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html"
+    },
+    "smp-avg-monthly": {
+      "call_method": "POST",
+      "call_path": "reporting-service/v1/smp-average/data/monthly",
+      "category": "Elektrik Piyasası Raporları",
+      "date_range": {
+        "checked": "2027-01-01",
+        "end": "end_date",
+        "max": {
+          "count": 3,
+          "unit": "month"
+        },
+        "start": "start_date"
+      },
+      "desc": {
+        "en": "Monthly simple average of the SMP (SMF) (TL/MWh). At most 3 months per request. Returns only the years whose 1 January is inside the range; any other range is empty. EPİAŞ names the SMP field averageMcp.",
+        "tr": "SMF aylık aritmetik ortalaması (TL/MWh). Tek istekte en çok 3 ay. Yalnızca 1 Ocak'ı aralıkta olan yıllar döner; diğer aralıklarda sonuç boştur. SMF değeri averageMcp alanındadır."
+      },
+      "optional_params": [],
+      "quirks": [
+        {
+          "eptr2": "returned as sent",
+          "fields": [
+            "averageMcp"
+          ],
+          "id": "misleading_field_name",
+          "note": "averageMcp holds the average SMP (SMF), not the MCP"
+        },
+        {
+          "eptr2": "returned as sent: an empty DataFrame does not mean that there are no data",
+          "id": "empty_without_january_1",
+          "note": "returns whole calendar years, but only those whose 1 January is inside the date range: 2026-01-01 to 2026-01-31 gives all of 2026, 2026-02-01 to 2026-04-30 gives nothing (HTTP 200)"
+        },
+        {
+          "eptr2": "the DataFrame has the records only; postprocess=False returns both",
+          "id": "statistics_next_to_records",
+          "note": "minimum, maximum, simple and (MCP and SMP only) weighted average of the answer are in `statistics`, next to the records"
+        }
+      ],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
+      "required_params": [
+        "start_date",
+        "end_date"
+      ],
+      "response": {
+        "other": {
+          "statistics": {
+            "desc": "Aritmetk ortalaması hesaplanmış PTF listesi",
+            "items": {
+              "fields": {
+                "average": {
+                  "type": "number"
+                },
+                "date": {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                "max": {
+                  "type": "number"
+                },
+                "min": {
+                  "type": "number"
+                },
+                "summary": {
+                  "type": "number"
+                },
+                "weightedAverage": {
+                  "type": "number"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "record": {
+          "fields": {
+            "averageMcp": {
+              "desc": "Average SMP (TL/MWh)",
+              "type": "number"
+            },
+            "date": {
+              "desc": "Aritmetk ortalaması hesaplanmış SMF listesi",
+              "format": "date-time",
+              "type": "string"
+            },
+            "period": {
+              "desc": "Aritmetik ortalamanın ait olduğu ilgili dönem bilgisi.(İlgili Gün,Ay,vb.)",
+              "format": "int64",
+              "type": "integer"
+            },
+            "periodType": {
+              "desc": "Dönem Tipi Bilgisi(Daily, Weekly, Monthly, Yearly)",
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "records": "items"
+      },
+      "title": {
+        "en": "Monthly Average SMP (SMF)",
+        "tr": "Aylık Ortalama SMF"
+      },
+      "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html"
+    },
+    "smp-avg-periods": {
+      "call_method": "POST",
+      "call_path": "reporting-service/v1/smp-average/data/default",
+      "category": "Elektrik Piyasası Raporları",
+      "date_range": {
+        "checked": "2027-01-01",
+        "end": "end_date",
+        "max": {
+          "count": 3,
+          "unit": "year"
+        },
+        "start": "start_date"
+      },
+      "desc": {
+        "en": "Quarterly, half-year and yearly simple averages of the SMP (SMF) (TL/MWh); periodType names the period. At most 3 years per request. Returns only the years whose 1 January is inside the range; any other range is empty. EPİAŞ names the SMP field averageMcp.",
+        "tr": "SMF çeyrek, yarıyıl ve yıl aritmetik ortalamaları (TL/MWh); periodType alanı dönemi belirtir. Tek istekte en çok 3 yıl. Yalnızca 1 Ocak'ı aralıkta olan yıllar döner; diğer aralıklarda sonuç boştur. SMF değeri averageMcp alanındadır."
+      },
+      "optional_params": [],
+      "quirks": [
+        {
+          "eptr2": "returned as sent",
+          "fields": [
+            "averageMcp"
+          ],
+          "id": "misleading_field_name",
+          "note": "averageMcp holds the average SMP (SMF), not the MCP"
+        },
+        {
+          "eptr2": "returned as sent: an empty DataFrame does not mean that there are no data",
+          "id": "empty_without_january_1",
+          "note": "returns whole calendar years, but only those whose 1 January is inside the date range: 2026-01-01 to 2026-01-31 gives all of 2026, 2026-02-01 to 2026-04-30 gives nothing (HTTP 200)"
+        }
+      ],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
+      "required_params": [
+        "start_date",
+        "end_date"
+      ],
+      "response": {
+        "other": {
+          "statistics": {
+            "desc": "Aritmetk ortalaması hesaplanmış PTF listesi",
+            "items": {
+              "fields": {
+                "average": {
+                  "type": "number"
+                },
+                "date": {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                "max": {
+                  "type": "number"
+                },
+                "min": {
+                  "type": "number"
+                },
+                "summary": {
+                  "type": "number"
+                },
+                "weightedAverage": {
+                  "type": "number"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "record": {
+          "fields": {
+            "averageMcp": {
+              "desc": "Average SMP (TL/MWh)",
+              "type": "number"
+            },
+            "date": {
+              "desc": "Aritmetk ortalaması hesaplanmış SMF listesi",
+              "format": "date-time",
+              "type": "string"
+            },
+            "period": {
+              "desc": "Aritmetik ortalamanın ait olduğu ilgili dönem bilgisi.(İlgili Gün,Ay,vb.)",
+              "format": "int64",
+              "type": "integer"
+            },
+            "periodType": {
+              "desc": "Dönem Tipi Bilgisi(Daily, Weekly, Monthly, Yearly)",
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "records": "items"
+      },
+      "title": {
+        "en": "Quarterly, Half-Year and Yearly Average SMP (SMF)",
+        "tr": "Çeyrek, Yarıyıl ve Yıl Ortalama SMF"
+      },
+      "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html"
+    },
+    "smp-avg-weekly": {
+      "call_method": "POST",
+      "call_path": "reporting-service/v1/smp-average/data/weekly",
+      "category": "Elektrik Piyasası Raporları",
+      "date_range": {
+        "checked": "2027-01-01",
+        "end": "end_date",
+        "max": {
+          "count": 3,
+          "unit": "month"
+        },
+        "start": "start_date"
+      },
+      "desc": {
+        "en": "Weekly simple average of the SMP (SMF) (TL/MWh). At most 3 months per request. Returns the weeks of every month the range touches. EPİAŞ names the SMP field averageMcp.",
+        "tr": "SMF haftalık aritmetik ortalaması (TL/MWh). Tek istekte en çok 3 ay. Aralığın değdiği ayların haftaları döner. SMF değeri averageMcp alanındadır."
+      },
+      "optional_params": [],
+      "quirks": [
+        {
+          "eptr2": "returned as sent",
+          "fields": [
+            "averageMcp"
+          ],
+          "id": "misleading_field_name",
+          "note": "averageMcp holds the average SMP (SMF), not the MCP"
+        },
+        {
+          "eptr2": "returned as sent",
+          "id": "more_than_requested",
+          "note": "returns every month the date range touches in full, also days outside the range"
+        },
+        {
+          "eptr2": "the DataFrame has the records only; postprocess=False returns both",
+          "id": "statistics_next_to_records",
+          "note": "minimum, maximum, simple and (MCP and SMP only) weighted average of the answer are in `statistics`, next to the records"
+        }
+      ],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
+      "required_params": [
+        "start_date",
+        "end_date"
+      ],
+      "response": {
+        "other": {
+          "statistics": {
+            "desc": "Aritmetk ortalaması hesaplanmış PTF listesi",
+            "items": {
+              "fields": {
+                "average": {
+                  "type": "number"
+                },
+                "date": {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                "max": {
+                  "type": "number"
+                },
+                "min": {
+                  "type": "number"
+                },
+                "summary": {
+                  "type": "number"
+                },
+                "weightedAverage": {
+                  "type": "number"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "record": {
+          "fields": {
+            "averageMcp": {
+              "desc": "Average SMP (TL/MWh)",
+              "type": "number"
+            },
+            "date": {
+              "desc": "Aritmetk ortalaması hesaplanmış SMF listesi",
+              "format": "date-time",
+              "type": "string"
+            },
+            "period": {
+              "desc": "Aritmetik ortalamanın ait olduğu ilgili dönem bilgisi.(İlgili Gün,Ay,vb.)",
+              "format": "int64",
+              "type": "integer"
+            },
+            "periodType": {
+              "desc": "Dönem Tipi Bilgisi(Daily, Weekly, Monthly, Yearly)",
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "records": "items"
+      },
+      "title": {
+        "en": "Weekly Average SMP (SMF)",
+        "tr": "Haftalık Ortalama SMF"
+      },
+      "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html"
     },
     "smp-dir": {
       "call_method": "POST",
@@ -16381,6 +18183,402 @@
       },
       "url": "https://seffaflik.epias.com.tr/electricity/electricity-markets/intraday-market-idm/idm-weighted-average-price"
     },
+    "wap-avg-daily": {
+      "call_method": "POST",
+      "call_path": "reporting-service/v1/aof-average/data/daily",
+      "category": "Elektrik Piyasası Raporları",
+      "date_range": {
+        "checked": "2027-01-01",
+        "end": "end_date",
+        "max": {
+          "count": 1,
+          "unit": "month"
+        },
+        "start": "start_date"
+      },
+      "desc": {
+        "en": "Daily simple average of the Intraday WAP (GİP AOF) (TL/MWh). At most 1 month per request. Returns every month the range touches in full.",
+        "tr": "GİP AOF günlük aritmetik ortalaması (TL/MWh). Tek istekte en çok 1 ay. Aralığın değdiği ayların tamamı döner."
+      },
+      "optional_params": [],
+      "quirks": [
+        {
+          "eptr2": "returned as sent",
+          "id": "more_than_requested",
+          "note": "returns every month the date range touches in full, also days outside the range"
+        },
+        {
+          "eptr2": "the DataFrame has the records only; postprocess=False returns both",
+          "id": "statistics_next_to_records",
+          "note": "minimum, maximum, simple and (MCP and SMP only) weighted average of the answer are in `statistics`, next to the records"
+        }
+      ],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
+      "required_params": [
+        "start_date",
+        "end_date"
+      ],
+      "response": {
+        "other": {
+          "statistics": {
+            "desc": "Listelenen AOF istatistikleri",
+            "items": {
+              "fields": {
+                "average": {
+                  "type": "number"
+                },
+                "date": {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                "max": {
+                  "type": "number"
+                },
+                "min": {
+                  "type": "number"
+                },
+                "summary": {
+                  "type": "number"
+                },
+                "weightedAverage": {
+                  "type": "number"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "record": {
+          "fields": {
+            "averageAof": {
+              "desc": "Aritmetk Ortalama AOF",
+              "type": "number"
+            },
+            "date": {
+              "desc": "İlgili tarih bilgisi",
+              "format": "date-time",
+              "type": "string"
+            },
+            "period": {
+              "desc": "Aritmetik ortalamanın ait olduğu ilgili dönem bilgisi.(İlgili Gün,Ay,vb.)",
+              "format": "int64",
+              "type": "integer"
+            },
+            "periodType": {
+              "desc": "Dönem Tipi Bilgisi(Daily, Weekly, Monthly, Yearly)",
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "records": "items"
+      },
+      "title": {
+        "en": "Daily Average Intraday WAP (GİP AOF)",
+        "tr": "Günlük Ortalama GİP AOF"
+      },
+      "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html"
+    },
+    "wap-avg-monthly": {
+      "call_method": "POST",
+      "call_path": "reporting-service/v1/aof-average/data/monthly",
+      "category": "Elektrik Piyasası Raporları",
+      "date_range": {
+        "checked": "2027-01-01",
+        "end": "end_date",
+        "max": {
+          "count": 3,
+          "unit": "month"
+        },
+        "start": "start_date"
+      },
+      "desc": {
+        "en": "Monthly simple average of the Intraday WAP (GİP AOF) (TL/MWh). At most 3 months per request.",
+        "tr": "GİP AOF aylık aritmetik ortalaması (TL/MWh). Tek istekte en çok 3 ay."
+      },
+      "optional_params": [],
+      "quirks": [
+        {
+          "eptr2": "returned as sent",
+          "id": "more_than_requested",
+          "note": "returns every month the date range touches in full, also days outside the range"
+        },
+        {
+          "eptr2": "the DataFrame has the records only; postprocess=False returns both",
+          "id": "statistics_next_to_records",
+          "note": "minimum, maximum, simple and (MCP and SMP only) weighted average of the answer are in `statistics`, next to the records"
+        }
+      ],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
+      "required_params": [
+        "start_date",
+        "end_date"
+      ],
+      "response": {
+        "other": {
+          "statistics": {
+            "desc": "Listelenen AOF istatistikleri",
+            "items": {
+              "fields": {
+                "average": {
+                  "type": "number"
+                },
+                "date": {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                "max": {
+                  "type": "number"
+                },
+                "min": {
+                  "type": "number"
+                },
+                "summary": {
+                  "type": "number"
+                },
+                "weightedAverage": {
+                  "type": "number"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "record": {
+          "fields": {
+            "averageAof": {
+              "desc": "Aritmetk Ortalama AOF",
+              "type": "number"
+            },
+            "date": {
+              "desc": "İlgili tarih bilgisi",
+              "format": "date-time",
+              "type": "string"
+            },
+            "period": {
+              "desc": "Aritmetik ortalamanın ait olduğu ilgili dönem bilgisi.(İlgili Gün,Ay,vb.)",
+              "format": "int64",
+              "type": "integer"
+            },
+            "periodType": {
+              "desc": "Dönem Tipi Bilgisi(Daily, Weekly, Monthly, Yearly)",
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "records": "items"
+      },
+      "title": {
+        "en": "Monthly Average Intraday WAP (GİP AOF)",
+        "tr": "Aylık Ortalama GİP AOF"
+      },
+      "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html"
+    },
+    "wap-avg-periods": {
+      "call_method": "POST",
+      "call_path": "reporting-service/v1/aof-average/data/default",
+      "category": "Elektrik Piyasası Raporları",
+      "date_range": {
+        "checked": "2027-01-01",
+        "end": "end_date",
+        "max": {
+          "count": 3,
+          "unit": "year"
+        },
+        "start": "start_date"
+      },
+      "desc": {
+        "en": "Quarterly, half-year and yearly simple averages of the Intraday WAP (GİP AOF) (TL/MWh); periodType names the period. At most 3 years per request.",
+        "tr": "GİP AOF çeyrek, yarıyıl ve yıl aritmetik ortalamaları (TL/MWh); periodType alanı dönemi belirtir. Tek istekte en çok 3 yıl."
+      },
+      "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
+      "required_params": [
+        "start_date",
+        "end_date"
+      ],
+      "response": {
+        "other": {
+          "statistics": {
+            "desc": "Listelenen AOF istatistikleri",
+            "items": {
+              "fields": {
+                "average": {
+                  "type": "number"
+                },
+                "date": {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                "max": {
+                  "type": "number"
+                },
+                "min": {
+                  "type": "number"
+                },
+                "summary": {
+                  "type": "number"
+                },
+                "weightedAverage": {
+                  "type": "number"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "record": {
+          "fields": {
+            "averageAof": {
+              "desc": "Aritmetk Ortalama AOF",
+              "type": "number"
+            },
+            "date": {
+              "desc": "İlgili tarih bilgisi",
+              "format": "date-time",
+              "type": "string"
+            },
+            "period": {
+              "desc": "Aritmetik ortalamanın ait olduğu ilgili dönem bilgisi.(İlgili Gün,Ay,vb.)",
+              "format": "int64",
+              "type": "integer"
+            },
+            "periodType": {
+              "desc": "Dönem Tipi Bilgisi(Daily, Weekly, Monthly, Yearly)",
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "records": "items"
+      },
+      "title": {
+        "en": "Quarterly, Half-Year and Yearly Average Intraday WAP (GİP AOF)",
+        "tr": "Çeyrek, Yarıyıl ve Yıl Ortalama GİP AOF"
+      },
+      "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html"
+    },
+    "wap-avg-weekly": {
+      "call_method": "POST",
+      "call_path": "reporting-service/v1/aof-average/data/weekly",
+      "category": "Elektrik Piyasası Raporları",
+      "date_range": {
+        "checked": "2027-01-01",
+        "end": "end_date",
+        "max": {
+          "count": 3,
+          "unit": "month"
+        },
+        "start": "start_date"
+      },
+      "desc": {
+        "en": "Weekly simple average of the Intraday WAP (GİP AOF) (TL/MWh). At most 3 months per request. Returns the weeks of every month the range touches.",
+        "tr": "GİP AOF haftalık aritmetik ortalaması (TL/MWh). Tek istekte en çok 3 ay. Aralığın değdiği ayların haftaları döner."
+      },
+      "optional_params": [],
+      "quirks": [
+        {
+          "eptr2": "returned as sent",
+          "id": "more_than_requested",
+          "note": "returns every month the date range touches in full, also days outside the range"
+        },
+        {
+          "eptr2": "the DataFrame has the records only; postprocess=False returns both",
+          "id": "statistics_next_to_records",
+          "note": "minimum, maximum, simple and (MCP and SMP only) weighted average of the answer are in `statistics`, next to the records"
+        }
+      ],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
+      "required_params": [
+        "start_date",
+        "end_date"
+      ],
+      "response": {
+        "other": {
+          "statistics": {
+            "desc": "Listelenen AOF istatistikleri",
+            "items": {
+              "fields": {
+                "average": {
+                  "type": "number"
+                },
+                "date": {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                "max": {
+                  "type": "number"
+                },
+                "min": {
+                  "type": "number"
+                },
+                "summary": {
+                  "type": "number"
+                },
+                "weightedAverage": {
+                  "type": "number"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "record": {
+          "fields": {
+            "averageAof": {
+              "desc": "Aritmetk Ortalama AOF",
+              "type": "number"
+            },
+            "date": {
+              "desc": "İlgili tarih bilgisi",
+              "format": "date-time",
+              "type": "string"
+            },
+            "period": {
+              "desc": "Aritmetik ortalamanın ait olduğu ilgili dönem bilgisi.(İlgili Gün,Ay,vb.)",
+              "format": "int64",
+              "type": "integer"
+            },
+            "periodType": {
+              "desc": "Dönem Tipi Bilgisi(Daily, Weekly, Monthly, Yearly)",
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "records": "items"
+      },
+      "title": {
+        "en": "Weekly Average Intraday WAP (GİP AOF)",
+        "tr": "Haftalık Ortalama GİP AOF"
+      },
+      "url": "https://seffaflik.epias.com.tr/reporting-service/technical/tr/index.html"
+    },
     "wind-forecast": {
       "call_method": "POST",
       "call_path": "electricity-service/v1/renewables/data/res-generation-and-forecast",
@@ -17439,7 +19637,7 @@
       "url": "https://seffaflik.epias.com.tr/electricity/electricity-transmission/zero-balance-adjustment/monthly-zero-balance-adjustment"
     }
   },
-  "eptr2_version": "1.5.0",
+  "eptr2_version": "1.5.1.dev0",
   "parameters": {
     "basin_name": {
       "label": "basinName",
