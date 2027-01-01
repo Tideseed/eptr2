@@ -231,6 +231,10 @@ _DISCONTINUED_ALTERNATIVE = {
     "bi-long": "without org_id it returns the market total",
     "bi-short": "without org_id it returns the market total",
     "dam-clearing-org-list": None,
+    "bi-euas": "bi-public-private (hourly, with EÜAŞ sales)",
+    "dams-active-fullness": "dams-active-water (Türkiye total)",
+    "dams-active-volume": "dams-active-water (Türkiye total)",
+    "dams-water-energy-provision": "dams-water-energy (Türkiye total)",
     "eligible-consumer-count-detail": "eligible-consumer-count gives the counts EPİAŞ still publishes",
     "mms": "notices published from 2026-12-31 on are on the Dâhilî Bilgi Platformu: "
     "epdbp, EPDBP().messages(...)",

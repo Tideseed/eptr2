@@ -88,7 +88,7 @@ from eptr2.calls import get_mcp, get_ptf, get_smp, get_smf
 import eptr2.calls as calls
 
 # Every public name is included in __all__
-print(len(calls.__all__))  # 238 (236 endpoints + 2 aliases)
+print(len(calls.__all__))  # 248 (246 endpoints + 2 aliases)
 
 # Get help for any wrapper
 help(calls.get_mcp)
@@ -97,12 +97,13 @@ help(calls.get_mcp)
 ## Example with Optional Parameters
 
 ```python
-from eptr2.calls import get_dam_clearing
+from eptr2.calls import get_kgup
 
 # org_id is optional and will be sent as null when omitted
-df = get_dam_clearing(
+df = get_kgup(
     start_date="2024-07-01",
     end_date="2024-07-31",
+    region="TR1",
     org_id=123,
 )
 ```

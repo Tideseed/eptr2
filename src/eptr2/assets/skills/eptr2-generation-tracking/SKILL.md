@@ -11,6 +11,7 @@ Keep the series and identifiers distinct:
 |---|---|---|
 | Real-time actuals | `rt-gen`, `get_rt_gen_bulk_range` | `pp-list` → `pp_id` / `pp_ids` |
 | Settlement actuals | `uevm` | `uevm-pp-list` → settlement `pp_id` |
+| Installed capacity | `installed-capacity` (month, source), `hydro-installed-capacity` (day, hydro plant), `storage-capacity` (month, storage technology) | `hydro-installed-capacity-pp-list`, `storage-org-list` |
 | Production plans | `kgup`, `get_kgup_bulk_range` | `gen-org` then `gen-uevcb` → `org_id`, `uevcb_id` / `uevcb_ids` |
 
 Do not use the deprecated `get_dpp_bulk_range` name for plans: it is a compatibility alias for actual generation. Verify entity names across namespaces before joining plant datasets.

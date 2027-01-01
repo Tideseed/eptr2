@@ -597,6 +597,14 @@ class EPTR2:
         if archive_ctx is not None and discontinued is None:
             self._archive_store(archive_ctx, res)
 
+        ## HTTP 204: EPİAŞ has nothing to return yet
+        if getattr(res, "status", 200) == 204:
+            if kwargs.get("postprocess", self.postprocess):
+                import pandas as pd
+
+                return pd.DataFrame()
+            return {}
+
         return self._finish_response(json.loads(res.data.decode("utf-8")), key, kwargs)
 
     def _archive_context(
@@ -916,7 +924,7 @@ def transparency_call(
             attempt += 1
             continue
 
-        if res.status in [200, 201]:
+        if res.status in [200, 201, 204]:
             content_type = (res.headers or {}).get("Content-Type", "") if hasattr(res, "headers") else ""
             if isinstance(content_type, str) and content_type.startswith("text/html"):
                 raise Exception(

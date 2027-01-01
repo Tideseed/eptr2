@@ -6,6 +6,7 @@ from eptr2.main import EPTR2
 __all__ = [
     "get_bi_euas",
     "get_bi_long",
+    "get_bi_public_private",
     "get_bi_short",
 ]
 
@@ -23,7 +24,8 @@ def get_bi_euas(start_date: str, end_date: str, eptr: EPTR2 | None = None, **kwa
     Reference: https://seffaflik.epias.com.tr/electricity/electricity-markets/bilateral-contracts/amount-of-bilateral-contracts-of-euas-authorized-retailers
 
     Note:
-        EPİAŞ removed 'bi-euas' from the Transparency Platform on 2027-01-01 (HTTP 404).
+        EPİAŞ removed 'bi-euas' from the Transparency Platform on 2027-01-01 (HTTP 404). Instead: bi-public-
+        private (hourly, with EÜAŞ sales).
     """
     if eptr is None:
         eptr = EPTR2()
@@ -50,6 +52,24 @@ def get_bi_long(start_date: str, end_date: str, org_id: str | int | None = None,
     if eptr is None:
         eptr = EPTR2()
     return eptr.call("bi-long", start_date=start_date, end_date=end_date, org_id=org_id, **kwargs)
+
+
+def get_bi_public_private(start_date: str, end_date: str, eptr: EPTR2 | None = None, **kwargs):
+    """Public and Private Bilateral Contract Quantities / Kamu-Özel İkili Anlaşma Miktarı Raporu
+
+    Category: İA
+
+    EN (Public and Private Bilateral Contract Quantities):
+        Hourly bilateral contract quantities (MWh): total, private, EÜAŞ sales and other public.
+
+    TR (Kamu-Özel İkili Anlaşma Miktarı Raporu):
+        Saatlik ikili anlaşma miktarları (MWh): toplam, özel, EÜAŞ satış ve diğer kamu.
+
+    Reference: https://seffaflik.epias.com.tr/electricity-service/technical/tr/index.html
+    """
+    if eptr is None:
+        eptr = EPTR2()
+    return eptr.call("bi-public-private", start_date=start_date, end_date=end_date, **kwargs)
 
 
 def get_bi_short(start_date: str, end_date: str, org_id: str | int | None = None, eptr: EPTR2 | None = None, **kwargs):

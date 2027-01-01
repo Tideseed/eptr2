@@ -16,7 +16,7 @@
 >
 > The 5 % ceiling surcharge applies from 2027-01-01 only when PTF (MCP) is at its ceiling. 1.4.5 also applies it when SMF (SMP) is at 6,000 TL/MWh, so negative imbalance prices it calculates for those hours are 5 % too high when PTF is below 7,500. Earlier versions do not know the 2027 price ceilings at all. · 🇹🇷 [Türkçe](#türkçe)
 
-`eptr2` (**EP**IAS **Tr**ansparency **2**.0) is a Python client for the [EPIAS Transparency Platform v2.0](https://seffaflik.epias.com.tr/home) API, covering **236 services** of the Turkish electricity and natural gas markets — prices (PTF/SMF), consumption, generation, production plans, market operations and imbalance costs.
+`eptr2` (**EP**IAS **Tr**ansparency **2**.0) is a Python client for the [EPIAS Transparency Platform v2.0](https://seffaflik.epias.com.tr/home) API, covering **246 services** of the Turkish electricity and natural gas markets — prices (PTF/SMF), consumption, generation, production plans, market operations and imbalance costs.
 
 eptr2 powers many energy professionals' infrastructure, including [Robokami P1](https://p1.robokami.com).
 
@@ -73,7 +73,7 @@ eptr2 call mcp --start-date 2026-07-01 --end-date 2026-07-01 --format csv
 
 ## Usage
 
-### One call pattern for all 236 services
+### One call pattern for all 246 services
 
 Every service is reached with the same `call` method and an endpoint key:
 
@@ -92,7 +92,7 @@ Turkish aliases work too: `ptf` → `mcp`, `smf` → `smp`.
 You do **not** need credentials to explore the API:
 
 ```bash
-eptr2 list                     # all 236 keys grouped by category
+eptr2 list                     # all 246 keys grouped by category
 eptr2 search dengesizlik       # keyword search, Turkish or English
 eptr2 describe mcp             # parameters, method, path, description
 ```
@@ -121,11 +121,10 @@ Ready-made combinations of several calls, cleaned and merged:
 from eptr2.composite import (
     get_hourly_price_and_cost_data,        # MCP + SMP + WAP + imbalance/KUPST costs
     get_hourly_consumption_and_forecast_data,
-    get_dabi_idm_data,                     # day-ahead + bilateral + intraday volumes
+    get_dabi_idm_data,                     # day-ahead + bilateral + intraday volumes (whole market)
     get_bpm_range,                         # balancing market (YAL/YAT) with SMP
     get_kgup_bulk_range,                   # bulk production PLANS (by UEVCB id)
     get_rt_gen_bulk_range,                 # bulk REALIZED generation (by powerplant id)
-    get_org_estimated_activity,            # company DA/IDM activity, net positions (+ estimated PnL)
 )
 
 df = get_hourly_price_and_cost_data(
@@ -180,7 +179,9 @@ An experimental local SQLite archive is available with `EPTR2(archive=True)` or 
 
 **Data EPİAŞ stopped serving on 2027-01-01.** EPİAŞ removed 28 calls (`mms`, outages, dams and others) and ignores `org_id` in `dam-clearing`, `idm-qty`, `bi-long` and `bi-short`: it returns the whole market's figures instead, also for past dates. eptr2 1.5.0 stops these requests with `eptr2.TransparencyDiscontinuedError`; `allow_discontinued=True` (per call or client) or `EPTR2_ALLOW_DISCONTINUED=1` sends them anyway. Responses the local archive kept before that day are still returned. **Earlier eptr2 versions return the market totals without an error.**
 
-**Dâhilî Bilgi Platformu (experimental).** Outage, maintenance and other inside-information notices move to EPİAŞ's Dâhilî Bilgi Platformu on 2027-01-01. The `epdbp` package, installed with eptr2, reads them with the same credentials: `from epdbp import EPDBP; EPDBP().messages("2026-12-31", "2027-01-31")`, with filters for organization, event type, unavailability type, fuel and status. The service is live since 2026-12-31 and holds notices published from that day on. See the [Dâhilî Bilgi Platformu](https://tideseed.github.io/eptr2/latest/user-guide/dbp/) guide.
+**New services.** EPİAŞ also added services, available from eptr2 1.5.0: the daily consumption plan (`kgtp`), public and private bilateral quantities (`bi-public-private`), installed capacity (`installed-capacity`, `hydro-installed-capacity`), electricity storage (`storage-capacity`), water in dams for Türkiye (`dams-active-water`, `dams-water-energy`) and domestic gas consumption (`ng-domestic-consumption`).
+
+**Dâhilî Bilgi Platformu (experimental).** Outage, maintenance and other inside-information notices moved to EPİAŞ's Dâhilî Bilgi Platformu on 2027-01-01. The `epdbp` package, installed with eptr2, reads them with the same credentials: `from epdbp import EPDBP; EPDBP().messages("2026-12-31", "2027-01-31")`, with filters for organization, event type, unavailability type, fuel and status. The service is live since 2026-12-31 and holds notices published from that day on. See the [Dâhilî Bilgi Platformu](https://tideseed.github.io/eptr2/latest/user-guide/dbp/) guide.
 
 `strict_params` matters more than it looks: an unknown parameter is dropped from the request, so a misspelled filter (`ppID` instead of `pp_id`) silently turns a filtered query into an unfiltered one. By default eptr2 warns and names the correct parameter; `strict_params=True` makes it an error.
 
@@ -208,7 +209,7 @@ Paste the printed snippet into your client's MCP configuration, fill in your cre
 Point the agent at **[AGENTS.md](AGENTS.md)**, the canonical agent guide (VS Code and Claude Code read it automatically inside this repo). Away from the repo, the agent can learn the whole API on its own, without credentials:
 
 ```bash
-eptr2 schema --stdout        # machine-readable description of all 236 endpoints
+eptr2 schema --stdout        # machine-readable description of all 246 endpoints
 eptr2 describe rt-gen        # exact parameters for one endpoint
 eptr2 search üretim          # find endpoints by keyword
 ```
@@ -251,7 +252,7 @@ Steps and a minimal JavaScript client: [Build a client in another language](http
 
 | Topic | Documentation |
 |-------|---------------|
-| All 236 API calls, categories and parameters | [Available API Calls](https://tideseed.github.io/eptr2/latest/user-guide/api-calls/) |
+| All 246 API calls, categories and parameters | [Available API Calls](https://tideseed.github.io/eptr2/latest/user-guide/api-calls/) |
 | Typed `get_*` wrapper functions (`eptr2.calls`) | [Convenience Wrappers](https://tideseed.github.io/eptr2/latest/user-guide/convenience-wrappers/) |
 | Aliases, bulk calls, DataFrames | [Basic Usage](https://tideseed.github.io/eptr2/latest/user-guide/basic-usage/) · [DataFrames](https://tideseed.github.io/eptr2/latest/user-guide/dataframes/) |
 | Composite functions | [Composite Functions](https://tideseed.github.io/eptr2/latest/user-guide/composite-functions/) |
@@ -281,7 +282,7 @@ Pin a released version with `eptr2==1.3.8` if you need to stay off dev builds.
 >
 > %5'lik azami fiyat ilavesi 1 Ocak 2027'den itibaren yalnızca PTF azami fiyat limitindeyken uygulanır. 1.4.5 bunu SMF 6.000 TL/MWh iken de uygular; bu nedenle PTF 7.500'ün altındayken o saatler için hesapladığı negatif dengesizlik fiyatı %5 fazla çıkar. Daha eski sürümler 2027 azami fiyat limitlerini hiç bilmez.
 
-`eptr2` (**EP**İAŞ **Tr**ansparency **2**.0), [EPİAŞ Şeffaflık Platformu 2.0](https://seffaflik.epias.com.tr/home) API'si üzerine geliştirilmiş bir Python paketidir. Türkiye elektrik ve doğal gaz piyasalarına ait **236 veri servisine** tek bir yapıyla erişim sağlar: PTF/SMF fiyatları, tüketim, üretim, üretim planları (KGÜP/KUDÜP), piyasa işlemleri (GÖP, GİP, DGP, İA) ve dengesizlik maliyetleri.
+`eptr2` (**EP**İAŞ **Tr**ansparency **2**.0), [EPİAŞ Şeffaflık Platformu 2.0](https://seffaflik.epias.com.tr/home) API'si üzerine geliştirilmiş bir Python paketidir. Türkiye elektrik ve doğal gaz piyasalarına ait **246 veri servisine** tek bir yapıyla erişim sağlar: PTF/SMF fiyatları, tüketim, üretim, üretim planları (KGÜP/KUDÜP), piyasa işlemleri (GÖP, GİP, DGP, İA) ve dengesizlik maliyetleri.
 
 eptr2, [Robokami P1](https://p1.robokami.com) dahil pek çok enerji profesyonelinin altyapısına güç veriyor.
 
@@ -335,7 +336,7 @@ eptr.call("mcp-smp-imb", start_date="2026-07-01", end_date="2026-07-01")  # Deng
 Hangi servisin ne olduğunu **kimlik bilgisi gerekmeden** keşfedebilirsiniz:
 
 ```bash
-eptr2 list                 # 236 servisin tamamı, kategorilere göre
+eptr2 list                 # 246 servisin tamamı, kategorilere göre
 eptr2 search dengesizlik   # Türkçe veya İngilizce anahtar kelime araması
 eptr2 describe uevm        # parametreler, yöntem, açıklama
 ```
@@ -383,7 +384,7 @@ calculate_unit_price_and_costs_by_contract(
 - **MCP sunucusu** — VS Code, Claude, Cursor gibi istemcilere 20 araç kazandırır. Yapılandırma çıktısı için: `eptr2 mcp-config --client vscode`
 - **Ajan becerileri (skills)** — fiyat analizi, tüketim, üretim, dengesizlik maliyetleri, piyasa işlemleri, API keşfi ve başka dillerde istemci yazımı için 8 hazır beceri: `eptr2 install-skills`
 - **[AGENTS.md](AGENTS.md)** — kod yazan ajanlar için başvuru rehberi
-- **Makine tarafından okunabilir şema** — 236 servisin tamamı parametreleriyle: `eptr2 schema --stdout`
+- **Makine tarafından okunabilir şema** — 246 servisin tamamı parametreleriyle: `eptr2 schema --stdout`
 
 Böylece bir yapay zeka asistanına doğrudan "geçen ayın PTF ortalamasını hesapla" ya da "rüzgar santralim için dengesizlik maliyetini çıkar" diyebilir, ajanın sizin için doğru çağrıları yazmasını sağlayabilirsiniz.
 
@@ -395,14 +396,16 @@ Rust için hazır bir istemci var: [crates.io'da `eptr2`](https://crates.io/crat
 
 EPİAŞ 1 Ocak 2027'de 28 servisi kaldırdı (`mms`, kesintiler, barajlar ve diğerleri). `dam-clearing`, `idm-qty`, `bi-long` ve `bi-short` çağrılarında ise `org_id` artık dikkate alınmıyor: geçmiş tarihler dâhil tüm piyasanın değerleri dönüyor. eptr2 1.5.0 bu istekleri `eptr2.TransparencyDiscontinuedError` ile durdurur; `allow_discontinued=True` ya da `EPTR2_ALLOW_DISCONTINUED=1` ile yine de gönderilebilir. Yerel arşivde o günden önce saklanan yanıtlar kullanılmaya devam eder. **Önceki eptr2 sürümleri piyasa toplamını hata vermeden döndürür.**
 
-İhtiyacınız olan verileri bu tarihten önce yedekleyin. Deneysel yerel arşiv (varsayılan olarak kapalı) çekilen ve kesinleşmiş yanıtları bir SQLite dosyasında saklar; bir tarih aralığını aylık ya da günlük isteklerle doldurmak için:
+EPİAŞ yeni servisler de ekledi; eptr2 1.5.0 ile kullanılabilir: günlük tüketim planı (`kgtp`), kamu ve özel ikili anlaşma miktarları (`bi-public-private`), kurulu güç (`installed-capacity`, `hydro-installed-capacity`), elektrik depolama (`storage-capacity`), Türkiye toplamı baraj suyu (`dams-active-water`, `dams-water-energy`) ve yurt içi doğal gaz tüketimi (`ng-domestic-consumption`).
+
+Deneysel yerel arşiv (varsayılan olarak kapalı) çekilen ve kesinleşmiş yanıtları bir SQLite dosyasında saklar; bir tarih aralığını aylık ya da günlük isteklerle doldurmak için:
 
 ```bash
-eptr2 archive fill idm-qty --start-date 2025-01-01 --end-date 2026-11-30 -p org_id=123
+eptr2 archive fill kgup --start-date 2025-01-01 --end-date 2026-11-30 -p org_id=123
 eptr2 archive info
 ```
 
-Arıza, bakım ve diğer dâhilî bilgi bildirimleri 1 Ocak 2027'de Dâhilî Bilgi Platformu'na taşınıyor. eptr2 ile birlikte kurulan deneysel `epdbp` paketi bunları aynı kullanıcı bilgileriyle okur: `from epdbp import EPDBP; EPDBP().messages("2026-12-31", "2027-01-31")` (organizasyon, olay türü, kesinti türü, yakıt ve durum filtreleriyle). Servis 31 Aralık 2026'da açıldı ve o günden itibaren yayımlanan bildirimleri içerir.
+Arıza, bakım ve diğer dâhilî bilgi bildirimleri 1 Ocak 2027'de Dâhilî Bilgi Platformu'na taşındı. eptr2 ile birlikte kurulan deneysel `epdbp` paketi bunları aynı kullanıcı bilgileriyle okur: `from epdbp import EPDBP; EPDBP().messages("2026-12-31", "2027-01-31")` (organizasyon, olay türü, kesinti türü, yakıt ve durum filtreleriyle). Servis 31 Aralık 2026'da açıldı ve o günden itibaren yayımlanan bildirimleri içerir.
 
 ### Dokümantasyon
 

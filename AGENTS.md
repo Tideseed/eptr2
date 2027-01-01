@@ -2,7 +2,7 @@
 
 This document is the canonical quick reference for AI agents and assistants working with the eptr2 library. It is provider-agnostic: everything here works with any agent runtime (MCP clients, shell-driven agents, SKILL.md-compatible assistants).
 
-eptr2 is a Python client for Turkish electricity and natural gas market data from the EPIAS Transparency Platform v2.0, with 236 API endpoints.
+eptr2 is a Python client for Turkish electricity and natural gas market data from the EPIAS Transparency Platform v2.0, with 246 API endpoints.
 
 ## How to Learn This Library (Recommended Path)
 
@@ -95,7 +95,7 @@ answered without network or login. Rows do not expire.
 
 ```python
 from eptr2.archive import fill_archive, archive_info
-fill_archive("idm-qty", "2025-01-01", "2026-11-30", eptr=eptr, org_id=123)
+fill_archive("kgup", "2025-01-01", "2026-11-30", eptr=eptr, org_id=123)
 archive_info()   # per call key: rows, first/last archived end date, empty_checked
 ```
 
@@ -136,7 +136,7 @@ Guide: `docs/user-guide/dbp.md`.
 The `eptr2` CLI is designed for shell-driven agents: data goes to stdout, diagnostics to stderr, nonzero exit codes on error.
 
 ```bash
-eptr2 list                          # All 236 call keys, grouped by category
+eptr2 list                          # All 246 call keys, grouped by category
 eptr2 list --category GÖP           # One category
 eptr2 categories                    # Categories with endpoint counts
 eptr2 search imbalance              # Keyword search (English and Turkish)
@@ -150,7 +150,7 @@ eptr2 install-skills                # Install bundled agent skills
 eptr2 mcp-config --client vscode    # Print MCP client config snippet
 eptr2 mcp-server                    # Run the MCP server (stdio)
 eptr2 call mcp ... --archive        # Use the local archive (experimental)
-eptr2 archive fill idm-qty --start-date 2025-01-01 --end-date 2026-11-30 -p org_id=123
+eptr2 archive fill kgup --start-date 2025-01-01 --end-date 2026-11-30 -p org_id=123
 eptr2 archive info                  # Archived rows and date ranges per call key
 eptr2 archive clear --call-key KEY  # Delete rows (or --all)
 ```
@@ -191,7 +191,7 @@ eptr2 install-plugin --dest ~/.your-agent/plugins/eptr2
 
 ## Machine-Readable API Schema
 
-`eptr2_api_schema.json` (repo root; also shipped in the package under `eptr2/assets/`) describes all 236 endpoints — categories, bilingual titles/descriptions, HTTP method, path, required and optional parameters — plus composite functions and cost utilities. It is generated from the library's own metadata with `eptr2 schema`, and checked for freshness against the code in tests.
+`eptr2_api_schema.json` (repo root; also shipped in the package under `eptr2/assets/`) describes all 246 endpoints — categories, bilingual titles/descriptions, HTTP method, path, required and optional parameters — plus composite functions and cost utilities. It is generated from the library's own metadata with `eptr2 schema`, and checked for freshness against the code in tests.
 
 From format 2.1 the schema also says how to send each request, for clients in other languages: `api` (base URLs, TGT
 login, headers, date format sent), `parameters` (EPİAŞ field name, type, default, enum per eptr2 parameter) and, per
@@ -226,7 +226,8 @@ from eptr2.agentic import build_schema, list_calls, search_calls, describe_call
 - `load-plan`: Demand forecast (load plan)
 
 ### Market Data
-- `dpp` or `kgup`: Daily production plan
+- `kgup`: Daily production plan
+- `kgtp`: Daily consumption plan
 - `uevm`: Settlement-based actual generation (Uzlaştırmaya Esas Veriş Miktarı)
 - `pp-list`: Power plant list (for plant-level calls)
 
@@ -238,11 +239,11 @@ These combine multiple API calls for convenience:
 from eptr2.composite import (
     get_hourly_consumption_and_forecast_data,
     get_hourly_price_and_cost_data,
-    get_dabi_idm_data,     # one organization's positions: DAM + bilateral + intraday (nets = purchases; net_sales)
+    get_dabi_idm_data,     # DAM + bilateral + intraday volumes, whole market (org_id: stopped since 2027-01-01)
     get_bpm_range,         # Balancing market (YAL/YAT + SMP)
     get_kgup_bulk_range,   # Bulk per-plant production PLANS (KGÜP, by UEVCB id)
     get_rt_gen_bulk_range, # Bulk per-plant REALIZED generation (by powerplant id)
-    get_org_estimated_activity,  # Org DA open/IDM close, day trade, dabi_net / dabi_idm_net (include_pnl=True: estimated PnL)
+    get_org_estimated_activity,  # Stopped since 2027-01-01 (needs org_id data), except for archived requests
     get_idm_contract_stats,      # Market-wide GİP WAP, MAD (TL/MWh) and TAD (TL) per contract; cached in CSV files by default
 )
 
@@ -262,6 +263,21 @@ swapped the columns itself (`clearingQuantityAsk` → buy) double-swaps silently
 (raw labels in every version) or `get_dabi_idm_data`, or pin `eptr2<1.4.1`, and do not mix tables stored before and after.
 
 Note: composite functions take `start_date`/`end_date` first and the client as the `eptr` keyword argument.
+
+## New Services Since 2027-01-01
+
+| Call | Data |
+|---|---|
+| `kgtp` | Hourly consumption plan (KGTP, MWh), market total or by `org_id` / `uevcb_id`; data from May 2025, null for hours not published yet |
+| `bi-public-private` | Hourly bilateral quantities: total, private, EÜAŞ sales, other public (replaces `bi-euas`) |
+| `installed-capacity` | Monthly installed capacity by source |
+| `hydro-installed-capacity`, `hydro-installed-capacity-pp-list` | Daily operating capacity per hydroelectric plant, and the plants for its filters |
+| `storage-capacity`, `storage-org-list` | Monthly electricity storage power and capacity by technology, and the organizations |
+| `dams-active-water`, `dams-water-energy` | Latest active water and its energy equivalent, Türkiye total; no parameters |
+| `ng-domestic-consumption` | Domestic natural gas consumption (Sm³) |
+
+On 2027-01-01 `dams-active-water`, `dams-water-energy` and `ng-domestic-consumption` had no data yet: they return an
+empty DataFrame.
 
 ## Data EPİAŞ Stopped Serving on 2027-01-01
 
@@ -400,7 +416,7 @@ except Exception as e:
 
 ## Key Features
 
-- 236 API endpoints for Turkish electricity and natural gas markets
+- 246 API endpoints for Turkish electricity and natural gas markets
 - Automatic TGT (Ticket Granting Ticket) management
 - Credential management via .env files
 - Composite functions for common data analysis
@@ -424,6 +440,7 @@ Since eptr2 is about the Turkish electricity market, many terms are abbreviated 
 - KGÜP: Daily Production Plan (Kesinleşmiş Günlük Üretim Planı)
 - UEÇM: Settlement Actual Demand (Uzlaştırmaya Esas Çekiş Miktarı)
 - UEVM: Settlement Actual Generation (Uzlaştırmaya Esas Veriş Miktarı)
+- KGTP: Daily Consumption Plan (Kesinleşmiş Günlük Tüketim Planı)
 - KÜPST: Deviation Cost from Production Plan (Kesinleşmiş Üretim Planından Sapma Tutarı)
 - KUDÜP: Settlement Production Plan (Kesinleşmiş Uzlaştırma Dönemi Üretim Planı)
 - AOF: Weighted Average Price (Ağırlıklı Ortalama Fiyat)

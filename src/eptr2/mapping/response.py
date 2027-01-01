@@ -70,6 +70,21 @@ QUIRKS: dict[str, list[dict]] = {
             "eptr2": "returned as sent; drop_duplicates=True removes identical rows",
         }
     ],
+    "kgtp": [
+        {
+            "id": "null_without_data",
+            "fields": ["kgtp"],
+            "note": "hours before May 2025 and hours that are not published yet are rows with a null value",
+            "eptr2": "returned as sent",
+        }
+    ],
+    "storage-capacity": [
+        {
+            "id": "misleading_path",
+            "note": "the path says hydroelectric, but the rows are storage units by technology (e.g. LFP)",
+            "eptr2": "returned as sent",
+        }
+    ],
     "kudup": [
         {
             "id": "zero_before_publication",

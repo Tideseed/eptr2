@@ -24,7 +24,7 @@ patterns.
 
 ```python
 import eptr2.calls as calls
-print(len(calls.__all__))   # 238 (236 endpoints + 2 aliases)
+print(len(calls.__all__))   # 248 (246 endpoints + 2 aliases)
 ```
 
 The wrappers are auto-generated from
@@ -52,13 +52,13 @@ Functions are grouped by market category into per-module files under
 | `bilateral` | Bilateral contracts (İA) |
 | `imbalance` | Imbalance volumes & prices |
 | `consumption` | Demand forecasts, real-time consumption, UEÇM |
-| `generation` | Real-time generation, UEVM, plant production |
+| `generation` | Real-time generation, UEVM, plant production, production and consumption plans, installed capacity, storage |
 | `renewables` | YEK-DEM and renewable-specific endpoints |
 | `transmission` | Cross-border flows, ATC, IDP |
-| `dams` | Hydro reservoirs and dam metering |
+| `dams` | Water in dams (Türkiye total); the calls per dam stopped on 2027-01-01 |
 | `ancillary` | Ancillary services (PFK/SFK) |
 | `vep` | Pre-financial market settlement (VEP / PFM) |
-| `mms` | Market message system |
+| `mms` | Market message system (most of it stopped on 2027-01-01; see [epdbp](../user-guide/dbp.md)) |
 | `reporting` | Reporting-service endpoints |
 | `retroactive` | Retroactive adjustments |
 | `yek_g` | YEK-G certificates |
@@ -78,6 +78,6 @@ from eptr2.calls import (
     get_load_plan,
     get_dam_clearing,
     get_uevm,
-    # ... 236 in total
+    # ... 246 in total
 )
 ```

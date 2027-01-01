@@ -28,6 +28,11 @@ def postprocess_direct_dict_to_df(res, **kwargs):
     return pd.DataFrame(res)
 
 
+def postprocess_single_record_to_df(res, **kwargs):
+    """A body that is one record (EPİAŞ sends the latest value only) as a one-row DataFrame."""
+    return pd.DataFrame([res] if res else [])
+
+
 def postprocess_mcp_status(res, **kwargs):
     return res["body"]["content"]["completed"]
 

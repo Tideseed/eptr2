@@ -108,11 +108,11 @@ Some endpoints require organization IDs:
 
 ```python
 # Get organization list first
-orgs = eptr.call("organizations")
+orgs = eptr.call("market-participants")
 
 # Then query for specific organization
 df = eptr.call(
-    "bilateral-contracts-org",
+    "kgup",
     start_date="2024-07-29",
     end_date="2024-07-29",
     org_id=123  # Organization ID
@@ -125,7 +125,7 @@ For plant-level data:
 
 ```python
 # Get power plant list
-plants = eptr.call("dpp-pp-list")
+plants = eptr.call("pp-list")
 
 # Query for specific plant
 df = eptr.call(

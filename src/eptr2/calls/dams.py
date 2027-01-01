@@ -8,11 +8,13 @@ __all__ = [
     "get_dam_list",
     "get_dams_active_fullness",
     "get_dams_active_volume",
+    "get_dams_active_water",
     "get_dams_daily_level",
     "get_dams_daily_volume",
     "get_dams_info",
     "get_dams_level_minmax",
     "get_dams_volume_minmax",
+    "get_dams_water_energy",
     "get_dams_water_energy_provision",
 ]
 
@@ -73,6 +75,7 @@ def get_dams_active_fullness(basin_name: str | None = None, dam_name: str | None
 
     Note:
         EPİAŞ removed 'dams-active-fullness' from the Transparency Platform on 2027-01-01 (HTTP 404).
+        Instead: dams-active-water (Türkiye total).
     """
     if eptr is None:
         eptr = EPTR2()
@@ -93,11 +96,30 @@ def get_dams_active_volume(basin_name: str | None = None, dam_name: str | None =
     Reference: https://seffaflik.epias.com.tr/electricity/dams/active-volume
 
     Note:
-        EPİAŞ removed 'dams-active-volume' from the Transparency Platform on 2027-01-01 (HTTP 404).
+        EPİAŞ removed 'dams-active-volume' from the Transparency Platform on 2027-01-01 (HTTP 404). Instead:
+        dams-active-water (Türkiye total).
     """
     if eptr is None:
         eptr = EPTR2()
     return eptr.call("dams-active-volume", basin_name=basin_name, dam_name=dam_name, **kwargs)
+
+
+def get_dams_active_water(eptr: EPTR2 | None = None, **kwargs):
+    """Active Occupancy Rate and Active Water Amount (Türkiye) / Aktif Doluluk Oranı ve Aktif Su Miktarı (Türkiye)
+
+    Category: Barajlar
+
+    EN (Active Occupancy Rate and Active Water Amount (Türkiye)):
+        Active occupancy rate and active water amount of Türkiye's dams in total for the latest date (source DSİ). Empty while EPİAŞ has no data.
+
+    TR (Aktif Doluluk Oranı ve Aktif Su Miktarı (Türkiye)):
+        Türkiye toplamı için en son tarihe ait aktif doluluk oranı ve aktif su miktarı (kaynak DSİ). Veri yoksa sonuç boştur.
+
+    Reference: https://seffaflik.epias.com.tr/electricity-service/technical/tr/index.html
+    """
+    if eptr is None:
+        eptr = EPTR2()
+    return eptr.call("dams-active-water", **kwargs)
 
 
 def get_dams_daily_level(basin_name: str | None = None, dam_name: str | None = None, eptr: EPTR2 | None = None, **kwargs):
@@ -205,6 +227,24 @@ def get_dams_volume_minmax(basin_name: str | None = None, dam_name: str | None =
     return eptr.call("dams-volume-minmax", basin_name=basin_name, dam_name=dam_name, **kwargs)
 
 
+def get_dams_water_energy(eptr: EPTR2 | None = None, **kwargs):
+    """Energy Equivalent of Water (Türkiye) / Suyun Enerji Karşılığı (Türkiye)
+
+    Category: Barajlar
+
+    EN (Energy Equivalent of Water (Türkiye)):
+        Energy equivalent of the water in Türkiye's dams in total for the latest date (source DSİ). Empty while EPİAŞ has no data.
+
+    TR (Suyun Enerji Karşılığı (Türkiye)):
+        Türkiye toplamı için en son tarihe ait suyun enerji karşılığı (kaynak DSİ). Veri yoksa sonuç boştur.
+
+    Reference: https://seffaflik.epias.com.tr/electricity-service/technical/tr/index.html
+    """
+    if eptr is None:
+        eptr = EPTR2()
+    return eptr.call("dams-water-energy", **kwargs)
+
+
 def get_dams_water_energy_provision(basin_name: str | None = None, dam_name: str | None = None, eptr: EPTR2 | None = None, **kwargs):
     """Water Energy Provision / Suyun Enerji Karşılığı
 
@@ -220,6 +260,7 @@ def get_dams_water_energy_provision(basin_name: str | None = None, dam_name: str
 
     Note:
         EPİAŞ removed 'dams-water-energy-provision' from the Transparency Platform on 2027-01-01 (HTTP 404).
+        Instead: dams-water-energy (Türkiye total).
     """
     if eptr is None:
         eptr = EPTR2()

@@ -17,7 +17,12 @@ earlier return them as if they were the organization's.
   does not store forced ones. `fill_archive` stops at the first missing one.
 
 ### Added
-- `describe_call`, the CLI, the MCP server and the schema show a `discontinued` entry for these calls.
+- Ten calls for services EPİAŞ added on 2027-01-01 (246 in total): `kgtp` (daily consumption plan, KGTP, from May 2025),
+  `bi-public-private` (replaces `bi-euas`), `installed-capacity`, `hydro-installed-capacity` and its plant list
+  `hydro-installed-capacity-pp-list`, `storage-capacity` and `storage-org-list` (electricity storage),
+  `dams-active-water`, `dams-water-energy` (Türkiye totals) and `ng-domestic-consumption`. The last three had no data
+  yet on that day.
+- `describe_call`, the CLI, the MCP server and the schema show a `discontinued` entry for the calls that stopped.
 
 ### Fixed
 - From 2027-01-01 the ceiling surcharge (x1.05 on the negative imbalance price) applies only when PTF is at its ceiling
@@ -27,6 +32,11 @@ earlier return them as if they were the organization's.
   up to 2026-12-31 (one ceiling, either price triggers it) are not affected.
 
 ### Changed
+- An answer without content (HTTP 204) gives an empty DataFrame, or `{}` with `postprocess=False`, instead of an error.
+- `get_all_important_ids` leaves out `dam_clearing_org_list` with a logged warning, because EPİAŞ removed that list.
+- EPİAŞ no longer returns the figures of consumers who do not use their eligible consumer right in
+  `eligible-consumer-count` and `eligible-consumer-quantity`.
+- Documentation examples with call keys and functions that do not exist are corrected.
 - `epdbp`: EPİAŞ opened the Dâhilî Bilgi Platformu on 2026-12-31. `EPDBP()` works on the production service with the
   usual login (it already did in 1.4.3 to 1.4.5); the documentation, the epdbp schema and the connection error no longer
   point to the test environment. The platform holds notices published from 2026-12-31 on.

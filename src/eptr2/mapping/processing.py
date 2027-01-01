@@ -3,6 +3,7 @@ from eptr2.processing.postprocess.items import (
     postprocess_mcp_status,
     postprocess_direct_dict,
     postprocess_direct_dict_to_df,
+    postprocess_single_record_to_df,
     postprocess_ren_capacity_dict_to_df,
     postprocess_idm_qty,
 )
@@ -54,6 +55,14 @@ def get_postprocess_function(key):
         "kgup-v1",
         "kudup",
         "eak",
+        "kgtp",
+        "installed-capacity",
+        "hydro-installed-capacity",
+        "hydro-installed-capacity-pp-list",
+        "storage-capacity",
+        "storage-org-list",
+        "bi-public-private",
+        "ng-domestic-consumption",
         "gen-org",
         "gen-uevcb",
         "rt-gen",
@@ -231,6 +240,9 @@ def get_postprocess_function(key):
 
     elif key in ["interim-mcp-status"]:
         return postprocess_mcp_status
+
+    elif key in ["dams-active-water", "dams-water-energy"]:
+        return postprocess_single_record_to_df
 
     elif key in [
         "date-init",

@@ -1,6 +1,6 @@
 # Available API Calls
 
-eptr2 provides access to 236 API endpoints for Turkish electricity market data. This page lists the most commonly used calls organized by category.
+eptr2 provides access to 246 API endpoints for Turkish electricity market data. This page lists the most commonly used calls organized by category.
 
 !!! tip "Prefer typed wrappers?"
     Every endpoint listed below is also available as a typed top-level function
@@ -17,7 +17,7 @@ eptr2 provides access to 236 API endpoints for Turkish electricity market data. 
 | `mcp` | `ptf` | Market Clearing Price (Piyasa Takas Fiyatı) |
 | `smp` | `smf` | System Marginal Price (Sistem Marjinal Fiyatı) |
 | `mcp-smp-imb` | - | Positive and negative imbalance prices |
-| `wap` | `aof` | Weighted Average Price (Ağırlıklı Ortalama Fiyat) |
+| `wap` | - | Weighted Average Price (Ağırlıklı Ortalama Fiyat) |
 
 ```python
 # Market Clearing Price
@@ -34,7 +34,7 @@ imbalance = eptr.call("mcp-smp-imb", start_date="2024-07-29", end_date="2024-07-
 
 | Call Key | Description |
 |----------|-------------|
-| `idm-wap` | Intraday market weighted average price |
+| `wap` | Intraday market weighted average price |
 | `idm-volume` | Intraday market volume |
 | `idm-summary` | Intraday market summary |
 
@@ -45,6 +45,7 @@ imbalance = eptr.call("mcp-smp-imb", start_date="2024-07-29", end_date="2024-07-
 | `rt-cons` | - | Real-time electricity consumption |
 | `uecm` | - | Settlement consumption (Uzlaştırmaya Esas Çekiş Miktarı) |
 | `load-plan` | - | Demand forecast |
+| `kgtp` | - | Daily consumption plan (Kesinleşmiş Günlük Tüketim Planı), from May 2025 |
 
 ```python
 # Real-time consumption
@@ -55,6 +56,9 @@ uecm = eptr.call("uecm", start_date="2024-07-29", end_date="2024-07-29")
 
 # Load forecast
 forecast = eptr.call("load-plan", start_date="2024-07-29", end_date="2024-07-29")
+
+# Consumption plan: market total, or one organization with org_id
+plan = eptr.call("kgtp", start_date="2026-12-20", end_date="2026-12-20")
 ```
 
 ## Generation Data
@@ -78,17 +82,18 @@ uevm = eptr.call("uevm", start_date="2024-07-29", end_date="2024-07-29")
 
 | Call Key | Description |
 |----------|-------------|
-| `dpp-pp-list` | List of power plants |
+| `pp-list` | List of power plants |
 | `rt-gen` | Real-time generation by plant |
-| `dpp` / `kgup` | Daily production plan |
-| `aic` | Available installed capacity |
+| `kgup` | Daily production plan |
+| `eak` | Available installed capacity |
+| `hydro-installed-capacity` | Operating capacity of hydroelectric plants, per day |
 
 ```python
 # Get list of power plants
-plants = eptr.call("dpp-pp-list")
+plants = eptr.call("pp-list")
 
 # Daily production plan
-dpp = eptr.call("dpp", start_date="2024-07-29", end_date="2024-07-29")
+kgup = eptr.call("kgup", start_date="2024-07-29", end_date="2024-07-29")
 ```
 
 ## Market Operations
@@ -98,7 +103,7 @@ dpp = eptr.call("dpp", start_date="2024-07-29", end_date="2024-07-29")
 | Call Key | Description |
 |----------|-------------|
 | `dam-volume` | Day-ahead market volume |
-| `dam-clearing-qty` | Clearing quantities |
+| `dam-clearing` | Matched quantities (whole market) |
 | `dam-block-bid` | Block bid information |
 
 ### Intraday Market (GİP)
@@ -106,7 +111,7 @@ dpp = eptr.call("dpp", start_date="2024-07-29", end_date="2024-07-29")
 | Call Key | Description |
 |----------|-------------|
 | `idm-summary` | Intraday market summary |
-| `idm-contract` | Contract information |
+| `idm-contract-list` | Contract information |
 | `idm-order-history` | Order book history |
 
 ### Balancing Power Market (DGP)
@@ -114,38 +119,78 @@ dpp = eptr.call("dpp", start_date="2024-07-29", end_date="2024-07-29")
 | Call Key | Description |
 |----------|-------------|
 | `bpm-orders` | Balancing power market orders |
-| `bpm-instruction` | Balancing instructions |
-| `yal` | Up regulation (Yük Alma) |
-| `yat` | Down regulation (Yük Atma) |
+| `bpm-up` | Up regulation (Yük Alma) |
+| `bpm-down` | Down regulation (Yük Atma) |
 
 ## Organization Data
 
 | Call Key | Description |
 |----------|-------------|
-| `organizations` | List of market participants |
-| `dso-list` | Distribution system operators |
-| `metering-point-list` | Metering points |
+| `market-participants` | List of market participants |
+| `gen-org` | Organizations with generation plans |
+| `gen-uevcb` | Production units (UEVÇB) of an organization |
 
 ```python
 # Get list of organizations
-orgs = eptr.call("organizations")
+orgs = eptr.call("market-participants")
 ```
 
 ## Bilateral Contracts
 
 | Call Key | Description |
 |----------|-------------|
-| `bilateral-contracts` | Aggregate bilateral contracts |
-| `bilateral-contracts-org` | Contracts by organization |
+| `bi-long` | Bilateral purchases (whole market) |
+| `bi-short` | Bilateral sales (whole market) |
+| `bi-public-private` | Total, private, EÜAŞ sales and other public |
 
 ## Ancillary Services
 
 | Call Key | Description |
 |----------|-------------|
-| `primary-freq-cap` | Primary frequency capacity |
-| `secondary-freq-cap` | Secondary frequency capacity |
-| `pfc-price` | Primary frequency capacity price |
-| `sfc-price` | Secondary frequency capacity price |
+| `anc-pf-qty` | Primary frequency capacity |
+| `anc-sf-qty` | Secondary frequency capacity |
+| `anc-pfk` | Primary frequency capacity price |
+| `anc-sfk` | Secondary frequency capacity price |
+
+## Installed Capacity, Storage and Dams
+
+| Call Key | Description |
+|----------|-------------|
+| `installed-capacity` | Monthly installed capacity by source |
+| `storage-capacity` | Monthly electricity storage power and capacity by technology |
+| `storage-org-list` | Organizations with electricity storage |
+| `dams-active-water` | Latest active occupancy and water amount, Türkiye total (no parameters) |
+| `dams-water-energy` | Latest energy equivalent of the water, Türkiye total (no parameters) |
+| `ng-domestic-consumption` | Domestic natural gas consumption (Sm³) |
+
+On 2027-01-01 the two dam calls and `ng-domestic-consumption` had no data yet; they return an empty DataFrame.
+
+## Calls EPİAŞ Stopped Serving { #calls-epias-stopped-serving }
+
+On 2027-01-01 EPİAŞ removed 28 calls and began to ignore `org_id` in `dam-clearing`, `idm-qty`, `bi-long` and `bi-short`: it answers with the whole market's figures, also for past dates. From version 1.5.0 eptr2 stops these requests before login:
+
+```python
+import eptr2
+
+try:
+    df = eptr.call("idm-qty", start_date="2026-12-01", end_date="2026-12-01", org_id=123)
+except eptr2.TransparencyDiscontinuedError as e:
+    print(e)   # what stopped, and the alternative if there is one
+```
+
+Without `org_id` the four calls work as before. To send a stopped request anyway, the narrowest setting given wins:
+
+| Where | Setting |
+|---|---|
+| one call | `eptr.call(..., allow_discontinued=True)` |
+| one client | `EPTR2(..., allow_discontinued=True)` |
+| the process | `eptr2.set_allow_discontinued(True)` |
+| environment or `.env` | `EPTR2_ALLOW_DISCONTINUED=1` |
+
+`eptr2 describe KEY` shows a `discontinued` entry for the calls concerned. The removed ones are listed in [AGENTS.md](https://github.com/Tideseed/eptr2/blob/main/AGENTS.md).
+
+!!! warning "Versions before 1.5.0"
+    eptr2 1.4.5 and earlier return the market totals as if they were the organization's, without an error.
 
 ## Discovering All Calls
 
@@ -192,7 +237,7 @@ Some calls require additional parameters:
 
 ```python
 # Organization-specific calls
-df = eptr.call("bilateral-contracts-org", 
+df = eptr.call("kgup",
                start_date="2024-07-29", 
                end_date="2024-07-29",
                org_id=123)
@@ -204,7 +249,7 @@ df = eptr.call("rt-gen",
                pp_id=456)
 
 # UEVCB (production unit) calls
-df = eptr.call("uevcb-data",
+df = eptr.call("kudup",
                start_date="2024-07-29",
                end_date="2024-07-29",
                uevcb_id=789)

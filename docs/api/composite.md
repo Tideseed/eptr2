@@ -19,7 +19,7 @@ from eptr2.composite import (
     get_hourly_price_and_cost_data,
     get_hourly_production_data,
     get_hourly_production_plan_data,
-    get_imbalance_data,
+    get_hourly_imbalance_data,
 )
 ```
 
@@ -139,14 +139,14 @@ df = get_hourly_production_data(
 )
 ```
 
-### get_imbalance_data
+### get_hourly_imbalance_data
 
 Retrieves imbalance-related data for cost calculations.
 
 ```python
-from eptr2.composite import get_imbalance_data
+from eptr2.composite import get_hourly_imbalance_data
 
-df = get_imbalance_data(
+df = get_hourly_imbalance_data(
     start_date="2024-07-01",
     end_date="2024-07-31"
 )

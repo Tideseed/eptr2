@@ -63,9 +63,9 @@ df = get_hourly_production_plan_data(
 ### Imbalance Data
 
 ```python
-from eptr2.composite import get_imbalance_data
+from eptr2.composite import get_hourly_imbalance_data
 
-df = get_imbalance_data(
+df = get_hourly_imbalance_data(
     start_date="2024-07-01",
     end_date="2024-07-31"
 )
@@ -166,12 +166,15 @@ print(f"Total cost: {analysis['total_cost'].sum():,.2f} TL")
 ## Plant Cost Analysis
 
 ```python
-from eptr2.composite import calculate_plant_costs
+from eptr2.composite import gather_and_calculate_plant_costs
 
-costs = calculate_plant_costs(
+costs = gather_and_calculate_plant_costs(
     start_date="2024-07-01",
     end_date="2024-07-31",
-    pp_id=123,  # Power plant ID
+    pp_id=123,        # from uevm-pp-list (from pp-list with actual_source="rt")
+    org_id=456,       # from gen-org
+    uevcb_id=789,     # from gen-uevcb
+    plant_type="wind",
     eptr=eptr
 )
 ```
@@ -220,6 +223,11 @@ fetching. Turn this off with `export_to_csv=False` / `check_existing=False`.
 files. `end_date` must be before today (Europe/Istanbul).
 
 ## Organization Estimated Activity
+
+!!! warning "Stopped since 2027-01-01"
+    EPİAŞ no longer serves matched quantities per organization, also for past dates. `get_org_estimated_activity` and
+    `get_dabi_idm_data` with `org_id` raise `TransparencyDiscontinuedError`, except for requests the
+    [local archive](local-archive.md) kept before that day. `get_dabi_idm_data` without `org_id` (whole market) works.
 
 Estimates a company's hourly trading activity from its own matched quantities
 only: GÖP, İA and GİP matchings by organization id (`get_dabi_idm_data`, about a
@@ -285,24 +293,23 @@ are CSV because the trade log can exceed Excel's row limit.
 `end_date` must be before today (Europe/Istanbul); the function raises
 `ValueError` otherwise, because data of the current day isn't final.
 
-## MMS (Market Management System) Data
+## Outage and Maintenance Notices
+
+EPİAŞ removed the market message system (`mms`) on 2027-01-01, so `get_mms_detail` works only for requests in the
+local archive. Notices published from 2026-12-31 on are read with [epdbp](dbp.md):
 
 ```python
-from eptr2.composite import get_mms_data
+from epdbp import EPDBP
 
-mms = get_mms_data(
-    start_date="2024-07-29",
-    end_date="2024-07-29",
-    eptr=eptr
-)
+notices = EPDBP().messages("2026-12-31", "2027-01-31")
 ```
 
 ## BPM (Balancing Power Market) Data
 
 ```python
-from eptr2.composite import get_bpm_data
+from eptr2.composite import get_bpm_range
 
-bpm = get_bpm_data(
+bpm = get_bpm_range(
     start_date="2024-07-29",
     end_date="2024-07-29",
     eptr=eptr
@@ -312,14 +319,10 @@ bpm = get_bpm_data(
 ## Organization Periodic Data
 
 ```python
-from eptr2.composite import get_periodic_org_data
+from eptr2.composite import get_generation_org_and_uevcb_wrapper
 
-org_data = get_periodic_org_data(
-    start_date="2024-07-01",
-    end_date="2024-07-31",
-    org_id=123,
-    eptr=eptr
-)
+# Organizations with generation plans and their production units in a month
+org_data = get_generation_org_and_uevcb_wrapper(period="2024-07-01", eptr=eptr)
 ```
 
 ## Function Signatures

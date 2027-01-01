@@ -27,6 +27,7 @@ SETTLE_RULES: dict[str, tuple[str, int]] = {
     ## kudup: unpublished hours are zeros; 9 days is an assumption.
     "kgup": ("days", 9),
     "kgup-v1": ("days", 9),
+    "kgtp": ("days", 9),
     "eak": ("days", 9),
     "dpp-bulk": ("days", 9),
     "kudup": ("days", 9),
@@ -35,6 +36,7 @@ SETTLE_RULES: dict[str, tuple[str, int]] = {
     "idm-qty": ("days", 6),
     "bi-long": ("days", 6),
     "bi-short": ("days", 6),
+    "bi-public-private": ("days", 6),
     "capacity-demand": ("days", 6),
     "line-capacities": ("days", 6),
     ## Real-time generation per plant (settled after ~5 days); DGP instructions
@@ -94,12 +96,17 @@ SETTLE_RULES: dict[str, tuple[str, int]] = {
     "ng-tr-actual-exit-amount": ("days", 9),
     "ng-tr-daily-transmission": ("days", 9),
     "ng-tr-day-end": ("days", 9),
+    "ng-domestic-consumption": ("days", 9),
     "ng-tr-stock-amount": ("days", 9),
     ## Generation by organization (real-time based, like rt-gen).
     "gen-org": ("days", 5),
     ## Lists and notices by month or start date: the current month's list can be
     ## incomplete; past months are stored.
     "uevcb-list-bulk": ("month", 2),
+    "installed-capacity": ("month", 2),
+    "storage-capacity": ("month", 2),
+    "storage-org-list": ("month", 2),
+    "hydro-installed-capacity-pp-list": ("month", 2),
     "gen-uevcb": ("month", 2),
     "mms-pp-list": ("month", 2),
     "mms-uevcb-list": ("month", 2),

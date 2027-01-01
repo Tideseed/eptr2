@@ -55,9 +55,9 @@
       ]
     },
     "response_source": {
-      "electricity-service": "v1.20.1",
-      "natural-gas-service": "v1.3.2",
-      "reporting-service": "v1.4.1"
+      "electricity-service": "v1.28.4",
+      "natural-gas-service": "v1.3.4",
+      "reporting-service": "v1.4.2"
     },
     "test_base_url": "https://seffaflik-prp.epias.com.tr",
     "url": "{base_url}/{call_path}"
@@ -368,7 +368,7 @@
   },
   "date_format": "YYYY-MM-DD (ISO 8601); market timezone is Europe/Istanbul",
   "description": "Machine-readable schema of the eptr2 Python client for the EPIAS Transparency Platform (Turkish electricity and natural gas markets). Generated with `eptr2 schema`; do not edit by hand.",
-  "endpoint_count": 236,
+  "endpoint_count": 246,
   "endpoints": {
     "anc-pf-qty": {
       "call_method": "POST",
@@ -686,9 +686,9 @@
         "tr": "Düzenlemeye tabi tarife kapsamına göre EÜAŞ ile GTŞ’lerin arasında yapılan ikili anlaşmaların aylık toplamlarını göstermektedir."
       },
       "discontinued": {
-        "alternative": null,
+        "alternative": "bi-public-private (hourly, with EÜAŞ sales)",
         "effect": "removed",
-        "notice": "EPİAŞ removed 'bi-euas' from the Transparency Platform on 2027-01-01 (HTTP 404).",
+        "notice": "EPİAŞ removed 'bi-euas' from the Transparency Platform on 2027-01-01 (HTTP 404). Instead: bi-public-private (hourly, with EÜAŞ sales).",
         "since": "2027-01-01",
         "when_params": null
       },
@@ -826,6 +826,86 @@
         "tr": "İkili Anlaşma (İA) Alış Miktarı"
       },
       "url": "https://seffaflik.epias.com.tr/electricity/electricity-markets/bilateral-contracts/bilateral-contracts-bid-quantity"
+    },
+    "bi-public-private": {
+      "call_method": "POST",
+      "call_path": "electricity-service/v1/markets/bilateral-contracts/data/public-private-bilateral-contract-quantity-report",
+      "category": "İA",
+      "date_range": {
+        "checked": "2027-01-01",
+        "end": "end_date",
+        "max": {
+          "count": 1,
+          "unit": "year"
+        },
+        "start": "start_date"
+      },
+      "desc": {
+        "en": "Hourly bilateral contract quantities (MWh): total, private, EÜAŞ sales and other public.",
+        "tr": "Saatlik ikili anlaşma miktarları (MWh): toplam, özel, EÜAŞ satış ve diğer kamu."
+      },
+      "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
+      "required_params": [
+        "start_date",
+        "end_date"
+      ],
+      "response": {
+        "other": {
+          "statistics": {
+            "fields": {
+              "euasSellQuantity": {
+                "type": "number"
+              },
+              "otherPublicQuantity": {
+                "type": "number"
+              },
+              "privateQuantity": {
+                "type": "number"
+              },
+              "totalQuantity": {
+                "type": "number"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "record": {
+          "fields": {
+            "date": {
+              "format": "date-time",
+              "type": "string"
+            },
+            "euasSellQuantity": {
+              "type": "number"
+            },
+            "hour": {
+              "type": "string"
+            },
+            "otherPublicQuantity": {
+              "type": "number"
+            },
+            "privateQuantity": {
+              "type": "number"
+            },
+            "totalQuantity": {
+              "type": "number"
+            }
+          },
+          "type": "object"
+        },
+        "records": "items"
+      },
+      "title": {
+        "en": "Public and Private Bilateral Contract Quantities",
+        "tr": "Kamu-Özel İkili Anlaşma Miktarı Raporu"
+      },
+      "url": "https://seffaflik.epias.com.tr/electricity-service/technical/tr/index.html"
     },
     "bi-short": {
       "call_method": "POST",
@@ -2493,9 +2573,9 @@
         "tr": "Bir barajın maksimum ve minimum işletme seviyeleri arasındaki hacimin yüzdesidir. Formül: Aktif Doluluk= [( İlgili Tarihteki Seviyeye Karşılık Gelen Hacim – Minimum Hacim ) / ( Maksimum Hacim – Minimum Hacim )] * 100. Veriler saat 17:00 itibariyle nihai halini almaktadır."
       },
       "discontinued": {
-        "alternative": null,
+        "alternative": "dams-active-water (Türkiye total)",
         "effect": "removed",
-        "notice": "EPİAŞ removed 'dams-active-fullness' from the Transparency Platform on 2027-01-01 (HTTP 404).",
+        "notice": "EPİAŞ removed 'dams-active-fullness' from the Transparency Platform on 2027-01-01 (HTTP 404). Instead: dams-active-water (Türkiye total).",
         "since": "2027-01-01",
         "when_params": null
       },
@@ -2507,7 +2587,7 @@
         "alternative": "the list keeps only the Türkiye total (row 102); this call returns one row per dam, with or without basin_name/dam_name",
         "effective_date": "2027-01-01",
         "kind": "aggregated",
-        "notice": "EPİAŞ removed 'dams-active-fullness' from the Transparency Platform on 2027-01-01 (HTTP 404).",
+        "notice": "EPİAŞ removed 'dams-active-fullness' from the Transparency Platform on 2027-01-01 (HTTP 404). Instead: dams-active-water (Türkiye total).",
         "source": "EPDK Decision 14968, RG 20/10/2026 No. 33406",
         "when_params": null
       },
@@ -2567,9 +2647,9 @@
         "tr": "Bir barajın ilgili tarihteki seviyeye karşılık gelen hacmi ve minimum işletme seviyeleri arasındaki hacimdir. Veriler saat 17:00 itibariyle nihai halini almaktadır."
       },
       "discontinued": {
-        "alternative": null,
+        "alternative": "dams-active-water (Türkiye total)",
         "effect": "removed",
-        "notice": "EPİAŞ removed 'dams-active-volume' from the Transparency Platform on 2027-01-01 (HTTP 404).",
+        "notice": "EPİAŞ removed 'dams-active-volume' from the Transparency Platform on 2027-01-01 (HTTP 404). Instead: dams-active-water (Türkiye total).",
         "since": "2027-01-01",
         "when_params": null
       },
@@ -2581,7 +2661,7 @@
         "alternative": "the list keeps only the Türkiye total (row 102); this call returns one row per dam, with or without basin_name/dam_name",
         "effective_date": "2027-01-01",
         "kind": "aggregated",
-        "notice": "EPİAŞ removed 'dams-active-volume' from the Transparency Platform on 2027-01-01 (HTTP 404).",
+        "notice": "EPİAŞ removed 'dams-active-volume' from the Transparency Platform on 2027-01-01 (HTTP 404). Instead: dams-active-water (Türkiye total).",
         "source": "EPDK Decision 14968, RG 20/10/2026 No. 33406",
         "when_params": null
       },
@@ -2631,6 +2711,46 @@
         "tr": "Aktif Hacim"
       },
       "url": "https://seffaflik.epias.com.tr/electricity/dams/active-volume"
+    },
+    "dams-active-water": {
+      "call_method": "GET",
+      "call_path": "electricity-service/v1/dsi/data/active-water",
+      "category": "Barajlar",
+      "desc": {
+        "en": "Active occupancy rate and active water amount of Türkiye's dams in total for the latest date (source DSİ). Empty while EPİAŞ has no data.",
+        "tr": "Türkiye toplamı için en son tarihe ait aktif doluluk oranı ve aktif su miktarı (kaynak DSİ). Veri yoksa sonuç boştur."
+      },
+      "optional_params": [],
+      "request": {
+        "fields": {}
+      },
+      "required_params": [],
+      "response": {
+        "record": {
+          "fields": {
+            "activeOccupancyRate": {
+              "desc": "Active storage ratio",
+              "type": "number"
+            },
+            "activeWaterAmount": {
+              "desc": "Active water volume",
+              "type": "number"
+            },
+            "date": {
+              "desc": "Date value formatted like `2023-01-01T00:00:00+03:00`",
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "records": null
+      },
+      "title": {
+        "en": "Active Occupancy Rate and Active Water Amount (Türkiye)",
+        "tr": "Aktif Doluluk Oranı ve Aktif Su Miktarı (Türkiye)"
+      },
+      "url": "https://seffaflik.epias.com.tr/electricity-service/technical/tr/index.html"
     },
     "dams-daily-level": {
       "call_method": "POST",
@@ -2995,6 +3115,42 @@
       },
       "url": "https://seffaflik.epias.com.tr/electricity/dams/dam-info/volume"
     },
+    "dams-water-energy": {
+      "call_method": "GET",
+      "call_path": "electricity-service/v1/dsi/data/water-energy-equivalent",
+      "category": "Barajlar",
+      "desc": {
+        "en": "Energy equivalent of the water in Türkiye's dams in total for the latest date (source DSİ). Empty while EPİAŞ has no data.",
+        "tr": "Türkiye toplamı için en son tarihe ait suyun enerji karşılığı (kaynak DSİ). Veri yoksa sonuç boştur."
+      },
+      "optional_params": [],
+      "request": {
+        "fields": {}
+      },
+      "required_params": [],
+      "response": {
+        "record": {
+          "fields": {
+            "date": {
+              "desc": "Date value formatted like `2023-01-01T00:00:00+03:00`",
+              "format": "date-time",
+              "type": "string"
+            },
+            "waterEnergyEquivalent": {
+              "desc": "Energy equivalent of water",
+              "type": "number"
+            }
+          },
+          "type": "object"
+        },
+        "records": null
+      },
+      "title": {
+        "en": "Energy Equivalent of Water (Türkiye)",
+        "tr": "Suyun Enerji Karşılığı (Türkiye)"
+      },
+      "url": "https://seffaflik.epias.com.tr/electricity-service/technical/tr/index.html"
+    },
     "dams-water-energy-provision": {
       "call_method": "POST",
       "call_path": "electricity-service/v1/dams/data/water-energy-provision",
@@ -3004,9 +3160,9 @@
         "tr": "Barajda yer alan suyun hesaplanan MWh cinsinden enerji karşılığıdır. Veriler saat 17:00 itibariyle nihai halini almaktadır."
       },
       "discontinued": {
-        "alternative": null,
+        "alternative": "dams-water-energy (Türkiye total)",
         "effect": "removed",
-        "notice": "EPİAŞ removed 'dams-water-energy-provision' from the Transparency Platform on 2027-01-01 (HTTP 404).",
+        "notice": "EPİAŞ removed 'dams-water-energy-provision' from the Transparency Platform on 2027-01-01 (HTTP 404). Instead: dams-water-energy (Türkiye total).",
         "since": "2027-01-01",
         "when_params": null
       },
@@ -3018,7 +3174,7 @@
         "alternative": "the list keeps only the Türkiye total (row 103); this call returns one row per dam, with or without basin_name/dam_name",
         "effective_date": "2027-01-01",
         "kind": "aggregated",
-        "notice": "EPİAŞ removed 'dams-water-energy-provision' from the Transparency Platform on 2027-01-01 (HTTP 404).",
+        "notice": "EPİAŞ removed 'dams-water-energy-provision' from the Transparency Platform on 2027-01-01 (HTTP 404). Instead: dams-water-energy (Türkiye total).",
         "source": "EPDK Decision 14968, RG 20/10/2026 No. 33406",
         "when_params": null
       },
@@ -3863,11 +4019,6 @@
               "desc": "Quantity of Consumers Using Eligible Consumer Rights",
               "format": "int64",
               "type": "integer"
-            },
-            "stOlmayanAboneAdedi": {
-              "desc": "Quantity of Consumers Not Using Eligible Consumer Rights",
-              "format": "int64",
-              "type": "integer"
             }
           },
           "type": "object"
@@ -3978,10 +4129,6 @@
             "profilAboneGrupAdi": {
               "desc": "Customer Profile Group",
               "type": "string"
-            },
-            "quantityOfNotUsingEligibleConsumer": {
-              "desc": "Quantitiy of Consumers Not Using Eligible Consumer Rights",
-              "type": "number"
             },
             "quantityOfUsingEligibleConsumer": {
               "desc": "Quantitiy of Consumers Using Eligible Consumer Rights",
@@ -4147,6 +4294,146 @@
       },
       "url": "https://seffaflik.epias.com.tr/electricity-service/technical/tr/index.html#_distribution-company-data"
     },
+    "hydro-installed-capacity": {
+      "call_method": "POST",
+      "call_path": "electricity-service/v1/generation/data/hydroelectric-installed-capacity",
+      "category": "Üretim",
+      "date_range": {
+        "checked": "2027-01-01",
+        "end": "end_date",
+        "max": {
+          "count": 1,
+          "unit": "year"
+        },
+        "start": "start_date"
+      },
+      "desc": {
+        "en": "Operating electrical capacity of hydroelectric plants (MW), one row per plant and day.",
+        "tr": "Hidroelektrik santrallerin işletmedeki elektriksel gücü (MW), santral ve gün bazında."
+      },
+      "optional_params": [
+        "org_id",
+        "pp_id"
+      ],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "org_id": "organizationId",
+          "pp_id": "powerPlantId",
+          "start_date": "startDate"
+        }
+      },
+      "required_params": [
+        "start_date",
+        "end_date"
+      ],
+      "response": {
+        "record": {
+          "fields": {
+            "date": {
+              "desc": "Date value formatted like `2023-01-01T00:00:00+03:00`",
+              "format": "date-time",
+              "type": "string"
+            },
+            "licenseNo": {
+              "desc": "License No",
+              "type": "string"
+            },
+            "operatingPower": {
+              "desc": "Installed Capacity(Mw)",
+              "type": "number"
+            },
+            "powerPlantEic": {
+              "desc": "Powerplant EIC(ETSO) code",
+              "type": "string"
+            },
+            "powerPlantName": {
+              "desc": "Power Plant Name",
+              "type": "string"
+            },
+            "sourceType": {
+              "desc": "Source Type",
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "records": "items"
+      },
+      "title": {
+        "en": "Hydroelectric Plant Operating Capacity",
+        "tr": "Hidroelektrik Santral İşletmedeki Elektriksel Güç"
+      },
+      "url": "https://seffaflik.epias.com.tr/electricity-service/technical/tr/index.html"
+    },
+    "hydro-installed-capacity-pp-list": {
+      "call_method": "POST",
+      "call_path": "electricity-service/v1/generation/data/hydroelectric-installed-capacity/powerplant-list",
+      "category": "Listeleme",
+      "date_range": {
+        "checked": "2027-01-01",
+        "end": "end_date",
+        "max": {
+          "count": 1,
+          "unit": "year"
+        },
+        "start": "start_date"
+      },
+      "desc": {
+        "en": "Power plants and their organizations for the filters of hydro-installed-capacity. EPİAŞ also lists plants that are not hydroelectric.",
+        "tr": "hydro-installed-capacity çağrısının filtreleri için santraller ve organizasyonları. EPİAŞ hidroelektrik dışındaki santralleri de listeler."
+      },
+      "optional_params": [
+        "org_id"
+      ],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "org_id": "organizationId",
+          "start_date": "startDate"
+        }
+      },
+      "required_params": [
+        "start_date",
+        "end_date"
+      ],
+      "response": {
+        "record": {
+          "fields": {
+            "organizationId": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "organizationName": {
+              "type": "string"
+            },
+            "organizationShortName": {
+              "type": "string"
+            },
+            "powerPlantEic": {
+              "type": "string"
+            },
+            "powerPlantId": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "powerPlantName": {
+              "type": "string"
+            },
+            "powerPlantShortName": {
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "records": "items"
+      },
+      "title": {
+        "en": "Hydroelectric Plant Operating Capacity Plant List",
+        "tr": "Hidroelektrik Santral İşletmedeki Güç Santral Listesi"
+      },
+      "url": "https://seffaflik.epias.com.tr/electricity-service/technical/tr/index.html"
+    },
     "idm-contract-list": {
       "call_method": "POST",
       "call_path": "reporting-service/v1/data/gip-kontrat",
@@ -4238,7 +4525,6 @@
               "type": "string"
             },
             "id": {
-              "desc": "Id",
               "format": "int64",
               "type": "integer"
             },
@@ -5098,6 +5384,61 @@
       },
       "url": "https://seffaflik.epias.com.tr/electricity/electricity-markets/imbalance/imbalance-cost"
     },
+    "installed-capacity": {
+      "call_method": "POST",
+      "call_path": "electricity-service/v1/generation/data/installed-capacity",
+      "category": "Üretim",
+      "date_range": {
+        "checked": "2027-01-01",
+        "end": "end_date",
+        "max": {
+          "count": 1,
+          "unit": "year"
+        },
+        "start": "start_date"
+      },
+      "desc": {
+        "en": "Monthly installed capacity of the power plants in Türkiye by source (MW).",
+        "tr": "Türkiye'deki elektrik santrallerinin kaynak bazında aylık kurulu gücü (MW)."
+      },
+      "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
+      "required_params": [
+        "start_date",
+        "end_date"
+      ],
+      "response": {
+        "record": {
+          "fields": {
+            "installedCapacity": {
+              "desc": "Installed Capacity(Mw)",
+              "type": "number"
+            },
+            "period": {
+              "desc": "Period",
+              "format": "date-time",
+              "type": "string"
+            },
+            "sourceType": {
+              "desc": "Source Type",
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "records": "items"
+      },
+      "title": {
+        "en": "Installed Capacity",
+        "tr": "Kurulu Güç"
+      },
+      "url": "https://seffaflik.epias.com.tr/electricity-service/technical/tr/index.html"
+    },
     "interim-mcp": {
       "call_method": "POST",
       "call_path": "electricity-service/v1/markets/dam/data/interim-mcp",
@@ -5443,6 +5784,78 @@
         "tr": "İletim Sistemi Kayıp Katsayısı (ISKK)"
       },
       "url": "https://seffaflik.epias.com.tr/electricity/electricity-transmission/congestion/transmission-loss-factor"
+    },
+    "kgtp": {
+      "call_method": "POST",
+      "call_path": "electricity-service/v1/generation/data/dcp",
+      "category": "Üretim Planlama",
+      "date_range": {
+        "checked": "2027-01-01",
+        "end": "end_date",
+        "max": {
+          "count": 3,
+          "unit": "year"
+        },
+        "start": "start_date"
+      },
+      "desc": {
+        "en": "Hourly consumption plan (MWh) that participants report to the system operator for the next day at the start of the balancing power market. Market total unless an organization or UEVCB is given. Data start in May 2025; earlier hours and hours not published yet have no value.",
+        "tr": "Katılımcıların ertesi gün için öngördüğü ve dengeleme güç piyasasının başlangıcında sistem işletmecisine bildirdiği saatlik tüketim planı (MWh). Organizasyon veya UEVÇB verilmezse piyasa toplamıdır. Veriler Mayıs 2025'te başlar; önceki ve henüz yayımlanmamış saatlerde değer boştur."
+      },
+      "optional_params": [
+        "org_id",
+        "uevcb_id"
+      ],
+      "quirks": [
+        {
+          "eptr2": "returned as sent",
+          "fields": [
+            "kgtp"
+          ],
+          "id": "null_without_data",
+          "note": "hours before May 2025 and hours that are not published yet are rows with a null value"
+        }
+      ],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "org_id": "organizationId",
+          "region": "region",
+          "start_date": "startDate",
+          "uevcb_id": "uevcbId"
+        }
+      },
+      "required_params": [
+        "start_date",
+        "end_date",
+        "region"
+      ],
+      "response": {
+        "record": {
+          "fields": {
+            "date": {
+              "desc": "Date value formatted like `2023-01-01T00:00:00+03:00`",
+              "format": "date-time",
+              "type": "string"
+            },
+            "hour": {
+              "desc": "Hour Data.",
+              "type": "string"
+            },
+            "kgtp": {
+              "desc": "Final Daily Consumption Program (FDCP)",
+              "type": "number"
+            }
+          },
+          "type": "object"
+        },
+        "records": "items"
+      },
+      "title": {
+        "en": "Final Daily Consumption Plan (KGTP / DCP)",
+        "tr": "Kesinleşmiş Günlük Tüketim Planı (KGTP)"
+      },
+      "url": "https://seffaflik.epias.com.tr/electricity-service/technical/tr/index.html"
     },
     "kgup": {
       "call_method": "POST",
@@ -6291,7 +6704,6 @@
               "type": "string"
             },
             "id": {
-              "desc": "Id",
               "format": "int64",
               "type": "integer"
             },
@@ -7680,6 +8092,58 @@
         "tr": "SGP Günlük İşlem Hacmi"
       },
       "url": "https://seffaflik.epias.com.tr/natural-gas/natural-gas-markets/spot-gas-markets-sgp/trade-volume/sgp-daily-trade-volume"
+    },
+    "ng-domestic-consumption": {
+      "call_method": "POST",
+      "call_path": "natural-gas-service/v1/transmission/data/domestic-consumption",
+      "category": "NG",
+      "date_range": {
+        "checked": "2027-01-01",
+        "end": "end_date",
+        "max": {
+          "count": 3,
+          "unit": "year"
+        },
+        "start": "start_date"
+      },
+      "desc": {
+        "en": "Domestic natural gas consumption reported by BOTAŞ (Sm³).",
+        "tr": "BOTAŞ tarafından bildirilen yurt içi doğal gaz tüketim miktarı (Sm³)."
+      },
+      "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
+      "required_params": [
+        "start_date",
+        "end_date"
+      ],
+      "response": {
+        "record": {
+          "fields": {
+            "date": {
+              "desc": "`2023-01-01T00:00:00+03:00` formatında başlangıç tarihi bilgisi.",
+              "format": "date-time",
+              "type": "string"
+            },
+            "value": {
+              "desc": "Sm³ cinsinden yurt içi tüketim miktarı",
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          "type": "object"
+        },
+        "records": "items"
+      },
+      "title": {
+        "en": "Domestic Consumption",
+        "tr": "Yurt İçi Tüketim Miktarı"
+      },
+      "url": "https://seffaflik.epias.com.tr/natural-gas-service/technical/tr/index.html"
     },
     "ng-drp": {
       "call_method": "POST",
@@ -14182,6 +14646,127 @@
         "tr": "Serbest Tüketici Uzlaştırmaya Esas Çekiş Miktarı"
       },
       "url": "https://seffaflik.epias.com.tr/electricity/electricity-consumption/ex-post-consumption/eligible-customer-withdrawal-quantity"
+    },
+    "storage-capacity": {
+      "call_method": "POST",
+      "call_path": "electricity-service/v1/electricity-storage/data/hydroelectric-operating-capacity",
+      "category": "Üretim",
+      "date_range": {
+        "checked": "2027-01-01",
+        "end": "end_date",
+        "max": {
+          "count": 1,
+          "unit": "year"
+        },
+        "start": "start_date"
+      },
+      "desc": {
+        "en": "Operating power and capacity of electricity storage units by month and unit technology (e.g. LFP).",
+        "tr": "Elektrik depolama ünitelerinin işletmedeki gücü ve kapasitesi, ay ve ünite teknolojisi (ör. LFP) bazında."
+      },
+      "optional_params": [
+        "org_id"
+      ],
+      "quirks": [
+        {
+          "eptr2": "returned as sent",
+          "id": "misleading_path",
+          "note": "the path says hydroelectric, but the rows are storage units by technology (e.g. LFP)"
+        }
+      ],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "org_id": "organizationId",
+          "start_date": "startDate"
+        }
+      },
+      "required_params": [
+        "start_date",
+        "end_date"
+      ],
+      "response": {
+        "record": {
+          "fields": {
+            "date": {
+              "format": "date-time",
+              "type": "string"
+            },
+            "operatingCapacity": {
+              "type": "number"
+            },
+            "operatingPower": {
+              "type": "number"
+            },
+            "unitTechnology": {
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "records": "items"
+      },
+      "title": {
+        "en": "Electricity Storage Operating Power and Capacity",
+        "tr": "Elektrik Depolama İşletmedeki Güç ve Kapasite"
+      },
+      "url": "https://seffaflik.epias.com.tr/electricity-service/technical/tr/index.html"
+    },
+    "storage-org-list": {
+      "call_method": "POST",
+      "call_path": "electricity-service/v1/electricity-storage/data/organization-list",
+      "category": "Listeleme",
+      "date_range": {
+        "checked": "2027-01-01",
+        "end": "end_date",
+        "max": {
+          "count": 1,
+          "unit": "year"
+        },
+        "start": "start_date"
+      },
+      "desc": {
+        "en": "Organizations with electricity storage units (for the filter of storage-capacity).",
+        "tr": "Elektrik depolama ünitesi olan organizasyonlar (storage-capacity filtresi için)."
+      },
+      "optional_params": [],
+      "request": {
+        "fields": {
+          "end_date": "endDate",
+          "start_date": "startDate"
+        }
+      },
+      "required_params": [
+        "start_date",
+        "end_date"
+      ],
+      "response": {
+        "record": {
+          "fields": {
+            "organizationId": {
+              "desc": "Organization Id(see: Organization Listing Service)",
+              "format": "int64",
+              "type": "integer"
+            },
+            "organizationName": {
+              "desc": "Organization name",
+              "type": "string"
+            },
+            "period": {
+              "desc": "Period",
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "records": "items"
+      },
+      "title": {
+        "en": "Electricity Storage Organization List",
+        "tr": "Elektrik Depolama Organizasyon Listesi"
+      },
+      "url": "https://seffaflik.epias.com.tr/electricity-service/technical/tr/index.html"
     },
     "su-uecm": {
       "call_method": "POST",

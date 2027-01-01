@@ -203,7 +203,7 @@ Fetches comprehensive price and cost data.
 
 #### get_available_eptr2_calls
 
-Lists all 236 available API endpoints.
+Lists all 246 available API endpoints.
 
 ```json
 {
@@ -220,7 +220,7 @@ Calls any API endpoint by key.
 {
   "name": "call_eptr2_api",
   "arguments": {
-    "call_key": "mcp",
+    "call_key": "kgup",
     "start_date": "2024-07-29",
     "end_date": "2024-07-29",
     "additional_params": {"org_id": 195}
